@@ -306,6 +306,8 @@ dialog.k-modal .k-modal-actions { display: flex; justify-content: flex-end; gap:
 .btn.is-loading::after { content: ""; position: absolute; inset: 0; margin: auto; width: 18px; height: 18px; border-radius: 50%; border: 2px solid #fff; border-right-color: transparent; animation: k-spin .7s linear infinite; }
 .btn-primary { background: var(--k-primary); border-color: var(--k-primary); }
 .btn-primary:hover, .btn-primary:focus, .btn-primary:active { background: var(--k-primary-hover) !important; border-color: var(--k-primary-hover) !important; }
+.btn-danger { background: var(--k-danger); border-color: var(--k-danger); color: #fff; }
+.btn-danger:hover, .btn-danger:focus, .btn-danger:active { background: var(--k-danger-hover) !important; border-color: var(--k-danger-hover) !important; color: #fff; }
 .btn-outline-primary { color: var(--k-accent-text); border-color: var(--k-accent-text); border-width: 2px; font-weight: 600; }
 .btn-outline-primary:hover { background: var(--k-accent-text); border-color: var(--k-accent-text); color: #fff; }
 .btn-outline-danger { color: #e03a30; border-color: #e03a30; border-width: 2px; font-weight: 600; }
