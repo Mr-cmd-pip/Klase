@@ -62,6 +62,10 @@
 
     </script>
     <script>
+        // mark the current nav link
+        document.querySelectorAll('.k-nav-link').forEach(function (a) {
+            if (a.getAttribute('href') && a.pathname === location.pathname) a.setAttribute('aria-current', 'page');
+        });
         // list stagger index + submit-button loading state
         document.querySelectorAll('.k-grid').forEach(function (g) {
             g.classList.add('k-stagger');

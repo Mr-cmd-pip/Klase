@@ -130,6 +130,7 @@ body.k-body {
 }
 .k-nav-link { border-bottom: 2px solid transparent; transition: color var(--k-dur) var(--k-ease), border-color var(--k-dur) var(--k-ease); }
 .k-nav-link:hover { color: var(--k-text); border-bottom-color: var(--k-accent); }
+.k-nav-link[aria-current="page"] { color: var(--k-text); border-bottom-color: var(--k-primary); }
 .k-nav-link img { width: 24px; height: 24px; }
 .k-nav-actions { display: flex; align-items: center; gap: 9px; margin-left: auto; flex-wrap: wrap; }
 .k-search {
