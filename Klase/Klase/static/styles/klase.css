@@ -92,6 +92,7 @@ body.k-body {
 .k-btn-outline.is-loading::after { border-color: var(--k-accent-text); border-right-color: transparent; }
 @keyframes k-spin { to { transform: rotate(360deg); } }
 @keyframes k-fade-up { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes k-fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes k-shimmer { to { background-position: -200% 0; } }
 .k-enter { animation: k-fade-up var(--k-dur-slow) var(--k-ease) both; }
 .k-stagger > * { animation: k-fade-up var(--k-dur-slow) var(--k-ease) both; animation-delay: calc(var(--i, 0) * 60ms); }
@@ -236,24 +237,34 @@ body.k-body {
 .k-tile {
   position: relative; display: flex; align-items: center; justify-content: center; gap: 8px;
   width: min(350px, 100%); height: 80px; padding: 0 16px;
-  background: var(--k-card-tilt); box-shadow: 7px 7px 5px rgba(0,0,0,.5);
+  background: var(--k-card-tilt); box-shadow: var(--k-shadow-md); border: 1px solid var(--k-border); border-radius: var(--k-radius);
+  transition: box-shadow var(--k-dur) var(--k-ease), transform var(--k-dur-slow) var(--k-ease);
+  animation: k-fade var(--k-dur-slow) var(--k-ease) both; animation-delay: calc(var(--d, 0) * 80ms + 150ms);
   font: 700 24px var(--k-font-display); color: #000; transform: rotate(var(--r, 0deg));
 }
 .k-tile > img:first-child { position: absolute; left: 16px; width: 48px; height: 48px; object-fit: contain; }
 .k-tile > img:last-child { position: absolute; right: 28px; width: 24px; height: 24px; }
 .k-tile-sm { font-size: 22px; }
+.k-tile:hover { box-shadow: var(--k-shadow-lg); }
+.k-hero-cta { display: flex; justify-content: center; flex-wrap: wrap; gap: var(--k-space-3); margin-top: var(--k-space-5); }
+.k-hero-cta .k-btn { min-width: 160px; font-family: var(--k-font-display); font-weight: 600; }
+.k-hero { animation: k-fade-up var(--k-dur-slow) var(--k-ease) both; }
+.k-topbar .k-start { border-radius: var(--k-radius-sm); transition: background-color var(--k-dur) var(--k-ease), box-shadow var(--k-dur) var(--k-ease); }
+.k-topbar .k-start:hover { box-shadow: var(--k-shadow-md); }
 @media (min-width: 1000px) {
-  .k-welcome { height: 760px; padding: 0; }
-  .k-welcome .k-hero { position: absolute; left: 0; right: 0; top: 278px; }
+  .k-welcome { height: 800px; padding: 0; }
+  .k-welcome .k-hero { position: absolute; left: 0; right: 0; top: 262px; }
   .k-welcome p.k-tag { margin-top: 20px; }
   .k-tiles { display: block; padding: 0; }
-  .k-tile { position: absolute; width: 350px; transform: translate(-50%, -50%) rotate(var(--r, 0deg)); }
-  .k-t1 { left: 181px; top: 131px; --r: -15deg; }
-  .k-t2 { left: 501px; top: 119px; }
-  .k-t3 { left: 781px; top: 111px; --r: 15deg; }
-  .k-t4 { left: 211px; top: 596px; --r: 15deg; }
-  .k-t5 { left: 501px; top: 564px; }
-  .k-t6 { left: 806px; top: 606px; --r: -15deg; }
+  .k-tile { justify-content: flex-start; padding: 0 56px 0 72px; font-size: 21px; position: absolute; width: 300px; transform: translate(-50%, -50%) rotate(var(--r, 0deg)); }
+  .k-tile-sm { font-size: 19px; }
+  .k-tile:hover { transform: translate(-50%, -50%) rotate(0deg) scale(1.03); }
+  .k-t1 { --d: 0; left: 171px; top: 131px; --r: -15deg; }
+  .k-t2 { --d: 1; left: 501px; top: 111px; }
+  .k-t3 { --d: 2; left: 831px; top: 131px; --r: 15deg; }
+  .k-t4 { --d: 3; left: 171px; top: 640px; --r: 15deg; }
+  .k-t5 { --d: 4; left: 501px; top: 650px; }
+  .k-t6 { --d: 5; left: 831px; top: 640px; --r: -15deg; }
 }
 @media (max-width: 480px) {
   .k-tile { height: 68px; font-size: 18px; padding-left: 72px; justify-content: flex-start; }
