@@ -1,0 +1,51 @@
+{% extends 'index.html' %}
+{% block title %}{{ q }} - Klase{% endblock title %}
+{% block profile %}
+{% if instructor %} {% url 'profile' instructor.email %}
+{% else %}
+{% url 'profile' student.email %}
+{% endif %}
+{% endblock %}
+{% block user %}
+{% if instructor %} {{instructor.name}}
+{% else %} {{student.name}}
+{% endif %}
+{% endblock user %}
+{% block courses %}
+{% if instructor %} {% url 'instructorCourses' %}
+{% else %}
+{% url 'myCourses' %}
+{% endif %}
+{% endblock courses %}
+{% block allCourses %} {% url 'courses' %} {% endblock %}
+
+
+{% block content %}
+<h1 class="k-title">Search results</h1>
+<p class="k-empty" style="text-align:left;padding:20px 0 0">Showing search results for <b>'{{ q }}'</b></p>
+
+{% if courses %}
+  <div class="k-grid">
+    {% for course in courses %}
+      <article class="k-card">
+        <h2 class="k-card-head">{{ course.title }}-{{ course.code }}</h2>
+        <div class="k-card-body">
+          <p class="k-desc">{{ course.description|truncatechars:100 }}</p>
+          <p class="k-meta"><b>Instructor:</b>
+            {% if course.Instructor %}{{ course.Instructor.name }}{% else %}Not assigned{% endif %}
+          </p>
+          {% if not instructor %}
+            {% if course not in enrolled %}
+              <a href="{% url 'access' course.code %}" class="k-btn k-btn-danger">Access</a>
+            {% else %}
+              <a href="{% url 'course' course.code %}" class="k-btn k-btn-danger">Enter</a>
+            {% endif %}
+          {% endif %}
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+{% else %}
+  <p class="k-empty">No results found for '{{ q }}'</p>
+{% endif %}
+{% endblock %}
