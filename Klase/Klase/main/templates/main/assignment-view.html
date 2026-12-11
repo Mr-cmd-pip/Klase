@@ -227,7 +227,7 @@
           {% for submission in submissions %}
             <tr>
               <td>
-                <img class="student-avatar" src="/media/{{ submission.student.photo }}" alt="{{ submission.student.name }}">
+                <img class="student-avatar" src="{{ submission.student.photo.url }}" alt="{{ submission.student.name }}">
               </td>
               <td>{{ submission.student.name }}</td>
               <td>{{ submission.student_id }}</td>
