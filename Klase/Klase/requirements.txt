@@ -1,10 +1,11 @@
 asgiref
-autopep8
-Django
+Django>=5.1,<5.2
 django-cleanup
 django-froala-editor
+dj-database-url
 Pillow
-pycodestyle
+psycopg[binary]
+requests
 sqlparse
-toml
 tzdata
+whitenoise
