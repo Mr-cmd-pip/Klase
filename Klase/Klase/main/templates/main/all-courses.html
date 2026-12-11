@@ -1,0 +1,37 @@
+{% extends 'index.html' %}
+{% block title %}Courses | Klase{% endblock title %}
+{% block profile %}
+{% if instructor %}{% url 'profile' instructor.email %}
+{% else %}{% url 'profile' student.email %}
+{% endif %}
+{% endblock %}
+{% block user %}
+{% if instructor %}{{instructor.name}}
+{% else %}{{student.name}}
+{% endif %}
+{% endblock user %}
+{% block courses %}{% url 'myCourses' %}{% endblock courses %}
+{% block allCourses %}{% url 'courses' %}{% endblock %}
+
+{% block content %}
+<h1 class="k-title">All Courses</h1>
+
+{% if courses %}
+  <div class="k-grid">
+    {% for course in courses %}
+      <article class="k-card">
+        <h2 class="k-card-head">{{ course.title }}-{{ course.code }}</h2>
+        <div class="k-card-body">
+          <p class="k-desc">{{ course.description|truncatechars:100 }}</p>
+          <p class="k-meta"><b>Instructor:</b>
+            {% if course.Instructor %}{{ course.Instructor.name }}{% else %}Not assigned{% endif %}
+          </p>
+          <a href="{% url 'course' course.code %}" class="k-btn k-btn-danger">Enter Course</a>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+{% else %}
+  <p class="k-empty">No courses available.</p>
+{% endif %}
+{% endblock %}

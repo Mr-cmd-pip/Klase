@@ -1,0 +1,46 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Klase</title>
+    <link rel="stylesheet" href="{% static 'styles/klase.css' %}">
+</head>
+<body class="k-body">
+    <header class="k-topbar">
+        <a class="k-brand" href="{% url 'landing' %}">
+            <img src="{% static 'images/figma/logo.svg' %}" alt="" width="30" height="30">
+            Klase
+        </a>
+    </header>
+    <main class="k-auth">
+        <div class="k-auth-card">
+            <h1>Welcome</h1>
+            <p class="k-sub">Login using school account</p>
+            <form method="POST" action="{% url 'std_login' %}">
+                {% csrf_token %}
+                {% if form.errors %}
+                <div class="k-alert k-alert-error" role="alert"><ul>
+                    {% for field, errors in form.errors.items %}{% for error in errors %}<li>{{ error }}</li>{% endfor %}{% endfor %}
+                </ul></div>
+                {% endif %}
+                {% if error_messages %}
+                <div class="k-alert k-alert-info" role="alert">{% for message in error_messages %}{{ message }} {% endfor %}</div>
+                {% endif %}
+                <div class="k-field">
+                    <label class="k-label" for="email">Email</label>
+                    <input class="k-input" type="email" id="email" name="email" autocomplete="username" placeholder="Enter School Email" required {% if form.email.value %}value="{{ form.email.value }}"{% endif %}>
+                </div>
+                <div class="k-field">
+                    <label class="k-label" for="password">Password</label>
+                    <input class="k-input" type="password" id="password" name="password" autocomplete="current-password" placeholder="Enter Password" required>
+                </div>
+                <label class="k-check"><input type="checkbox" id="remember" name="remember"> Remember me</label>
+                <button type="submit" class="k-submit">Login</button>
+                <p class="k-auth-alt">Don't have an account? <a href="{% url 'register' %}">Sign Up</a></p>
+            </form>
+        </div>
+    </main>
+</body>
+</html>
