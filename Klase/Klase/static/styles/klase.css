@@ -188,12 +188,12 @@ body.k-body {
 .k-label { display: block; font: 700 16px var(--k-font-display); color: #000; margin-bottom: 6px; }
 .k-input {
   width: 100%; min-height: 50px; padding: 12px 16px;
-  font: 700 18px var(--k-font-display); color: var(--k-text);
+  font: 500 18px var(--k-font-display); color: var(--k-text);
   background: #fff; border: 2px solid var(--k-border-input); border-radius: var(--k-radius-lg);
   transition: border-color var(--k-dur) var(--k-ease), box-shadow var(--k-dur) var(--k-ease);
 }
 .k-input:hover { border-color: #c4c4c4; }
-.k-input::placeholder { color: var(--k-border-input); }
+.k-input::placeholder { color: var(--k-text-muted); font-weight: 400; }
 .k-input:focus { border-color: var(--k-accent); outline: 0; box-shadow: 0 0 0 3px rgba(31,191,255,.25); }
 .k-alert { padding: 12px 16px; border-radius: var(--k-radius-sm); margin-bottom: 16px; font-size: 15px; }
 .k-alert ul { margin: 0; padding-left: 18px; }
@@ -211,22 +211,27 @@ body.k-body {
 .k-auth { display: flex; justify-content: center; padding: 56px 16px 64px; }
 .k-auth-card {
   width: min(515px, 100%); padding: clamp(24px, 6vw, 40px) clamp(20px, 6vw, 52px);
-  background: var(--k-bg); border: 2px solid var(--k-border-input); border-radius: 10px;
-  font-family: var(--k-font-display);
+  background: var(--k-surface); border: 1px solid var(--k-border); border-radius: var(--k-radius-lg);
+  box-shadow: var(--k-shadow-md); font-family: var(--k-font-display);
+  animation: k-fade-up var(--k-dur-slow) var(--k-ease) both;
 }
 .k-auth-card h1 { font: 700 24px var(--k-font-display); text-align: center; margin: 0; color: #000; }
 .k-auth-card .k-sub { text-align: center; margin: 0 0 32px; color: #000; font-size: 16px; }
 .k-field { margin-bottom: 24px; }
-.k-check { display: flex; align-items: center; gap: 10px; color: #9d9b9b; font-size: 18px; margin-bottom: 32px; }
+.k-check { display: flex; align-items: center; gap: 10px; color: var(--k-text-muted); cursor: pointer; font-size: 18px; margin-bottom: 32px; }
 .k-check input { width: 24px; height: 24px; accent-color: var(--k-brand); border-radius: 8px; }
 .k-auth-card .k-submit {
   display: flex; width: min(255px, 100%); margin: 0 auto; justify-content: center;
-  padding: 16px; background: var(--k-brand); color: #fff; border: 0; border-radius: 8px;
-  font: 700 18px var(--k-font-display); cursor: pointer;
+  padding: 16px; background: var(--k-primary); color: #fff; border: 0; border-radius: var(--k-radius);
+  font: 700 18px var(--k-font-display); cursor: pointer; position: relative;
+  transition: background-color var(--k-dur) var(--k-ease), box-shadow var(--k-dur) var(--k-ease), transform var(--k-dur-fast) var(--k-ease);
 }
-.k-auth-card .k-submit:hover { background: #1f72b3; }
+.k-auth-card .k-submit:hover { background: var(--k-primary-hover); box-shadow: var(--k-shadow-md); }
+.k-auth-card .k-submit:active { transform: scale(.98); }
+.k-auth-card .k-submit.is-loading { color: transparent; pointer-events: none; }
+.k-auth-card .k-submit.is-loading::after { content: ""; position: absolute; inset: 0; margin: auto; width: 20px; height: 20px; border-radius: 50%; border: 2px solid #fff; border-right-color: transparent; animation: k-spin .7s linear infinite; }
 .k-auth-alt { text-align: center; margin-top: 24px; color: var(--k-text-muted); font-size: 15px; }
-.k-auth-alt a { color: var(--k-brand); font-weight: 700; text-decoration: none; }
+.k-auth-alt a { color: var(--k-accent-text); font-weight: 700; text-decoration: none; }
 .k-auth-alt a:hover { text-decoration: underline; }
 
 /* ---- welcome page ---- */

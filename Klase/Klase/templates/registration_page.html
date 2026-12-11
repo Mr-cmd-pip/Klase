@@ -47,5 +47,11 @@
             </form>
         </div>
     </main>
+    <script>
+        document.querySelector('form').addEventListener('submit', function (e) {
+            var b = e.target.querySelector('.k-submit');
+            if (!e.defaultPrevented) setTimeout(function () { b.classList.add('is-loading'); b.setAttribute('aria-busy', 'true'); });
+        });
+    </script>
 </body>
 </html>

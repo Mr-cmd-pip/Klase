@@ -27,7 +27,7 @@
                 </ul></div>
                 {% endif %}
                 {% if error_messages %}
-                <div class="k-alert k-alert-info" role="alert">{% for message in error_messages %}{{ message }} {% endfor %}</div>
+                <div class="k-alert k-alert-error" role="alert">{% for message in error_messages %}{{ message }} {% endfor %}</div>
                 {% endif %}
                 <div class="k-field">
                     <label class="k-label" for="email">Email</label>
@@ -43,5 +43,11 @@
             </form>
         </div>
     </main>
+    <script>
+        document.querySelector('form').addEventListener('submit', function (e) {
+            var b = e.target.querySelector('.k-submit');
+            if (!e.defaultPrevented) setTimeout(function () { b.classList.add('is-loading'); b.setAttribute('aria-busy', 'true'); });
+        });
+    </script>
 </body>
 </html>
