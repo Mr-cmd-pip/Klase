@@ -24,6 +24,10 @@
         <div class="k-hero">
             <h1>Welcome to Klase</h1>
             <p class="k-tag">Your Gateway to Learning</p>
+            <div class="k-hero-cta">
+                <a class="k-btn k-btn-primary" href="{% url 'register' %}">Get Started</a>
+                <a class="k-btn k-btn-outline" href="{% url 'std_login' %}">Login</a>
+            </div>
         </div>
         <div class="k-tiles" aria-hidden="true">
             <div class="k-tile k-tile-sm k-t1"><img src="{% static 'images/figma/code.svg' %}" alt="">Computer Studies<img src="{% static 'images/figma/cross.svg' %}" alt=""></div>
