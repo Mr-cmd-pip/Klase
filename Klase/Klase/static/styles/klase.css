@@ -283,3 +283,11 @@ dialog.k-modal .k-modal-actions { display: flex; justify-content: flex-end; gap:
 /* Froala renders hidden dropdown menus wider than small viewports; clip them so they never cause page scroll. */
 .k-main { overflow-x: clip; }
 .fr-box, .fr-wrapper { max-width: 100%; }
+.k-crumbbox { border: 2px solid var(--k-border); background: var(--k-bg); border-radius: 3px; margin-bottom: 24px; }
+.k-crumbbox .breadcrumb { padding: 16px 18px !important; }
+.k-postcard { background: var(--k-card); border-radius: 3px; padding: 16px; box-shadow: 2px 3px 4px rgba(0,0,0,.35); }
+@media (max-width: 360px) {
+  .k-topbar .k-brand { gap: 8px; font-size: 18px; }
+  .k-topbar-link { padding: 12px 6px; font-size: 15px; }
+  .k-topbar .k-start { padding: 10px 12px; font-size: 14px; }
+}

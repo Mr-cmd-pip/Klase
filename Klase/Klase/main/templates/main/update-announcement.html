@@ -7,13 +7,13 @@
 {% block allCourses %}{% url 'courses' %}{% endblock %}
 {% block content %}
 <!-- navigation links -->
-<div class="container shadow-sm">
+<div class="k-crumbbox">
    <nav style="--bs-breadcrumb-divider: url(&#34;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Cpath d='M2.5 0L1 1.5 3.5 4 1 6.5 2.5 8l4-4-4-4z' fill='currentColor'/%3E%3C/svg%3E&#34;);" aria-label="breadcrumb">
       <ol class="breadcrumb p-3">
-         <li class="breadcrumb-item fw-bold"><a style="color: rgb(10, 10, 48)" href="{% url 'instructorCourses' %}">My
+         <li class="breadcrumb-item fw-bold"><a href="{% url 'instructorCourses' %}">My
             courses</a>
          </li>
-         <li class="breadcrumb-item fw-bold"><a style="color: rgb(10, 10, 48)"
+         <li class="breadcrumb-item fw-bold"><a 
             href="{% url 'instructor' course.code %}">{{ course.title }}</a></li>
          <li class="breadcrumb-item active animate__animated animate__backInRight" aria-current="page">Announcement</li>
       </ol>
@@ -22,7 +22,7 @@
 <!-- navigation links end -->
 <div class="container">
    <div class="row justify-content-center">
-      <div class="col-md-8 shadow-lg p-3 rounded">
+      <div class="col-md-8 k-postcard">
          <div class="text-center">
             <div class="fw-bold mb-3 text-start">Edit Announcement</div>
             <div class="from-group">

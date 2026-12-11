@@ -25,7 +25,7 @@
   
   .page-header {
     padding: 1rem 0;
-    border-bottom: 1px solid #e0e0e0;
+    border-bottom: 1px solid var(--k-border);
     margin-bottom: 2rem;
   }
   
@@ -38,7 +38,7 @@
   
   .breadcrumb-item {
     font-size: 0.875rem;
-    color: #6b6b6b;
+    color: var(--k-text-muted);
   }
   
   .breadcrumb-item + .breadcrumb-item::before {
@@ -47,7 +47,7 @@
   }
   
   .breadcrumb-item a {
-    color: #0b6e99;
+    color: var(--k-primary);
     text-decoration: none;
   }
   
@@ -56,7 +56,7 @@
   }
   
   .course-header {
-    background-color: #f7f6f3;
+    background-color: var(--k-card-head);
     border-radius: 4px;
     padding: 1rem;
     margin-bottom: 2rem;
@@ -66,13 +66,13 @@
   .course-title {
     font-size: 1.5rem;
     font-weight: 700;
-    color: #37352f;
+    color: var(--k-text);
     margin: 0;
   }
   
   .assignments-section {
     background-color: #ffffff;
-    border: 1px solid #e0e0e0;
+    border: 1px solid var(--k-border);
     border-radius: 4px;
     padding: 1.5rem;
   }
@@ -87,7 +87,7 @@
   .section-title {
     font-size: 1.25rem;
     font-weight: 600;
-    color: #37352f;
+    color: var(--k-text);
     display: flex;
     align-items: center;
   }
@@ -115,7 +115,7 @@
   
   .assignment-item {
     padding: 1rem 0;
-    border-bottom: 1px solid #e0e0e0;
+    border-bottom: 1px solid var(--k-border);
   }
   
   .assignment-item:last-child {
@@ -125,7 +125,7 @@
   .assignment-title {
     font-size: 1rem;
     font-weight: 500;
-    color: #0b6e99;
+    color: var(--k-primary);
     text-decoration: none;
     margin-bottom: 0.5rem;
     display: inline-block;
@@ -140,7 +140,7 @@
     justify-content: space-between;
     align-items: center;
     font-size: 0.875rem;
-    color: #6b6b6b;
+    color: var(--k-text-muted);
   }
   
   .assignment-due {
@@ -151,7 +151,7 @@
     text-align: center;
     margin-top: 1rem;
     font-size: 0.875rem;
-    color: #6b6b6b;
+    color: var(--k-text-muted);
   }
 </style>
 {% endblock %}
