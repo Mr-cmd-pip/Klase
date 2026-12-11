@@ -12,7 +12,6 @@
     <link rel="stylesheet" href="{% static 'styles/klase.css' %}">
         <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
     {{ form.media }}
     {% block extra_css %}{% endblock extra_css %}
 </head>
@@ -48,7 +47,7 @@
     </nav>
     <!-- Navbar Ends -->
 
-    <div class="k-main">
+    <div class="k-main k-enter">
         {% block content %}
         {% endblock %}
     </div>
@@ -61,24 +60,16 @@
             return new bootstrap.Tooltip(tooltipTriggerEl)
         })
 
-        // Animate elements on page load
-        document.addEventListener('DOMContentLoaded', (event) => {
-            anime({
-                targets: '.k-nav',
-                translateY: [-50, 0],
-                opacity: [0, 1],
-                easing: 'easeOutExpo',
-                duration: 1000
-            });
-
-            anime({
-                targets: '.k-main',
-                opacity: [0, 1],
-                translateY: [20, 0],
-                easing: 'easeOutExpo',
-                duration: 800,
-                delay: 300
-            });
+    </script>
+    <script>
+        // list stagger index + submit-button loading state
+        document.querySelectorAll('.k-grid').forEach(function (g) {
+            g.classList.add('k-stagger');
+            Array.prototype.forEach.call(g.children, function (c, i) { c.style.setProperty('--i', Math.min(i, 8)); });
+        });
+        document.addEventListener('submit', function (e) {
+            var b = e.target.querySelector('button[type=submit].k-btn, input[type=submit].k-btn');
+            if (b && !e.defaultPrevented) setTimeout(function () { b.classList.add('is-loading'); b.setAttribute('aria-busy', 'true'); });
         });
     </script>
     <script>
