@@ -35,23 +35,23 @@
   }
   
   .breadcrumb-item a {
-    color: #0b6e99;
+    color: var(--k-primary);
     text-decoration: none;
   }
   
   .breadcrumb-item.active {
-    color: #6b6b6b;
+    color: var(--k-text-muted);
   }
   
   .breadcrumb-item + .breadcrumb-item::before {
     content: ">";
     padding: 0 0.5rem;
-    color: #6b6b6b;
+    color: var(--k-text-muted);
   }
   
   .assignment-card {
     background-color: #ffffff;
-    border: 1px solid #e0e0e0;
+    border: 1px solid var(--k-border);
     border-radius: 4px;
     padding: 2rem;
     margin-bottom: 2rem;
@@ -61,7 +61,7 @@
     font-size: 1.5rem;
     font-weight: 600;
     margin-bottom: 1rem;
-    color: #37352f;
+    color: var(--k-text);
   }
   
   .assignment-description {
@@ -80,15 +80,15 @@
   
   .meta-label {
     font-weight: 600;
-    color: #6b6b6b;
+    color: var(--k-text-muted);
   }
   
   .meta-value {
-    color: #37352f;
+    color: var(--k-text);
   }
   
   .meta-value.deadline {
-    color: #e16259;
+    color: var(--k-danger);
   }
   
   .file-link {
@@ -98,13 +98,13 @@
     background-color: #f0f0f0;
     border-radius: 4px;
     text-decoration: none;
-    color: #37352f;
+    color: var(--k-text);
     font-size: 0.875rem;
     transition: background-color 0.3s ease;
   }
   
   .file-link:hover {
-    background-color: #e0e0e0;
+    background-color: var(--k-border);
   }
   
   .file-link + .file-link {
@@ -115,7 +115,7 @@
     width: 100%;
     border-collapse: separate;
     border-spacing: 0;
-    border: 1px solid #e0e0e0;
+    border: 1px solid var(--k-border);
     border-radius: 4px;
     overflow: hidden;
   }
@@ -124,13 +124,13 @@
   .submissions-table td {
     padding: 0.75rem;
     text-align: left;
-    border-bottom: 1px solid #e0e0e0;
+    border-bottom: 1px solid var(--k-border);
   }
   
   .submissions-table th {
-    background-color: #f7f6f3;
+    background-color: var(--k-card-head);
     font-weight: 600;
-    color: #37352f;
+    color: var(--k-text);
   }
   
   .submissions-table tr:last-child td {
@@ -152,7 +152,7 @@
   .grade-input {
     width: 80px;
     padding: 0.25rem 0.5rem;
-    border: 1px solid #e0e0e0;
+    border: 1px solid var(--k-border);
     border-radius: 4px;
     font-size: 0.875rem;
   }
@@ -266,7 +266,7 @@
       var timeLeft = deadline - now;
       
       if (timeLeft < 0) {
-        $('#timeRemain').text('Closed!').css('color', '#e16259');
+        $('#timeRemain').text('Closed!').css('color', 'var(--k-danger)');
       } else {
         var days = Math.floor(timeLeft / (1000 * 60 * 60 * 24));
         var hours = Math.floor((timeLeft % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));

@@ -34,23 +34,23 @@
   }
   
   .breadcrumb-item a {
-    color: #0b6e99;
+    color: var(--k-primary);
     text-decoration: none;
   }
   
   .breadcrumb-item.active {
-    color: #6b6b6b;
+    color: var(--k-text-muted);
   }
   
   .breadcrumb-item + .breadcrumb-item::before {
     content: ">";
     padding: 0 0.5rem;
-    color: #6b6b6b;
+    color: var(--k-text-muted);
   }
   
   .assignment-card {
     background-color: #ffffff;
-    border: 1px solid #e0e0e0;
+    border: 1px solid var(--k-border);
     border-radius: 4px;
     padding: 2rem;
     margin-bottom: 2rem;
@@ -60,7 +60,7 @@
     font-size: 1.5rem;
     font-weight: 600;
     margin-bottom: 1rem;
-    color: #37352f;
+    color: var(--k-text);
   }
   
   .assignment-description {
@@ -79,15 +79,15 @@
   
   .meta-label {
     font-weight: 600;
-    color: #6b6b6b;
+    color: var(--k-text-muted);
   }
   
   .meta-value {
-    color: #37352f;
+    color: var(--k-text);
   }
   
   .meta-value.deadline {
-    color: #e16259;
+    color: var(--k-danger);
   }
   
   .meta-value.submitted {
@@ -95,7 +95,7 @@
   }
   
   .meta-value.pending {
-    color: #e16259;
+    color: var(--k-danger);
   }
   
   .file-link {
@@ -105,13 +105,13 @@
     background-color: #f0f0f0;
     border-radius: 4px;
     text-decoration: none;
-    color: #37352f;
+    color: var(--k-text);
     font-size: 0.875rem;
     transition: background-color 0.3s ease;
   }
   
   .file-link:hover {
-    background-color: #e0e0e0;
+    background-color: var(--k-border);
   }
   
   .file-link + .file-link {
@@ -128,16 +128,16 @@
     padding: 0.5rem;
     font-size: 1rem;
     line-height: 1.5;
-    color: #37352f;
+    color: var(--k-text);
     background-color: #fff;
     background-clip: padding-box;
-    border: 1px solid #e0e0e0;
+    border: 1px solid var(--k-border);
     border-radius: 4px;
     transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
   }
   
   .form-control:focus {
-    border-color: #0b6e99;
+    border-color: var(--k-primary);
     outline: 0;
     box-shadow: 0 0 0 0.2rem rgba(11, 110, 153, 0.25);
   }
@@ -153,18 +153,18 @@
     line-height: 1.5;
     border-radius: 4px;
     color: #fff;
-    background-color: #0b6e99;
-    border: 1px solid #0b6e99;
+    background-color: var(--k-primary);
+    border: 1px solid var(--k-primary);
     transition: color 0.15s ease-in-out, background-color 0.15s ease-in-out, border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
   }
   
   .btn-submit:hover {
-    background-color: #095a7f;
-    border-color: #095a7f;
+    background-color: var(--k-primary-hover);
+    border-color: var(--k-primary-hover);
   }
   
   .error-message {
-    color: #e16259;
+    color: var(--k-danger);
     font-size: 0.875rem;
     margin-top: 0.5rem;
   }
@@ -254,7 +254,7 @@
       var timeLeft = deadline - now;
       
       if (timeLeft < 0) {
-        $('#timeRemain').text('Closed!').css('color', '#e16259');
+        $('#timeRemain').text('Closed!').css('color', 'var(--k-danger)');
         $('#submissionForm').hide();
       } else {
         var days = Math.floor(timeLeft / (1000 * 60 * 60 * 24));
