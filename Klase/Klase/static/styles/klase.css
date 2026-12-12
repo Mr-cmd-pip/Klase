@@ -525,7 +525,7 @@ dialog.k-modal .k-modal-actions { display: flex; justify-content: flex-end; gap:
 .k-bubble { align-self: flex-start; max-width: min(100%, 560px); padding: 10px 14px; border-radius: var(--k-radius); background: var(--k-surface); border: 1px solid var(--k-border); }
 .k-bubble p { margin: 0 0 4px; overflow-wrap: anywhere; }
 .k-bubble-mine { align-self: flex-end; background: var(--k-primary-tint); }
-.k-table a { color: var(--k-accent-text); font-weight: 600; }
+.k-table a:not(.k-btn) { color: var(--k-accent-text); font-weight: 600; }
 .k-bar-cell { display: flex; align-items: center; gap: 10px; }
 .k-bar-track { flex: 0 0 120px; height: 8px; border-radius: 4px; background: var(--k-surface-2); overflow: hidden; }
 .k-bar { display: block; height: 100%; background: var(--k-primary); }
@@ -613,6 +613,8 @@ a.k-row-title:hover { color: var(--k-primary); }
 .k-panel-pad { padding: 0 20px 20px; }
 .k-cols-even { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 @media (max-width: 1100px) { .k-cols-even { grid-template-columns: minmax(0, 1fr); } }
+.k-cols-wide-left { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); }
+@media (max-width: 1100px) { .k-cols-wide-left { grid-template-columns: minmax(0, 1fr); } }
 .k-btn-danger-text { color: var(--k-error-fg); }
 .k-time { margin: 0; font: 600 24px/32px var(--k-font); color: var(--k-warning-fg); }
 .k-facts { display: grid; grid-template-columns: max-content 1fr; gap: 8px 16px; margin: 16px 0; font: 400 14px/22px var(--k-font); }

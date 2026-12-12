@@ -12,7 +12,7 @@
     <h1>Good {{ greeting }}, {{ student.name|truncatewords:1|cut:" …" }}</h1>
     <p>{% if due_count %}You have {{ due_count }} assignment{{ due_count|pluralize }} due soon.{% else %}Nothing is due right now.{% endif %}</p>
   </div>
-  {% if courses %}<a class="k-btn k-btn-primary" href="{% url 'course' courses.0.code %}">Continue learning</a>{% else %}<a class="k-btn k-btn-primary" href="{% url 'courses' %}">Explore courses</a>{% endif %}
+  {% if courses %}<a class="k-btn k-btn-primary" href="{% url 'course' courses.0.code %}">Continue learning</a>{% else %}<a class="k-btn k-btn-primary" href="{% url 'courses' %}">Explore Courses</a>{% endif %}
 </div>
 
 <section class="k-stats" aria-label="Summary">
@@ -25,7 +25,7 @@
 <div class="k-cols">
   <div class="k-col">
     <section class="k-panel" aria-labelledby="upTitle">
-      <div class="k-panel-head"><h2 class="k-panel-title" id="upTitle">Upcoming assignments</h2><a class="k-panel-link" href="{% url 'courses' %}">Explore courses</a></div>
+      <div class="k-panel-head"><h2 class="k-panel-title" id="upTitle">Upcoming assignments</h2><a class="k-panel-link" href="{% url 'courses' %}">Explore Courses</a></div>
       {% for a in next_due %}
         <div class="k-row">
           <div class="k-row-text">

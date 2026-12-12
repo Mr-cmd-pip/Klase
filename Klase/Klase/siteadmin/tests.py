@@ -86,7 +86,7 @@ class AdminAreaTests(TestCase):
 
     def test_student_pages_still_work_after_template_blocks(self):
         self.session_as_student()
-        self.assertContains(self.client.get("/my/"), "Explore courses")
+        self.assertContains(self.client.get("/my/"), "Explore Courses")
         self.assertContains(self.client.get("/my/"), "Search courses")
 
 

@@ -217,3 +217,15 @@ class MessageInstructorButtonTests(SessionCase):
         self.course.save()
         self.as_student()
         self.assertNotContains(self.client.get("/my/7/"), "Message instructor")
+
+
+class StyleRuleTests(SessionCase):
+    def test_table_links_do_not_recolor_buttons(self):
+        # `.k-table a` once turned the quiz Start/Resume buttons purple on purple; buttons must be excluded
+        css = (settings.BASE_DIR / "static" / "styles" / "klase.css").read_text(encoding="utf8")
+        self.assertIn(".k-table a:not(.k-btn)", css)
+        self.assertNotIn("\n.k-table a {", css)
+
+    def test_explore_courses_title_matches_figma(self):
+        self.as_student()
+        self.assertContains(self.client.get("/courses/"), "<h1>Explore Courses</h1>", html=True)
