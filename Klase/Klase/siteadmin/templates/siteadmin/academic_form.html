@@ -1,0 +1,19 @@
+{% extends 'siteadmin/base.html' %}
+{% block title %}{% if obj %}Edit{% else %}New{% endif %} {{ cfg.one }} | Klase{% endblock title %}
+{% block content %}
+<p class="k-crumbs"><a href="{% url 'siteadmin_academics' %}?kind={{ kind }}">{{ cfg.label }}</a> / {% if obj %}{{ obj }}{% else %}New{% endif %}</p>
+<h1 class="k-title k-title-sm">{% if obj %}Edit{% else %}New{% endif %} {{ cfg.one }}</h1>
+<form method="post" class="k-panel k-section">
+  {% csrf_token %}
+  <div class="k-panel-body k-form-body">
+    {% for e in form.non_field_errors %}<p class="k-error">{{ e }}</p>{% endfor %}
+    {% for field in form %}
+      <div class="k-field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}
+        {% if field.help_text %}<small class="k-help">{{ field.help_text }}</small>{% endif %}
+        {% for e in field.errors %}<p class="k-error">{{ e }}</p>{% endfor %}</div>
+    {% endfor %}
+    <div class="k-actions"><button class="k-btn k-btn-primary" type="submit">Save</button>
+      <a class="k-btn k-btn-secondary" href="{% url 'siteadmin_academics' %}?kind={{ kind }}">Cancel</a></div>
+  </div>
+</form>
+{% endblock %}
