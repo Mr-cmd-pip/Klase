@@ -90,7 +90,7 @@
     <script>
         // breadcrumb = page title; avatars = initials of the signed-in name
         (function () {
-            var c = document.getElementById('kCrumb'); if (c) c.textContent = document.title.split('|')[0].trim();
+            var c = document.getElementById('kCrumb'); if (c) var d = document.querySelector('[data-crumb]'); c.textContent = d ? d.dataset.crumb : document.title.split(/[|-]/)[0].trim();
             var n = document.querySelector('[data-username]'), t = n ? n.textContent.trim() : '';
             var i = t.split(/\s+/).filter(Boolean).slice(0, 2).map(function (w) { return w[0].toUpperCase(); }).join('');
             document.querySelectorAll('[data-initials]').forEach(function (e) { e.textContent = i; });
