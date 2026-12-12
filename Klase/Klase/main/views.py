@@ -92,6 +92,10 @@ def std_login(request):
 
             if wait:
                 error_messages.append(throttle.message(wait))
+            elif student and student.suspended and check_password(password, student.password):
+                error_messages.append('This account is suspended. Contact support.')
+            elif instructor and instructor.suspended and check_password(password, instructor.password):
+                error_messages.append('This account is suspended. Contact support.')
             elif student and check_password(password, student.password):
                 throttle.clear(keys[0][0])
                 request.session['student_email'] = email

@@ -25,4 +25,5 @@ urlpatterns = [
     path('manage/logout/', views.admin_logout, name='siteadmin_logout'),
     path('manage/students/<uuid:user_id>/', views.student_detail, name='siteadmin_student'),
     path('manage/instructors/<uuid:user_id>/', views.instructor_detail, name='siteadmin_instructor'),
+    path('manage/<str:role>/<uuid:user_id>/suspend/', views.user_suspend, name='siteadmin_user_suspend'),
 ]

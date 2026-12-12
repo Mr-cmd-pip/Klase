@@ -13,7 +13,7 @@ from django.utils import timezone
 from django.contrib.auth.forms import AuthenticationForm
 from django.core.paginator import Paginator
 from django.views.decorators.cache import never_cache
-from django.http import Http404
+from django.http import Http404, HttpResponseBadRequest
 from django.db.models import Count, ProtectedError, Q
 from django.db.models.functions import TruncWeek
 from django.shortcuts import get_object_or_404, redirect, render
@@ -172,6 +172,33 @@ def instructor_detail(request, user_id):
     return render(request, 'siteadmin/user_detail.html', {
         'role': 'instructor', 'person': instructor, 'courses': courses,
         'student_total': sum(c.student_count for c in courses)})
+
+
+def _end_sessions(key, email):
+    """Sign a suspended person out everywhere. Sessions store the email, so decode each live one (small table)."""
+    for session in Session.objects.filter(expire_date__gt=timezone.now()):
+        if session.get_decoded().get(key) == email:
+            session.delete()
+
+
+@staff_required
+@require_POST
+def user_suspend(request, role, user_id):
+    if role not in ('student', 'instructor'):
+        raise Http404
+    model, key = (Student, 'student_email') if role == 'student' else (Instructor, 'instructor_email')
+    person = get_object_or_404(model, pk=user_id)
+    action = request.POST.get('action')
+    if action not in ('suspend', 'restore'):
+        return HttpResponseBadRequest('Unknown action')
+    suspend = action == 'suspend'
+    person.suspended = suspend
+    person.save(update_fields=['suspended'])
+    if suspend and person.email:
+        _end_sessions(key, person.email)
+    _log(request, person, ('Suspended %s (signed out everywhere).' if suspend else 'Restored %s.') % person.email)
+    messages.success(request, '%s %s.' % (person.name, 'suspended and signed out' if suspend else 'restored'))
+    return redirect('siteadmin_%s' % role, user_id=person.pk)
 
 
 WEEKS = 8

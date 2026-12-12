@@ -3,6 +3,12 @@
 <p class="k-crumbs"><a href="{% url 'siteadmin_users' %}?role={{ role }}">Users</a> / {{ person.name }}</p>
 <h1 class="k-title k-title-sm">{{ person.name }} <span class="k-badge k-badge-primary">{{ role|title }}</span></h1>
 <p class="k-meta">{{ person.email|default:"No email" }}</p>
+<div class="k-actions k-account-status">
+  {% if person.suspended %}<span class="k-badge k-badge-error">Suspended</span>
+  <form method="post" action="{% url 'siteadmin_user_suspend' role person.pk %}">{% csrf_token %}<input type="hidden" name="action" value="restore"><button class="k-btn k-btn-secondary" type="submit">Restore account</button></form>
+  {% else %}<span class="k-badge k-badge-success">Active</span>
+  <form method="post" action="{% url 'siteadmin_user_suspend' role person.pk %}">{% csrf_token %}<input type="hidden" name="action" value="suspend"><button class="k-btn k-btn-danger" type="submit" onclick="return confirm('Suspend {{ person.name|escapejs }}? They will be signed out and cannot log in until restored.')">Suspend account</button></form>{% endif %}
+</div>
 
 <section class="k-stats">
   <div class="k-stat"><div class="k-stat-label">Courses</div><div class="k-stat-value">{{ courses|length }}</div></div>

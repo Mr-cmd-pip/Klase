@@ -35,6 +35,7 @@ class Student(HashedPasswordMixin, models.Model):
     photo = models.ImageField(upload_to='profile_pics', blank=True,
                               null=False, default='profile_pics/default_student.webp')
     notifications_seen_at = models.DateTimeField(null=True, blank=True)
+    suspended = models.BooleanField(default=False)  # set by an administrator; blocks log in
 
     def delete(self, *args, **kwargs):
         if self.photo != 'profile_pics/default_student.webp':
@@ -57,6 +58,7 @@ class Instructor(HashedPasswordMixin, models.Model):
         default="Instructor", max_length=100, null=False, blank=True)
     photo = models.ImageField(upload_to='profile_pics', blank=True,
                               null=False, default='profile_pics/default_instructor.png')
+    suspended = models.BooleanField(default=False)  # set by an administrator; blocks log in
 
     def delete(self, *args, **kwargs):
         if self.photo != 'profile_pics/default_instructor.png':

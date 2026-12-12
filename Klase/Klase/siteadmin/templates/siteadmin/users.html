@@ -14,7 +14,7 @@
     {% for u in page %}
       <tr>
         <td data-label="User"><span class="k-inline-user"><span class="k-avatar k-avatar-sky">{{ u.name|slice:":1" }}</span><span class="k-userline"><a href="{% if role == 'student' %}{% url 'siteadmin_student' u.pk %}{% else %}{% url 'siteadmin_instructor' u.pk %}{% endif %}">{{ u.name }}</a><small>{{ u.email|default:"–" }}</small></span></span></td>
-        <td data-label="Role"><span class="k-badge {% if role == 'instructor' %}k-badge-primary{% else %}k-badge-neutral{% endif %}">{% if role == 'instructor' %}Instructor{% else %}Student{% endif %}</span></td>
+        <td data-label="Role"><span class="k-badge {% if role == 'instructor' %}k-badge-primary{% else %}k-badge-neutral{% endif %}">{% if role == 'instructor' %}Instructor{% else %}Student{% endif %}</span>{% if u.suspended %} <span class="k-badge k-badge-error">Suspended</span>{% endif %}</td>
         <td data-label="Courses">{{ u.course_count }}</td>
       </tr>
     {% endfor %}
