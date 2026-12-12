@@ -1,0 +1,6 @@
+{% extends 'index.html' %}
+{% block title %}Support | Klase{% endblock title %}
+{% block profile %}{% url 'profile' person.email %}{% endblock %}
+{% block user %}{{ person.name }}{% endblock user %}
+{% block allCourses %}{% url 'courses' %}{% endblock %}
+{% block courses %}{% if role == 'instructor' %}{% url 'instructorCourses' %}{% else %}{% url 'myCourses' %}{% endif %}{% endblock %}
