@@ -1,0 +1,8 @@
+{% extends 'recovery/base.html' %}
+{% block title %}Password updated - Klase{% endblock %}
+{% block iconclass %} is-ok{% endblock %}
+{% block card %}
+<h1>Password updated</h1>
+<p class="k-recover-sub">You can now log in with your new password.</p>
+<a class="k-submit k-recover-btn" href="{% url 'std_login' %}">Back to login</a>
+{% endblock %}

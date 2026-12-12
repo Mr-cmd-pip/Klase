@@ -1,5 +1,5 @@
 from django.urls import path
-from . import notifications, views
+from . import notifications, recovery, views
 
 urlpatterns = [
     path('', views.landing, name='landing'),
@@ -34,6 +34,10 @@ urlpatterns = [
     path('addCourse/', views.addCourse, name='addCourse'),
     path('access/<int:code>/', views.access, name='access'),
     path('join/', views.join_by_code, name='join_by_code'),
+    path('forgot-password/', recovery.forgot, name='password_forgot'),
+    path('forgot-password/sent/', recovery.forgot_sent, name='password_forgot_sent'),
+    path('reset-password/done/', recovery.reset_done, name='password_reset_done'),
+    path('reset-password/<str:token>/', recovery.reset, name='password_reset'),
     path('changePasswordPrompt/', views.changePasswordPrompt, name='changePasswordPrompt'),
     path('changePhotoPrompt/', views.changePhotoPrompt, name='changePhotoPrompt'),
     path('changePassword/', views.changePassword, name='changePassword'),

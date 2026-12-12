@@ -1,0 +1,8 @@
+{% extends 'recovery/base.html' %}
+{% block title %}Check your email - Klase{% endblock %}
+{% block card %}
+<h1>Check your email</h1>
+<p class="k-recover-sub">If an account exists for that email, we have sent a link to reset the password. It works once and expires in one hour.</p>
+<a class="k-submit k-recover-btn" href="{% url 'std_login' %}">Back to login</a>
+<p class="k-auth2-alt">Nothing arrived? Check your spam folder, or <a href="{% url 'password_forgot' %}">try again</a>.</p>
+{% endblock %}

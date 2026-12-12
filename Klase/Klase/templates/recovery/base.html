@@ -1,0 +1,20 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="referrer" content="no-referrer">
+    <title>{% block title %}Klase{% endblock %}</title>
+    <link rel="icon" type="image/svg+xml" href="{% static 'images/figma/logo.svg' %}">
+    <link rel="stylesheet" href="{% static 'styles/klase.css' %}">
+</head>
+<body class="k-body k-recover">
+    <a class="k-recover-logo" href="{% url 'landing' %}"><img src="{% static 'images/figma/logo.svg' %}" alt="" width="32" height="32">Klase</a>
+    <main class="k-recover-main">
+        <div class="k-recover-card">
+            <span class="k-recover-icon{% block iconclass %}{% endblock %}" aria-hidden="true"><img src="{% static 'images/figma/k2-key.svg' %}" alt="" width="22" height="22"></span>
+            {% block card %}{% endblock %}
+        </div>
+    </main>
+</body>
+</html>
