@@ -9,7 +9,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent / "Klase" / "Klase"
-ALLOW = {"klase", "lms", "url", "faq", "ui", "sql", "er", "html", "css", "pdf", "login", "logout", "username", "email",
+ALLOW = {"klase", "analytics", "lms", "url", "faq", "ui", "sql", "er", "html", "css", "pdf", "login", "logout", "username", "email",
          "flashcards", "flashcard", "gradebook", "navbar", "sidebar", "froala", "csrf", "csit", "nav", "mailto", "admin", "django", "intro", "unpublish", "unsubmitted"}
 UK = {"organis": "organiz", "enrol ": "enroll ", "enrolment": "enrollment", "colour": "color", "centre": "center",
       "programme": "program", "behaviour": "behavior", "cancelled": "canceled"}

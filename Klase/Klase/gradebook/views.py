@@ -175,3 +175,46 @@ def students_export(request):
         cells = [r['student'].name, r['student'].email or '', r['progress'], '' if r['percent'] is None else r['percent'], r['status']]
         writer.writerow(["'" + str(c) if str(c)[:1] in ('=', '+', '-', '@', '\t', '\r') else c for c in cells])
     return response
+
+
+def analytics(request):
+    instructor, courses, course = _my_course(request)
+    if not instructor:
+        return redirect('std_login')
+    ctx = {'instructor': instructor, 'courses': courses, 'course': course}
+    if course:
+        rows = _roster(course)
+        graded = [r['percent'] for r in rows if r['percent'] is not None]
+        items = _items(course)
+        scores = _scores(course, [r['student'].student_id for r in rows])
+        bars = []
+        for it in items:
+            got = list(scores.get(it['key'], {}).values())
+            if got and it['max']:
+                bars.append({'title': it['title'], 'pct': round(float(sum(got) / len(got) / it['max'] * 100))})
+        subs = Submission.objects.filter(assignment__course_code=course).select_related('assignment')
+        on_time = sum(1 for x in subs if x.datetime <= x.assignment.deadline)
+        today = datetime.date.today()
+        start = today - datetime.timedelta(days=today.weekday())
+        weeks = [start - datetime.timedelta(weeks=i) for i in range(7, -1, -1)]
+        counts = {w: set() for w in weeks}
+        for x in subs.filter(datetime__gte=datetime.datetime.combine(weeks[0], datetime.time.min)):
+            w = x.datetime.date() - datetime.timedelta(days=x.datetime.weekday())
+            if w in counts:
+                counts[w].add(x.student_id)
+        series = [len(counts[w]) for w in weeks]
+        top = max(series) or 1
+        trend = [{'x': round(20 + i * 440 / 7), 'y': round(150 - n / top * 140), 'n': n, 'label': w} for i, (w, n) in enumerate(zip(weeks, series))]
+        bands = [('90-100%', 90, 101), ('80-89%', 80, 90), ('70-79%', 70, 80), ('Below 70%', 0, 70)]
+        dist = [{'label': l, 'n': sum(lo <= p < hi for p in graded)} for l, lo, hi in bands]
+        peak = max((d['n'] for d in dist), default=0) or 1
+        for d in dist:
+            d['pct'] = round(d['n'] / peak * 100)
+        ctx.update({
+            'n': len(rows), 'average': round(sum(graded) / len(graded)) if graded else None,
+            'completion': round(sum(r['progress'] for r in rows) / len(rows)) if rows else None,
+            'on_time': round(on_time / len(subs) * 100) if subs else None, 'late': len(subs) - on_time,
+            'submitting': len({x.student_id for x in subs}), 'bars': bars, 'dist': dist,
+            'trend': trend, 'trend_line': ' '.join('%s,%s' % (t['x'], t['y']) for t in trend),
+            'attention': [r for r in rows if r['status'] != 'On track'][:5]})
+    return render(request, 'gradebook/analytics.html', ctx)
