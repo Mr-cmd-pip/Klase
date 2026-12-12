@@ -156,3 +156,28 @@ class InstructorStudentsTests(GradebookTests):
         self.assertIn("Name,Email,Progress %,Grade %,Status", body)
         self.assertIn("'=cmd()", body)
         self.assertIn("Sam,s@x.edu,100", body)
+
+
+class InstructorAnalyticsTests(InstructorStudentsTests):
+    def test_numbers_for_the_fixture(self):
+        self.as_ins()
+        r = self.client.get("/analytics/")
+        self.assertEqual(r.status_code, 200)
+        c = r.context
+        self.assertEqual(c["n"], 2)
+        self.assertEqual(c["submitting"], 1)  # only Sam submitted
+        self.assertEqual(c["on_time"], 100)   # both deadlines are tomorrow
+        self.assertEqual(sum(d["n"] for d in c["dist"]), 1)  # only Sam has a graded percent
+        self.assertEqual([b["title"] for b in c["bars"]][:1], ["Lab 1"])
+        self.assertEqual(c["trend"][-1]["n"], 1)
+        self.assertEqual([x["student"].name for x in c["attention"]], ["Pat"])
+
+    def test_refused_for_signed_out_students_and_other_instructors_see_nothing(self):
+        self.client.cookies.clear()
+        self.assertEqual(self.client.get("/analytics/").status_code, 302)
+        self.login(student_email=self.sam.email, student_id=str(self.sam.student_id))
+        self.assertEqual(self.client.get("/analytics/").status_code, 302)
+        self.as_ins(self.other)
+        r = self.client.get("/analytics/?course=1")
+        self.assertNotContains(r, "Sam")
+        self.assertContains(r, "Create a course")

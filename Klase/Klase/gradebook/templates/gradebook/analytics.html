@@ -1,0 +1,55 @@
+{% extends 'index.html' %}
+{% block title %}Analytics | Klase{% endblock title %}
+{% block profile %}{% url 'profile' instructor.email %}{% endblock %}
+{% block user %}{{ instructor.name }}{% endblock user %}
+{% block allCourses %}{% url 'courses' %}{% endblock %}
+{% block courses %}{% url 'instructorCourses' %}{% endblock %}
+
+{% block content %}
+<div class="k-pagehead"><div><h1>Analytics</h1><p>{% if course %}{{ course.title }} &middot; {{ n }} enrolled{% else %}You have no courses yet.{% endif %}</p></div></div>
+
+{% if course %}
+<form method="get" class="k-task-fields k-roster-filters" role="search">
+  <div class="k-field"><label for="course">Course</label>
+    <select id="course" name="course" class="form-select">{% for c in courses %}<option value="{{ c.code }}"{% if c.code == course.code %} selected{% endif %}>{{ c.title }}</option>{% endfor %}</select></div>
+  <button class="k-btn k-btn-secondary" type="submit">Apply</button>
+</form>
+
+<section class="k-stats" aria-label="Summary">
+  <div class="k-stat"><div class="k-stat-label">Average grade</div><div class="k-stat-value">{% if average is not None %}{{ average }}%{% else %}&ndash;{% endif %}</div></div>
+  <div class="k-stat"><div class="k-stat-label">Completion rate</div><div class="k-stat-value">{% if completion is not None %}{{ completion }}%{% else %}&ndash;{% endif %}</div></div>
+  <div class="k-stat"><div class="k-stat-label">On-time submissions</div><div class="k-stat-value">{% if on_time is not None %}{{ on_time }}%{% else %}&ndash;{% endif %}</div>{% if on_time is not None %}<div class="k-list-meta">{{ late }} late</div>{% endif %}</div>
+  <div class="k-stat"><div class="k-stat-label">Students submitting</div><div class="k-stat-value">{{ submitting }} / {{ n }}</div></div>
+</section>
+
+<div class="k-charts">
+  <section class="k-panel" aria-labelledby="barTitle">
+    <div class="k-panel-head"><h2 class="k-panel-title" id="barTitle">Average score per assessment</h2></div>
+    {% if bars %}<ul class="k-hbars">{% for b in bars %}<li><span class="k-hbar-name">{{ b.title }}</span><span class="k-hbar-track"><span class="k-hbar" style="width: {{ b.pct }}%"></span></span><span class="k-hbar-n">{{ b.pct }}%</span></li>{% endfor %}</ul>
+    {% else %}<p class="k-empty">No graded work yet.</p>{% endif %}
+  </section>
+  <section class="k-panel" aria-labelledby="trendTitle">
+    <div class="k-panel-head"><h2 class="k-panel-title" id="trendTitle">Students submitting each week</h2></div>
+    <svg class="k-chart" viewBox="0 0 480 180" role="img" aria-label="Number of students who submitted work, per week, last 8 weeks.">
+      <line x1="20" y1="150" x2="460" y2="150" class="k-chart-axis"/><line x1="20" y1="80" x2="460" y2="80" class="k-chart-grid"/><line x1="20" y1="10" x2="460" y2="10" class="k-chart-grid"/>
+      <polyline points="{{ trend_line }}" class="k-chart-line"/>
+      {% for t in trend %}<circle cx="{{ t.x }}" cy="{{ t.y }}" r="3.5" class="k-chart-dot"><title>{{ t.label|date:"M j" }}: {{ t.n }}</title></circle>
+      <text x="{{ t.x }}" y="170" text-anchor="middle" class="k-chart-label">{{ t.label|date:"M j" }}</text>{% endfor %}
+    </svg>
+  </section>
+</div>
+
+<div class="k-charts">
+  <section class="k-panel" aria-labelledby="distTitle">
+    <div class="k-panel-head"><h2 class="k-panel-title" id="distTitle">Grade distribution</h2></div>
+    <ul class="k-hbars">{% for d in dist %}<li><span class="k-hbar-name">{{ d.label }}</span><span class="k-hbar-track"><span class="k-hbar" style="width: {{ d.pct }}%"></span></span><span class="k-hbar-n">{{ d.n }}</span></li>{% endfor %}</ul>
+  </section>
+  <section class="k-panel" aria-labelledby="attTitle">
+    <div class="k-panel-head"><h2 class="k-panel-title" id="attTitle">Needs attention</h2></div>
+    {% if attention %}<ul class="k-list">{% for r in attention %}<li><span>{{ r.student.name }}</span><span class="k-badge {% if r.status == 'At risk' %}k-badge-error{% else %}k-badge-warning{% endif %}">{{ r.status }}</span></li>{% endfor %}</ul>
+    {% else %}<p class="k-empty">Everyone is on track.</p>{% endif %}
+  </section>
+</div>
+<p class="k-list-meta">Grades count graded work only. On time means submitted on or before the deadline.</p>
+{% else %}<p class="k-empty">Create a course to see analytics here.</p>{% endif %}
+{% endblock %}
