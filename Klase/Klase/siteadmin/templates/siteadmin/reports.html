@@ -13,7 +13,25 @@
   {% for label, n in attention %}<li><span>{{ label }}</span><span class="k-badge {% if n %}k-badge-warning{% else %}k-badge-success{% endif %}">{{ n }}</span></li>{% endfor %}
 </ul></section>
 
-<h2 class="k-section-title">Weekly activity</h2>
+<div class="k-charts">
+  <section class="k-panel" aria-labelledby="trendTitle">
+    <div class="k-panel-head"><h2 class="k-panel-title" id="trendTitle">Weekly activity</h2></div>
+    <svg class="k-chart" viewBox="0 0 480 180" role="img" aria-label="Submissions, quiz attempts and messages per week, last {{ trend|length }} weeks. The table below has the numbers.">
+      <line x1="20" y1="150" x2="460" y2="150" class="k-chart-axis"/><line x1="20" y1="80" x2="460" y2="80" class="k-chart-grid"/><line x1="20" y1="10" x2="460" y2="10" class="k-chart-grid"/>
+      <polygon points="{{ trend_area }}" class="k-chart-area"/>
+      <polyline points="{{ trend_line }}" class="k-chart-line"/>
+      {% for t in trend %}<circle cx="{{ t.x }}" cy="{{ t.y }}" r="3.5" class="k-chart-dot"><title>{{ t.label|date:"M j" }}: {{ t.n }}</title></circle>
+      <text x="{{ t.x }}" y="170" text-anchor="middle" class="k-chart-label">{{ t.label|date:"M j" }}</text>{% endfor %}
+    </svg>
+  </section>
+  <section class="k-panel" aria-labelledby="deptTitle">
+    <div class="k-panel-head"><h2 class="k-panel-title" id="deptTitle">Enrollment by department</h2></div>
+    {% if by_dept %}<ul class="k-hbars">{% for d in by_dept %}<li><span class="k-hbar-name">{{ d.name }}</span><span class="k-hbar-track"><span class="k-hbar" style="width: {{ d.pct }}%"></span></span><span class="k-hbar-n">{{ d.n }}</span></li>{% endfor %}</ul>
+    {% else %}<p class="k-empty">No departments yet. Add some under Academics.</p>{% endif %}
+  </section>
+</div>
+
+<h2 class="k-section-title">Weekly activity (numbers)</h2>
 <div class="k-table-wrap">
   <table class="k-table k-table-cards">
     <thead><tr><th>Week starting</th>{% for name in series_names %}<th>{{ name }}</th>{% endfor %}</tr></thead>

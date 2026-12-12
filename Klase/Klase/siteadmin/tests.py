@@ -660,3 +660,30 @@ class AdminExportAndFilterTests(AdminAreaTests):
         csv_text = self.client.get("/manage/export/courses.csv?department=%d" % dept.id).content.decode()
         self.assertIn("Computing", csv_text)
         self.assertEqual(self.client.get("/manage/courses/?department=abc").status_code, 200)
+
+
+class ReportsChartTests(ReportsTests):
+    def get(self):
+        self.client.force_login(self.admin)
+        return self.client.get("/manage/reports/")
+
+    def test_trend_matches_the_table_and_is_drawn_as_svg(self):
+        r = self.get()
+        self.assertContains(r, 'class="k-chart"')
+        self.assertContains(r, "<polyline")
+        week_sums = [sum(c["n"] for c in w["cells"]) for w in r.context["weeks"]]
+        self.assertEqual([t["n"] for t in r.context["trend"]], week_sums)
+        self.assertGreater(week_sums[-1], 0)  # the fixture's submission, attempt and messages are this week
+        self.assertTrue(all(10 <= t["y"] <= 150 and 20 <= t["x"] <= 460 for t in r.context["trend"]))
+
+    def test_message_contents_still_never_appear(self):
+        self.assertNotContains(self.get(), "SECRET-BODY-TEXT")
+
+    def test_enrollment_by_department(self):
+        from academics.models import Department
+        self.assertContains(self.get(), "No departments yet")
+        d = Department.objects.create(name="Computing", code="CS")
+        d.courses.add(Course.objects.get(code=1))
+        r = self.get()
+        self.assertEqual([(x["name"], x["n"], x["pct"]) for x in r.context["by_dept"]], [("Computing", 1, 100)])
+        self.assertContains(r, "Enrollment by department")

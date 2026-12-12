@@ -208,6 +208,20 @@ def reports(request):
         expected = c.students_n * c.assignments_n
         c.rate = round(min(c.submissions_n / expected, 1) * 100) if expected else None
 
+    # trend line: all three series added, one point per week (viewBox 0 0 480 180, plot area x 20..460, y 10..150)
+    sums = [sum(c['n'] for c in w['cells']) for w in weeks]
+    top = max(sums) or 1
+    trend = [{'x': round(20 + i * 440 / max(len(sums) - 1, 1)), 'y': round(150 - n / top * 140), 'n': n, 'label': w['start']}
+             for i, (n, w) in enumerate(zip(sums, weeks))]
+    trend_line = ' '.join('%s,%s' % (t['x'], t['y']) for t in trend)
+    trend_area = '20,150 %s 460,150' % trend_line
+    by_dept = [{'name': d.name, 'n': Student.objects.filter(course__departments=d).distinct().count()}
+               for d in Department.objects.all()]
+    by_dept = sorted(by_dept, key=lambda d: -d['n'])[:8]
+    dept_top = max((d['n'] for d in by_dept), default=0) or 1
+    for d in by_dept:
+        d['pct'] = round(d['n'] / dept_top * 100)
+
     totals = [
         ('Students', Student.objects.count()), ('Instructors', Instructor.objects.count()),
         ('Courses', Course.objects.count()), ('Enrollments', Student.course.through.objects.count()),
@@ -222,7 +236,7 @@ def reports(request):
         ('Students in no course', Student.objects.filter(course__isnull=True).count()),
     ]
     return render(request, 'siteadmin/reports.html', {
-        'totals': totals, 'attention': attention, 'series_names': list(series), 'weeks': weeks, 'courses': courses})
+        'totals': totals, 'attention': attention, 'trend': trend, 'trend_line': trend_line, 'trend_area': trend_area, 'by_dept': by_dept, 'series_names': list(series), 'weeks': weeks, 'courses': courses})
 
 
 def _uuid_or_404(raw):
