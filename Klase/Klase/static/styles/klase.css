@@ -18,8 +18,8 @@
   --k-brand: #4f46e5;
   --k-accent: #818cf8;
   --k-accent-text: #4f46e5; /* AA on white; use for text, --k-accent for rings/borders */
-  --k-danger: #ff5349;
-  --k-danger-hover: #e63f35;
+  --k-danger: #dc2626;
+  --k-danger-hover: #b91c1c;
   /* type */
   --k-font: "Inter", system-ui, sans-serif;
   --k-font-display: "Inter", system-ui, sans-serif;
@@ -640,3 +640,14 @@ a.k-row-title:hover { color: var(--k-primary); }
 .k-formstack input:focus, .k-formstack textarea:focus, .k-formstack select:focus { outline: 0; border-color: var(--k-accent); box-shadow: 0 0 0 3px rgba(129,140,248,.25); }
 .k-table td .k-inline-user { font-weight: 500; }
 .k-count + .k-table-wrap, .k-count + .k-stats { margin-top: 16px; }
+
+/* admin screens (Figma Dashboard/Users/Moderation - Administrator) */
+.k-title.k-title-sm { font: 600 32px/40px var(--k-font); padding: 0; border: 0; }
+.k-title + .k-meta { margin: 4px 0 0; font: 400 16px/24px var(--k-font); color: var(--k-text-soft); }
+.k-tabs-gap { margin: 24px 0 20px; }
+.k-userline { display: flex; flex-direction: column; }
+.k-userline a { font: 500 14px/20px var(--k-font); color: var(--k-text); text-decoration: none; }
+.k-userline a:hover { color: var(--k-primary); }
+.k-userline small { font: 400 12px/16px var(--k-font); color: var(--k-text-muted); }
+.k-panel .k-list li { padding: 14px 20px; }
+.k-section-title + .k-table-wrap, .k-section-title + .k-panel { margin-top: 12px; }
