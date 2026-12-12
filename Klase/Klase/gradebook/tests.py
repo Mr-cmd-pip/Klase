@@ -101,3 +101,58 @@ class MyGradesTests(GradebookTests):
     def test_letter_scale(self):
         from gradebook.views import letter
         self.assertEqual([letter(x) for x in (None, 95, 92, 85, 81, 70, 59)], [None, "A", "A-", "B", "B-", "C-", "F"])
+
+
+class InstructorStudentsTests(GradebookTests):
+    def as_ins(self, who=None):
+        who = who or self.ins
+        self.client.cookies.clear()
+        s = self.client.session
+        s["instructor_email"], s["instructor_id"] = who.email, str(who.instructor_id)
+        s.save()
+
+    def test_roster_statuses_progress_and_grade(self):
+        self.as_ins()
+        rows = {r["student"].name: r for r in self.client.get("/students/").context["rows"]}
+        self.assertEqual(set(rows), {"Sam", "Pat"})
+        self.assertEqual(rows["Sam"]["progress"], 100)  # submitted both assignments
+        self.assertEqual(rows["Sam"]["status"], "On track")
+        self.assertEqual(rows["Pat"]["status"], "Not started")
+        self.assertEqual(rows["Pat"]["progress"], 0)
+        self.assertIsNone(rows["Pat"]["percent"])
+
+    def test_tabs_and_search(self):
+        self.as_ins()
+        r = self.client.get("/students/?tab=notstarted")
+        self.assertEqual([x["student"].name for x in r.context["rows"]], ["Pat"])
+        self.assertEqual(r.context["counts"]["all"], 2)
+        r = self.client.get("/students/?q=sam")
+        self.assertEqual([x["student"].name for x in r.context["rows"]], ["Sam"])
+
+    def test_only_the_instructors_own_courses_and_students(self):
+        self.as_ins(self.other)  # has no courses
+        r = self.client.get("/students/?course=1")
+        self.assertEqual(r.status_code, 200)
+        self.assertNotContains(r, "Sam")
+        self.assertContains(r, "Create a course")
+        csv = self.client.get("/students/export.csv?course=1").content.decode()
+        self.assertNotIn("Sam", csv)
+
+    def test_signed_out_and_students_are_sent_to_login(self):
+        self.client.cookies.clear()
+        for url in ("/students/", "/students/export.csv"):
+            self.assertEqual(self.client.get(url).status_code, 302)
+        self.client.cookies.clear()
+        self.login(student_email=self.sam.email, student_id=str(self.sam.student_id))
+        self.assertEqual(self.client.get("/students/").status_code, 302)
+
+    def test_csv_export_and_formula_cells_are_neutralised(self):
+        self.pat.name = "=cmd()"
+        self.pat.save()
+        self.as_ins()
+        r = self.client.get("/students/export.csv?course=1")
+        self.assertEqual(r["Content-Type"].split(";")[0], "text/csv")
+        body = r.content.decode()
+        self.assertIn("Name,Email,Progress %,Grade %,Status", body)
+        self.assertIn("'=cmd()", body)
+        self.assertIn("Sam,s@x.edu,100", body)
