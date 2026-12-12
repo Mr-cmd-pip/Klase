@@ -54,6 +54,7 @@ INSTALLED_APPS = [
     'siteadmin.apps.SiteadminConfig',
     'support.apps.SupportConfig',
     'academics.apps.AcademicsConfig',
+    'throttle.apps.ThrottleConfig',
     'django_cleanup.apps.CleanupConfig',
     'froala_editor',
 ]
