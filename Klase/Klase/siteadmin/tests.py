@@ -289,3 +289,59 @@ class ModerationTests(AdminAreaTests):
         self.assertEqual(self.client.get(f"/manage/moderation/quizzes/{self.quiz.pk}/delete/").status_code, 405)
         self.assertEqual(self.client.post("/manage/moderation/quizzes/99999/delete/").status_code, 404)
         self.assertTrue(type(self.quiz).objects.filter(pk=self.quiz.pk).exists())
+
+
+class SupportAdminTests(AdminAreaTests):
+    def setUp(self):
+        super().setUp()
+        from support.models import Ticket
+        self.ticket = Ticket.objects.create(student=self.sam, subject="Locked out", body="Please help")
+        self.itick = Ticket.objects.create(instructor=self.ins, subject="Grades missing", body="Where?", status="closed")
+        self.urls += ["/manage/support/", "/manage/support/?status=all", f"/manage/support/{self.ticket.pk}/"]
+
+    def test_staff_only_for_reading_replying_and_closing(self):
+        from support.models import Ticket
+        def attempt():
+            self.assertRedirects(self.client.post(f"/manage/support/{self.ticket.pk}/", {"body": "x"}), "/manage/login/", fetch_redirect_response=False)
+            self.assertRedirects(self.client.post(f"/manage/support/{self.ticket.pk}/status/", {"status": "closed"}), "/manage/login/", fetch_redirect_response=False)
+            self.ticket.refresh_from_db()
+            self.assertEqual(self.ticket.status, "open")
+            self.assertEqual(self.ticket.replies.count(), 0)
+        attempt()
+        self.session_as_student(); attempt()
+        self.client.cookies.clear(); self.session_as_instructor(); attempt()
+        self.client.cookies.clear(); self.client.force_login(self.plain_user); attempt()
+
+    def test_list_filters_by_status(self):
+        self.client.force_login(self.admin)
+        subjects = lambda qs: [t.subject for t in self.client.get("/manage/support/" + qs).context["page"]]
+        self.assertEqual(subjects(""), ["Locked out"])
+        self.assertEqual(subjects("?status=closed"), ["Grades missing"])
+        self.assertEqual(sorted(subjects("?status=all")), ["Grades missing", "Locked out"])
+        self.assertEqual(subjects("?status=bogus"), ["Locked out"])
+
+    def test_reply_is_visible_to_the_author_and_close_reopen_is_logged(self):
+        from django.contrib.admin.models import LogEntry
+        self.client.force_login(self.admin)
+        self.client.post(f"/manage/support/{self.ticket.pk}/", {"body": "Try again now"})
+        reply = self.ticket.replies.get()
+        self.assertTrue(reply.from_staff)
+        self.assertEqual(reply.staff, self.admin)
+        self.client.post(f"/manage/support/{self.ticket.pk}/status/", {"status": "closed"})
+        self.client.post(f"/manage/support/{self.ticket.pk}/status/", {"status": "closed"})  # repeat: no new entry
+        self.ticket.refresh_from_db()
+        self.assertEqual(self.ticket.status, "closed")
+        self.assertEqual(LogEntry.objects.filter(object_id=str(self.ticket.pk)).count(), 1)
+        self.client.post(f"/manage/support/{self.ticket.pk}/status/", {"status": "open"})
+        self.ticket.refresh_from_db()
+        self.assertEqual(self.ticket.status, "open")
+        self.session_as_student()  # same cookie jar now holds a student session; admin login is separate
+        self.client.cookies.clear(); self.session_as_student()
+        self.assertContains(self.client.get(f"/support/{self.ticket.pk}/"), "Try again now")
+
+    def test_malformed_requests(self):
+        self.client.force_login(self.admin)
+        self.assertEqual(self.client.get("/manage/support/9999/").status_code, 404)
+        self.assertEqual(self.client.get(f"/manage/support/{self.ticket.pk}/status/").status_code, 405)
+        self.client.post(f"/manage/support/{self.ticket.pk}/", {"body": ""})
+        self.assertEqual(self.ticket.replies.count(), 0)
