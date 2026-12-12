@@ -2,7 +2,7 @@
 {% block title %}Login activity | Klase{% endblock title %}
 {% block content %}
 <h1 class="k-title k-title-sm">Login activity</h1>
-<p class="k-list-meta">The latest 200 admin sign-in attempts. Entries are kept for {{ keep_days }} days. Passwords are never recorded.</p>
+<p class="k-list-meta">The latest 200 admin login attempts. Entries are kept for {{ keep_days }} days. Passwords are never recorded.</p>
 {% if events %}
 <div class="k-table-wrap k-section">
   <table class="k-table k-table-cards">
@@ -20,5 +20,5 @@
     </tbody>
   </table>
 </div>
-{% else %}<p class="k-empty k-section">No sign-in attempts recorded yet.</p>{% endif %}
+{% else %}<p class="k-empty k-section">No login attempts recorded yet.</p>{% endif %}
 {% endblock %}

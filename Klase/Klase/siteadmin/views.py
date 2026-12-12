@@ -92,7 +92,7 @@ def admin_login(request):
                 throttle.record_failure(key)
             throttle.log_admin_event(request, username, AdminLoginEvent.NOT_ADMIN if form.not_staff else AdminLoginEvent.FAILED)
     if request.method == 'GET' and request.GET.get('expired'):
-        notice = f'Your session ended, usually after {settings.ADMIN_IDLE_MINUTES} minutes of inactivity. Please sign in again.'
+        notice = f'Your session ended, usually after {settings.ADMIN_IDLE_MINUTES} minutes of inactivity. Please log in again.'
     response = render(request, 'siteadmin/login.html', {'form': form, 'locked_for': locked_for, 'lock_message': lock_message, 'notice': notice})
     if notice:
         response.delete_cookie(SEEN_COOKIE)
@@ -430,6 +430,6 @@ def academic_delete(request, kind, obj_id):
 
 @staff_required
 def login_activity(request):
-    """The latest admin sign-in attempts: who tried, from where, and what happened."""
+    """The latest admin login attempts: who tried, from where, and what happened."""
     return render(request, 'siteadmin/login_activity.html', {
         'events': AdminLoginEvent.objects.all()[:200], 'keep_days': throttle.AUDIT_KEEP.days})

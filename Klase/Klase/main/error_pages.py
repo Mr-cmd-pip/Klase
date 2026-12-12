@@ -29,7 +29,7 @@ PAGES = {
     'server_error': dict(status=500, icon='lifebuoy', code='500', title='Something went wrong on our side.',
                          message="It isn't you. We've noted the problem and are looking into it. Try again in a moment."),
     'session_ended': dict(status=401, icon='key', code='401', title='Your session ended.',
-                          message='You were signed out so your work stays private. Log in to pick up where you left off.'),
+                          message='You were logged out so your work stays private. Log in to pick up where you left off.'),
     'maintenance': dict(status=503, icon='settings', code='503', title='Klase is getting a tune-up.',
                         message="We're making things better and will be back soon. Your work is safe."),
 }
