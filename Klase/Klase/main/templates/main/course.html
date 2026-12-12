@@ -84,6 +84,7 @@
         <a href="{% url 'discussion' course.code %}" class="k-btn k-btn-secondary k-btn-block">Discussion</a>
         <a href="{% url 'gradebook' course.code %}" class="k-btn k-btn-secondary k-btn-block">My grades</a>
         <a href="{% url 'quiz_list' course.code %}" class="k-btn k-btn-secondary k-btn-block">Quizzes</a>
+        {% if course.Instructor %}<a href="{% url 'thread' course.Instructor.pk %}" class="k-btn k-btn-secondary k-btn-block">Message instructor</a>{% endif %}
         <form method="post" action="{% url 'withdraw_course' course.code %}">{% csrf_token %}<button type="submit" class="k-btn k-btn-secondary k-btn-block k-btn-danger-text">Withdraw from course</button></form>
       </div>
     </section>
