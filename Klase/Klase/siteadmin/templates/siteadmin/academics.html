@@ -1,0 +1,38 @@
+{% extends 'siteadmin/base.html' %}
+{% block title %}Academics | Klase{% endblock title %}
+{% block content %}
+{% if messages %}<div class="k-messages" role="status">{% for m in messages %}<p class="k-message k-message-{{ m.tags }}">{{ m }}</p>{% endfor %}</div>{% endif %}
+<div class="k-page-head">
+  <h1 class="k-title k-title-sm">Academic structure</h1>
+  <a class="k-btn k-btn-primary" href="{% url 'siteadmin_academic_new' kind %}">New {{ cfg.one }}</a>
+</div>
+<p class="k-meta">Departments, programs, terms and sections are labels for organising courses. They do not change enrolment or what students and instructors see.</p>
+<nav class="k-tabs" aria-label="Type">
+  {% for key, name in kinds %}<a class="k-tab" href="?kind={{ key }}" {% if key == kind %}aria-current="page"{% endif %}>{{ name }}</a>{% endfor %}
+</nav>
+{% if rows %}
+<div class="k-table-wrap k-section">
+  <table class="k-table k-table-cards">
+    <thead><tr>{% for h in headers %}<th>{{ h }}</th>{% endfor %}<th></th></tr></thead>
+    <tbody>
+    {% for r in rows %}
+      <tr>
+        {% for h, c in r.cells %}<td data-label="{{ h }}">{{ c }}{% if forloop.first and r.current %} <span class="k-badge k-badge-success">Current</span>{% endif %}</td>{% endfor %}
+        <td><div class="k-actions" style="margin:0">
+          <a class="k-btn k-btn-secondary k-btn-sm" href="{% url 'siteadmin_academic_edit' kind r.id %}">Edit</a>
+          <form method="post" action="{% url 'siteadmin_academic_delete' kind r.id %}" onsubmit="return confirm('Delete this {{ cfg.one|escapejs }}?');">{% csrf_token %}<button class="k-btn k-btn-danger k-btn-sm" type="submit">Delete</button></form>
+        </div></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% if page.has_other_pages %}
+<p class="k-actions">
+  {% if page.has_previous %}<a class="k-btn k-btn-secondary k-btn-sm" href="?kind={{ kind }}&page={{ page.previous_page_number }}">Previous</a>{% endif %}
+  <span class="k-list-meta">Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+  {% if page.has_next %}<a class="k-btn k-btn-secondary k-btn-sm" href="?kind={{ kind }}&page={{ page.next_page_number }}">Next</a>{% endif %}
+</p>
+{% endif %}
+{% else %}<p class="k-empty k-section">No {{ cfg.label|lower }} yet.</p>{% endif %}
+{% endblock %}
