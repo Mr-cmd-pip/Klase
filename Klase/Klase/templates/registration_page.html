@@ -1,57 +1,35 @@
-{% load static %}
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sign Up - Klase</title>
-    <link rel="icon" type="image/svg+xml" href="{% static 'images/figma/logo.svg' %}">
-    <link rel="stylesheet" href="{% static 'styles/klase.css' %}">
-</head>
-<body class="k-body">
-    <header class="k-topbar">
-        <a class="k-brand" href="{% url 'landing' %}">
-            <img src="{% static 'images/figma/logo.svg' %}" alt="" width="30" height="30">
-            Klase
-        </a>
-    </header>
-    <main class="k-auth">
-        <div class="k-auth-card">
-            <h1>Klase</h1>
-            <p class="k-sub">Create your account</p>
-            <form method="POST" action="{% url 'register' %}">
-                {% csrf_token %}
-                {% if form.errors %}
-                <div class="k-alert k-alert-error" role="alert"><ul>
-                    {% for field, errors in form.errors.items %}{% for error in errors %}<li>{{ error }}</li>{% endfor %}{% endfor %}
-                </ul></div>
-                {% endif %}
-                <div class="k-field">
-                    <label class="k-label" for="name">Name</label>
-                    <input class="k-input" type="text" id="name" name="name" placeholder="Enter Name" required {% if form.name.value %}value="{{ form.name.value }}"{% endif %}>
-                </div>
-                <div class="k-field">
-                    <label class="k-label" for="email">Email</label>
-                    <input class="k-input" type="email" id="email" name="email" placeholder="Enter School Email" required {% if form.email.value %}value="{{ form.email.value }}"{% endif %}>
-                </div>
-                <div class="k-field">
-                    <label class="k-label" for="password">Password</label>
-                    <input class="k-input" type="password" id="password" name="password" placeholder="Enter Password" required>
-                </div>
-                <div class="k-field">
-                    <label class="k-label" for="confirm_password">Confirm Password</label>
-                    <input class="k-input" type="password" id="confirm_password" name="confirm_password" placeholder="Confirm Password" required>
-                </div>
-                <button type="submit" class="k-submit">Sign Up</button>
-                <p class="k-auth-alt">Already have an account? <a href="{% url 'std_login' %}">Login</a></p>
-            </form>
-        </div>
-    </main>
-    <script>
-        document.querySelector('form').addEventListener('submit', function (e) {
-            var b = e.target.querySelector('.k-submit');
-            if (!e.defaultPrevented) setTimeout(function () { b.classList.add('is-loading'); b.setAttribute('aria-busy', 'true'); });
-        });
-    </script>
-</body>
-</html>
+{% extends 'auth_base.html' %}
+{% block title %}Sign up - Klase{% endblock %}
+{% block action %}{% url 'register' %}{% endblock %}
+{% block form %}
+<h1>Create your account</h1>
+<p class="k-auth2-sub">Free for students and teachers.</p>
+{% if form.non_field_errors %}
+<div class="k-auth2-alert" role="alert">{% for e in form.non_field_errors %}{{ e }} {% endfor %}</div>
+{% endif %}
+<div class="k-auth2-field{% if form.name.errors %} has-error{% endif %}">
+    <label for="name">Full name</label>
+    <input type="text" id="name" name="name" autocomplete="name" placeholder="Enter your full name" required {% if form.name.value %}value="{{ form.name.value }}"{% endif %}{% if form.name.errors %} aria-invalid="true"{% endif %}>
+    {% for e in form.name.errors %}<p class="k-auth2-err">{{ e }}</p>{% endfor %}
+</div>
+<div class="k-auth2-field{% if form.email.errors %} has-error{% endif %}">
+    <label for="email">Email</label>
+    <input type="email" id="email" name="email" autocomplete="email" placeholder="Enter your email" required {% if form.email.value %}value="{{ form.email.value }}"{% endif %}{% if form.email.errors %} aria-invalid="true"{% endif %}>
+    {% for e in form.email.errors %}<p class="k-auth2-err">{{ e }}</p>{% endfor %}
+</div>
+<div class="k-auth2-field{% if form.password.errors %} has-error{% endif %}">
+    <label for="password">Password</label>
+    <div class="k-auth2-pw">
+        <input type="password" id="password" name="password" autocomplete="new-password" placeholder="Create a password" required{% if form.password.errors %} aria-invalid="true"{% endif %}>
+        <button type="button" data-toggle-password="password" aria-pressed="false">Show</button>
+    </div>
+    {% for e in form.password.errors %}<p class="k-auth2-err">{{ e }}</p>{% endfor %}
+</div>
+<div class="k-auth2-field{% if form.confirm_password.errors %} has-error{% endif %}">
+    <label for="confirm_password">Confirm password</label>
+    <input type="password" id="confirm_password" name="confirm_password" autocomplete="new-password" placeholder="Repeat your password" required{% if form.confirm_password.errors %} aria-invalid="true"{% endif %}>
+    {% for e in form.confirm_password.errors %}<p class="k-auth2-err">{{ e }}</p>{% endfor %}
+</div>
+<button type="submit" class="k-submit">Create account</button>
+<p class="k-auth2-alt">Already have an account? <a href="{% url 'std_login' %}">Log in</a></p>
+{% endblock %}
