@@ -108,22 +108,51 @@ def admin_logout(request):
     return response
 
 
+def _users_qs(role, q):
+    model, pk = (Instructor, 'instructor_id') if role == 'instructor' else (Student, 'student_id')
+    qs = model.objects.annotate(course_count=Count('course', distinct=True)).order_by('name')
+    if q:
+        qs = qs.filter(Q(name__icontains=q) | Q(email__icontains=q))
+    return qs, pk
+
+
 @staff_required
 def users(request):
     role = 'instructor' if request.GET.get('role') == 'instructor' else 'student'
     q = request.GET.get('q', '').strip()
-    if role == 'student':
-        qs = Student.objects.annotate(course_count=Count('course', distinct=True)).order_by('name')
-        pk = 'student_id'
-    else:
-        qs = Instructor.objects.annotate(course_count=Count('course', distinct=True)).order_by('name')
-        pk = 'instructor_id'
-    if q:
-        qs = qs.filter(Q(name__icontains=q) | Q(email__icontains=q))
+    qs, pk = _users_qs(role, q)
     page = Paginator(qs, PAGE_SIZE).get_page(request.GET.get('page'))
     return render(request, 'siteadmin/users.html', {
         'role': role, 'q': q, 'page': page, 'pk_name': pk,
         'student_total': Student.objects.count(), 'instructor_total': Instructor.objects.count()})
+
+
+def _csv_cell(value):
+    """Spreadsheet formula injection guard: a cell that starts with = + - @ (or tab/CR) is prefixed so it stays text."""
+    text = '' if value is None else str(value)
+    return "'" + text if text[:1] in ('=', '+', '-', '@', '\t', '\r') else text
+
+
+def _csv_response(request, filename, header, rows, what):
+    import csv
+    from django.http import HttpResponse
+    response = HttpResponse(content_type='text/csv; charset=utf-8')
+    response['Content-Disposition'] = 'attachment; filename="%s"' % filename
+    response['Cache-Control'] = 'no-store'
+    writer = csv.writer(response)
+    writer.writerow(header)
+    for row in rows:
+        writer.writerow([_csv_cell(c) for c in row])
+    _log(request, request.user, 'Exported %s to CSV' % what)
+    return response
+
+
+@staff_required
+def users_export(request):
+    role = 'instructor' if request.GET.get('role') == 'instructor' else 'student'
+    qs, _ = _users_qs(role, request.GET.get('q', '').strip())
+    return _csv_response(request, '%ss.csv' % role, ['Name', 'Email', 'Role', 'Courses'],
+                         ((u.name, u.email, role.title(), u.course_count) for u in qs), '%ss' % role)
 
 
 @staff_required
@@ -211,11 +240,8 @@ def _log(request, obj, message, flag=CHANGE):
         object_id=obj.pk, object_repr=str(obj)[:200], action_flag=flag, change_message=message)
 
 
-@staff_required
-def courses(request):
-    q = request.GET.get('q', '').strip()
-    flt = request.GET.get('filter', '')
-    qs = (Course.objects.select_related('Instructor')
+def _courses_qs(q, flt, department):
+    qs = (Course.objects.select_related('Instructor').prefetch_related('departments')
           .annotate(students_n=Count('students', distinct=True), assignments_n=Count('assignment', distinct=True))
           .order_by('title'))
     if q:
@@ -224,8 +250,25 @@ def courses(request):
         qs = qs.filter(Instructor__isnull=True)
     elif flt == 'no_students':
         qs = qs.filter(students_n=0)
-    page = Paginator(qs, PAGE_SIZE).get_page(request.GET.get('page'))
-    return render(request, 'siteadmin/courses.html', {'page': page, 'q': q, 'filter': flt})
+    if department.isdigit():
+        qs = qs.filter(departments__id=int(department))
+    return qs
+
+
+@staff_required
+def courses(request):
+    q, flt, department = request.GET.get('q', '').strip(), request.GET.get('filter', ''), request.GET.get('department', '')
+    page = Paginator(_courses_qs(q, flt, department), PAGE_SIZE).get_page(request.GET.get('page'))
+    return render(request, 'siteadmin/courses.html', {
+        'page': page, 'q': q, 'filter': flt, 'department': department, 'departments': Department.objects.all()})
+
+
+@staff_required
+def courses_export(request):
+    qs = _courses_qs(request.GET.get('q', '').strip(), request.GET.get('filter', ''), request.GET.get('department', ''))
+    return _csv_response(request, 'courses.csv', ['Course', 'Code', 'Instructor', 'Department', 'Students', 'Assignments'],
+                         ((c.title, c.code, c.Instructor.name if c.Instructor else '',
+                           ', '.join(d.name for d in c.departments.all()), c.students_n, c.assignments_n) for c in qs), 'courses')
 
 
 @staff_required

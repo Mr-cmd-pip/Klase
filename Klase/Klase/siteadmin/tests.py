@@ -613,3 +613,50 @@ class AdminLoginWordingTests(TestCase):
         self.assertIn("Administrator login", html)
         self.assertIn(">Log in<", html)
         self.assertNotIn("ign in", html)
+
+
+class AdminExportAndFilterTests(AdminAreaTests):
+    def setUp(self):
+        super().setUp()
+        self.course = Course.objects.get(code=1)
+
+    def test_exports_refuse_everyone_but_staff(self):
+        exports = ["/manage/export/users.csv", "/manage/export/courses.csv"]
+        for url in exports:
+            self.assertRedirects(self.client.get(url), "/manage/login/", fetch_redirect_response=False)
+        self.session_as_student()
+        for url in exports:
+            self.assertRedirects(self.client.get(url), "/manage/login/", fetch_redirect_response=False)
+        self.client.cookies.clear()
+        self.client.force_login(self.plain_user)
+        for url in exports:
+            self.assertRedirects(self.client.get(url), "/manage/login/", fetch_redirect_response=False)
+
+    def test_users_csv_contents_filters_and_audit_entry(self):
+        from django.contrib.admin.models import LogEntry
+        self.client.force_login(self.admin)
+        r = self.client.get("/manage/export/users.csv?role=student&q=sam")
+        self.assertEqual(r["Content-Type"], "text/csv; charset=utf-8")
+        self.assertIn("attachment", r["Content-Disposition"])
+        self.assertIn("no-store", r["Cache-Control"])
+        lines = r.content.decode().strip().splitlines()
+        self.assertEqual(lines[0], "Name,Email,Role,Courses")
+        self.assertTrue(all("sam" in l.lower() for l in lines[1:]))
+        self.assertTrue(LogEntry.objects.filter(change_message__contains="Exported students").exists())
+
+    def test_csv_neutralises_spreadsheet_formulas(self):
+        from siteadmin.views import _csv_cell
+        self.assertEqual([_csv_cell(x) for x in ("=1+1", "+1", "-1", "@SUM(A1)", "ok", None, 5)],
+                         ["'=1+1", "'+1", "'-1", "'@SUM(A1)", "ok", "", "5"])
+
+    def test_courses_department_filter_and_export(self):
+        from academics.models import Department
+        self.client.force_login(self.admin)
+        dept = Department.objects.create(name="Computing", code="CS")
+        dept.courses.add(self.course)
+        r = self.client.get("/manage/courses/?department=%d" % dept.id)
+        self.assertEqual([c.pk for c in r.context["page"]], [self.course.pk])
+        self.assertContains(r, "Computing")
+        csv_text = self.client.get("/manage/export/courses.csv?department=%d" % dept.id).content.decode()
+        self.assertIn("Computing", csv_text)
+        self.assertEqual(self.client.get("/manage/courses/?department=abc").status_code, 200)
