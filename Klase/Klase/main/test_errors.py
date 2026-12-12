@@ -179,3 +179,25 @@ class CopyParityTests(SessionCase):
             self.assertIn(word, html)
             self.assertNotIn("-", sub.time_difference())
             self.assertEqual(sub.is_late(), hours < 0)
+
+
+class DashboardCopyTests(SessionCase):
+    def test_relative_time_is_short(self):
+        import datetime
+        from django.utils import timezone
+        from .templatetags.custom_filters import ago
+        now = timezone.now()
+        for delta, text in ((datetime.timedelta(seconds=5), "Just now"), (datetime.timedelta(minutes=10), "10 min ago"),
+                            (datetime.timedelta(hours=2), "2h ago"), (datetime.timedelta(hours=30), "Yesterday"),
+                            (datetime.timedelta(days=3), "3 days ago")):
+            self.assertEqual(ago(now - delta), text)
+
+    def test_instructor_dashboard_shows_the_oldest_ungraded_submission(self):
+        import datetime
+        from .models import Assignment, Submission
+        a = Assignment.objects.create(course_code=self.course, title="A", description="d", marks=10,
+                                      deadline=datetime.datetime.now() + datetime.timedelta(days=1))
+        sub = Submission.objects.create(assignment=a, student=self.student, status="Submitted")
+        Submission.objects.filter(pk=sub.pk).update(datetime=datetime.datetime.now() - datetime.timedelta(days=3))
+        self.login(instructor_email=self.instructor.email, instructor_id=str(self.instructor.instructor_id))
+        self.assertContains(self.client.get("/instructorCourses/"), "Oldest: 3 days ago")
