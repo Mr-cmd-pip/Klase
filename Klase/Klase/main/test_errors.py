@@ -239,3 +239,49 @@ class StyleRuleTests(SessionCase):
     def test_explore_courses_title_matches_figma(self):
         self.as_student()
         self.assertContains(self.client.get("/courses/"), "<h1>Explore Courses</h1>", html=True)
+
+
+class NotificationsTests(SessionCase):
+    def setUp(self):
+        super().setUp()
+        from messaging.models import Message
+        from support.models import Reply, Ticket
+        self.as_student()
+        self.course = self.student.course.first()
+        self.ins = self.course.Instructor
+        Message.objects.create(student=self.student, instructor=self.ins, from_student=False, body="See me after class")
+        Message.objects.create(student=self.student, instructor=self.ins, from_student=True, body="my own note")
+        t = Ticket.objects.create(student=self.student, subject="Login help", body="x")
+        Reply.objects.create(ticket=t, from_staff=True, body="Fixed")
+        Reply.objects.create(ticket=t, from_staff=False, body="thanks")
+        import datetime
+        from main.models import Announcement, Assignment
+        Assignment.objects.create(course_code=self.course, title="Lab 9", description="d",
+                                  deadline=datetime.datetime.now() + datetime.timedelta(days=2), marks=10)
+        Announcement.objects.create(course_code=self.course, description="Room changed")
+
+    def test_requires_student_login(self):
+        self.client.cookies.clear()
+        self.assertEqual(self.client.get("/notifications/").status_code, 302)
+
+    def test_feed_shows_incoming_only_and_counts_unread(self):
+        r = self.client.get("/notifications/")
+        self.assertContains(r, "Message from")
+        self.assertContains(r, "Support replied: Login help")
+        self.assertNotContains(r, "my own note")
+        self.assertNotContains(r, "thanks")
+        self.assertEqual(r.context["unread"], r.context["total"])
+
+    def test_mark_all_read_and_get_is_rejected(self):
+        self.assertEqual(self.client.get("/notifications/read/").status_code, 405)
+        self.assertEqual(self.client.post("/notifications/read/").status_code, 302)
+        r = self.client.get("/notifications/?tab=unread")
+        self.assertEqual(r.context["unread"], 0)
+        self.assertContains(r, "all caught up")
+
+    def test_tabs_filter_by_kind(self):
+        r = self.client.get("/notifications/?tab=assignment")
+        self.assertContains(r, "New assignment: Lab 9")
+        self.assertNotContains(r, "Message from")
+        self.assertContains(self.client.get("/notifications/?tab=announcement"), "New announcement in Databases")
+        self.assertContains(self.client.get("/notifications/?tab=message"), "Message from")

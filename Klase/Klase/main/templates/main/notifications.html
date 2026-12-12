@@ -1,0 +1,27 @@
+{% extends 'index.html' %}
+{% block title %}Notifications | Klase{% endblock title %}
+{% block profile %}{% url 'profile' student.email %}{% endblock %}
+{% block user %}{{ student.name }}{% endblock user %}
+{% block allCourses %}{% url 'courses' %}{% endblock %}
+{% block courses %}{% url 'myCourses' %}{% endblock %}
+
+{% block content %}
+<div class="k-pagehead">
+  <div><h1>Notifications</h1><p>{{ unread }} unread</p></div>
+  {% if unread %}<form method="post" action="{% url 'notifications_read' %}">{% csrf_token %}<button class="k-btn k-btn-primary" type="submit">Mark all as read</button></form>{% endif %}
+</div>
+
+<nav class="k-tabs k-tabs-gap" aria-label="Filter notifications">
+  {% for key, label in tabs %}<a class="k-tab" href="?tab={{ key }}"{% if key == tab %} aria-current="page"{% endif %}>{{ label }}{% if key == 'unread' %} ({{ unread }}){% endif %}</a>{% endfor %}
+</nav>
+
+{% if today %}
+<section class="k-panel k-section"><div class="k-panel-head"><h2 class="k-panel-title">Today</h2></div>
+  <ul class="k-list">{% for n in today %}{% include 'main/_notification.html' %}{% endfor %}</ul></section>
+{% endif %}
+{% if earlier %}
+<section class="k-panel k-section"><div class="k-panel-head"><h2 class="k-panel-title">Earlier</h2></div>
+  <ul class="k-list">{% for n in earlier %}{% include 'main/_notification.html' %}{% endfor %}</ul></section>
+{% endif %}
+{% if not total %}<p class="k-empty">{% if tab == 'unread' %}You are all caught up.{% else %}Nothing here yet. New assignments, announcements and replies appear for the last 14 days.{% endif %}</p>{% endif %}
+{% endblock %}

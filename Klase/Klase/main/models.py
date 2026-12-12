@@ -34,6 +34,7 @@ class Student(HashedPasswordMixin, models.Model):
         'Course', related_name='students', blank=True)
     photo = models.ImageField(upload_to='profile_pics', blank=True,
                               null=False, default='profile_pics/default_student.webp')
+    notifications_seen_at = models.DateTimeField(null=True, blank=True)
 
     def delete(self, *args, **kwargs):
         if self.photo != 'profile_pics/default_student.webp':
