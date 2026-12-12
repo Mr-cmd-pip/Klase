@@ -201,3 +201,19 @@ class DashboardCopyTests(SessionCase):
         Submission.objects.filter(pk=sub.pk).update(datetime=datetime.datetime.now() - datetime.timedelta(days=3))
         self.login(instructor_email=self.instructor.email, instructor_id=str(self.instructor.instructor_id))
         self.assertContains(self.client.get("/instructorCourses/"), "Oldest: 3 days ago")
+
+
+class MessageInstructorButtonTests(SessionCase):
+    def test_course_page_links_to_the_instructor_thread(self):
+        self.as_student()
+        r = self.client.get("/my/7/")
+        self.assertContains(r, "Message instructor")
+        link = f"/messages/{self.instructor.pk}/"
+        self.assertContains(r, link)
+        self.assertEqual(self.client.get(link).status_code, 200)  # the thread opens for an enrolled student
+
+    def test_no_button_when_the_course_has_no_instructor(self):
+        self.course.Instructor = None
+        self.course.save()
+        self.as_student()
+        self.assertNotContains(self.client.get("/my/7/"), "Message instructor")
