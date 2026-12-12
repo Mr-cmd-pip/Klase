@@ -43,6 +43,8 @@
                 {% endif %}
                 <a class="k-sidebar-item" href="{% url 'inbox' %}">
                     <img src="{% static 'images/figma/user.svg' %}" alt="">Messages</a>
+                <a class="k-sidebar-item" href="{% url 'ticket_list' %}">
+                    <img src="{% static 'images/figma/dashboard.svg' %}" alt="">Support</a>
                 <a class="k-sidebar-item" href="{% block profile %}{% endblock profile %}">
                     <img src="{% static 'images/figma/user.svg' %}" alt="">{% block user %}{% endblock %}</a>
             </nav>

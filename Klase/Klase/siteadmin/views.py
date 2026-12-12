@@ -20,6 +20,8 @@ from main.models import Assignment, Course, Instructor, Student, Submission
 from messaging.models import Message
 from quizzes.models import Attempt, Quiz
 from studygroups.models import Group
+from support.models import Reply, Ticket
+from support.views import ReplyForm
 from studygroups.models import Post as GroupPost
 
 PAGE_SIZE = 25
@@ -272,3 +274,39 @@ def moderation_delete(request, kind, obj_id):
                        + (f" Reason: {reason}" if reason else ""))
     obj.delete()
     return redirect(f"{reverse('siteadmin_moderation')}?kind={kind}")
+
+
+@staff_required
+def tickets(request):
+    status = request.GET.get('status', Ticket.OPEN)
+    status = status if status in (Ticket.OPEN, Ticket.CLOSED, 'all') else Ticket.OPEN
+    qs = Ticket.objects.select_related('student', 'instructor').annotate(replies_n=Count('replies'))
+    if status != 'all':
+        qs = qs.filter(status=status)
+    page = Paginator(qs, PAGE_SIZE).get_page(request.GET.get('page'))
+    return render(request, 'siteadmin/tickets.html', {
+        'page': page, 'status': status, 'open_n': Ticket.objects.filter(status=Ticket.OPEN).count()})
+
+
+@staff_required
+def ticket_detail(request, ticket_id):
+    ticket = get_object_or_404(Ticket.objects.select_related('student', 'instructor'), pk=ticket_id)
+    form = ReplyForm(request.POST or None)
+    if request.method == 'POST' and form.is_valid():
+        Reply.objects.create(ticket=ticket, from_staff=True, staff=request.user, body=form.cleaned_data['body'])
+        ticket.save(update_fields=['updated'])
+        return redirect('siteadmin_ticket', ticket_id=ticket.pk)
+    return render(request, 'siteadmin/ticket_detail.html', {
+        'ticket': ticket, 'form': form, 'replies': ticket.replies.select_related('staff')})
+
+
+@staff_required
+@require_POST
+def ticket_status(request, ticket_id):
+    ticket = get_object_or_404(Ticket, pk=ticket_id)
+    new = Ticket.CLOSED if request.POST.get('status') == Ticket.CLOSED else Ticket.OPEN
+    if new != ticket.status:
+        ticket.status = new
+        ticket.save(update_fields=['status', 'updated'])
+        _log(request, ticket, f"Ticket status set to {new}.")
+    return redirect('siteadmin_ticket', ticket_id=ticket.pk)

@@ -1,0 +1,24 @@
+{% extends 'support/base.html' %}
+{% block content %}
+<h1 class="k-title k-title-sm">Support</h1>
+<p class="k-meta">Report a problem or ask the administrators for help. They will reply here.</p>
+
+<form method="post" class="k-panel k-section">
+  {% csrf_token %}
+  <div class="k-panel-head"><h2 class="k-panel-title">New ticket</h2></div>
+  <div class="k-panel-body k-form-body">
+    {% for field in form %}<div class="k-field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% for e in field.errors %}<p class="k-error">{{ e }}</p>{% endfor %}</div>{% endfor %}
+    <div class="k-actions"><button type="submit" class="k-btn k-btn-primary">Send</button></div>
+  </div>
+</form>
+
+<h2 class="k-section-title">My tickets</h2>
+{% if tickets %}
+<section class="k-panel k-section"><ul class="k-list k-plan-list">
+  {% for t in tickets %}
+    <li><span><a href="{% url 'ticket_detail' t.id %}">{{ t.subject }}</a><span class="k-list-meta">updated {{ t.updated|date:"d M, H:i" }}</span></span>
+      <span class="k-badge {% if t.status == 'open' %}k-badge-primary{% endif %}">{{ t.get_status_display }}</span></li>
+  {% endfor %}
+</ul></section>
+{% else %}<p class="k-empty">You have not opened any tickets.</p>{% endif %}
+{% endblock %}

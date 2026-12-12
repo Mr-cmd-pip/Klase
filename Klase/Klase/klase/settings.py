@@ -52,6 +52,7 @@ INSTALLED_APPS = [
     'studygroups.apps.StudygroupsConfig',
     'messaging.apps.MessagingConfig',
     'siteadmin.apps.SiteadminConfig',
+    'support.apps.SupportConfig',
     'django_cleanup.apps.CleanupConfig',
     'froala_editor',
 ]
