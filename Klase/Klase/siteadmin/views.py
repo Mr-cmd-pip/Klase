@@ -3,7 +3,7 @@ import uuid
 from functools import wraps
 
 from django import forms
-from django.contrib.admin.models import CHANGE, LogEntry
+from django.contrib.admin.models import CHANGE, DELETION, LogEntry
 from django.contrib.contenttypes.models import ContentType
 from django.contrib.auth import login, logout
 from django.contrib.auth.forms import AuthenticationForm
@@ -12,12 +12,15 @@ from django.http import Http404
 from django.db.models import Count, Q
 from django.db.models.functions import TruncWeek
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.views.decorators.http import require_POST
 
+from discussion.models import InstructorDiscussion, StudentDiscussion
 from main.models import Assignment, Course, Instructor, Student, Submission
 from messaging.models import Message
 from quizzes.models import Attempt, Quiz
 from studygroups.models import Group
+from studygroups.models import Post as GroupPost
 
 PAGE_SIZE = 25
 
@@ -207,3 +210,65 @@ def course_unenrol(request, code):
     student.course.remove(course)
     _log(request, course, f"Removed student {student.name} ({student.email}) from the course. Their submissions were kept.")
     return redirect('siteadmin_course', code=code)
+
+
+# What staff can remove. Direct messages are deliberately absent: admins never read or delete them.
+MODERATION = {
+    'student-discussion': {
+        'label': 'Student discussion', 'model': StudentDiscussion, 'text': 'content', 'search': ['content', 'sent_by__name'],
+        'qs': lambda: StudentDiscussion.objects.select_related('sent_by', 'course'),
+        'order': '-sent_at', 'row': lambda o: (o.content, o.sent_by.name, o.course.title, o.sent_at)},
+    'instructor-discussion': {
+        'label': 'Instructor discussion', 'model': InstructorDiscussion, 'text': 'content', 'search': ['content', 'sent_by__name'],
+        'qs': lambda: InstructorDiscussion.objects.select_related('sent_by', 'course'),
+        'order': '-sent_at', 'row': lambda o: (o.content, o.sent_by.name, o.course.title, o.sent_at)},
+    'group-posts': {
+        'label': 'Study group posts', 'model': GroupPost, 'text': 'body', 'search': ['body', 'author__name'],
+        'qs': lambda: GroupPost.objects.select_related('author', 'group'),
+        'order': '-created', 'row': lambda o: (o.body, o.author.name, o.group.name, o.created)},
+    'quizzes': {
+        'label': 'Quizzes', 'model': Quiz, 'text': 'title', 'search': ['title', 'course__title'],
+        'qs': lambda: Quiz.objects.select_related('course').annotate(attempts_n=Count('attempts', distinct=True)),
+        'order': '-created', 'row': lambda o: (o.title, 'Instructor', o.course.title, o.created)},
+}
+
+
+@staff_required
+def moderation(request):
+    kind = request.GET.get('kind')
+    kind = kind if kind in MODERATION else 'student-discussion'
+    cfg = MODERATION[kind]
+    q = request.GET.get('q', '').strip()
+    qs = cfg['qs']().order_by(cfg['order'])
+    if q:
+        cond = Q()
+        for f in cfg['search']:
+            cond |= Q(**{f'{f}__icontains': q})
+        qs = qs.filter(cond)
+    page = Paginator(qs, PAGE_SIZE).get_page(request.GET.get('page'))
+    rows = []
+    for o in page:
+        text, who, where, when = cfg['row'](o)
+        rows.append({'id': o.pk, 'text': text, 'who': who, 'where': where, 'when': when,
+                     'attempts': getattr(o, 'attempts_n', None)})
+    return render(request, 'siteadmin/moderation.html', {
+        'kind': kind, 'kinds': [(k, c['label']) for k, c in MODERATION.items()], 'label': cfg['label'],
+        'page': page, 'rows': rows, 'q': q})
+
+
+@staff_required
+@require_POST
+def moderation_delete(request, kind, obj_id):
+    cfg = MODERATION.get(kind) or None
+    if cfg is None:
+        raise Http404
+    obj = get_object_or_404(cfg['qs'](), pk=obj_id)
+    text, who, where, when = cfg['row'](obj)
+    reason = request.POST.get('reason', '').strip()[:200]
+    LogEntry.objects.log_action(
+        user_id=request.user.pk, content_type_id=ContentType.objects.get_for_model(cfg['model']).pk,
+        object_id=obj.pk, object_repr=str(text)[:200], action_flag=DELETION,
+        change_message=f"Removed an item from {cfg['label']} (by {who}, in {where}): \"{str(text)[:300]}\"."
+                       + (f" Reason: {reason}" if reason else ""))
+    obj.delete()
+    return redirect(f"{reverse('siteadmin_moderation')}?kind={kind}")

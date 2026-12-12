@@ -208,3 +208,84 @@ class CoursesAdminTests(AdminAreaTests):
         self.client.force_login(self.admin)
         self.assertEqual(self.client.get("/manage/courses/1/instructor/").status_code, 405)
         self.assertEqual(self.client.get("/manage/courses/1/unenrol/").status_code, 405)
+
+
+class ModerationTests(AdminAreaTests):
+    def setUp(self):
+        super().setUp()
+        import datetime
+        from discussion.models import InstructorDiscussion, StudentDiscussion
+        from messaging.models import Message
+        from quizzes.models import Attempt, Quiz
+        from studygroups.models import Group, Membership, Post
+        self.course = Course.objects.get(code=1)
+        self.sd = StudentDiscussion.objects.create(content="student says <script>alert(1)</script>", course=self.course, sent_by=self.sam)
+        self.idisc = InstructorDiscussion.objects.create(content="instructor says hi", course=self.course, sent_by=self.ins)
+        group = Group.objects.create(name="Crew", owner=self.sam)
+        Membership.objects.create(group=group, student=self.sam)
+        self.post = Post.objects.create(group=group, author=self.sam, body="group chatter")
+        self.quiz = Quiz.objects.create(course=self.course, title="Midterm")
+        Attempt.objects.create(quiz=self.quiz, student=self.sam, submitted_at=datetime.datetime.now(), score=0)
+        self.dm = Message.objects.create(student=self.sam, instructor=self.ins, from_student=True, body="PRIVATE-DM")
+        self.urls += ["/manage/moderation/"] + [f"/manage/moderation/?kind={k}" for k in
+                                               ("instructor-discussion", "group-posts", "quizzes")]
+        self.targets = {"student-discussion": self.sd, "instructor-discussion": self.idisc,
+                        "group-posts": self.post, "quizzes": self.quiz}
+
+    def test_removal_is_refused_for_everyone_but_staff(self):
+        def attempt():
+            for kind, obj in self.targets.items():
+                r = self.client.post(f"/manage/moderation/{kind}/{obj.pk}/delete/")
+                self.assertRedirects(r, "/manage/login/", fetch_redirect_response=False, msg_prefix=kind)
+                self.assertTrue(type(obj).objects.filter(pk=obj.pk).exists(), kind)
+        attempt()
+        self.session_as_student(); attempt()
+        self.client.cookies.clear(); self.session_as_instructor(); attempt()
+        self.client.cookies.clear(); self.client.force_login(self.plain_user); attempt()
+
+    def test_each_kind_lists_searches_and_escapes_content(self):
+        self.client.force_login(self.admin)
+        for kind, obj in self.targets.items():
+            r = self.client.get(f"/manage/moderation/?kind={kind}")
+            self.assertEqual([row["id"] for row in r.context["rows"]], [obj.pk], kind)
+        body = self.client.get("/manage/moderation/?kind=student-discussion").content.decode()
+        self.assertNotIn("<script>alert(1)</script>", body)
+        self.assertIn("&lt;script&gt;", body)
+        self.assertEqual(self.client.get("/manage/moderation/?kind=group-posts&q=zzz").context["rows"], [])
+        self.assertEqual(len(self.client.get("/manage/moderation/?kind=group-posts&q=chatter").context["rows"]), 1)
+
+    def test_remove_each_kind_records_who_what_and_why(self):
+        from django.contrib.admin.models import DELETION, LogEntry
+        from quizzes.models import Attempt
+        self.client.force_login(self.admin)
+        for kind, obj in self.targets.items():
+            r = self.client.post(f"/manage/moderation/{kind}/{obj.pk}/delete/", {"reason": "spam"})
+            self.assertRedirects(r, f"/manage/moderation/?kind={kind}", fetch_redirect_response=False)
+            self.assertFalse(type(obj).objects.filter(pk=obj.pk).exists(), kind)
+        self.assertFalse(Attempt.objects.exists())  # quiz removal takes its attempts with it
+        entries = LogEntry.objects.filter(action_flag=DELETION)
+        self.assertEqual(entries.count(), 4)
+        self.assertTrue(all(e.user == self.admin and "Reason: spam" in e.change_message for e in entries))
+        self.assertTrue(any("group chatter" in e.change_message and "Sam" in e.change_message for e in entries))
+
+    def test_quiz_list_shows_attempt_count(self):
+        self.client.force_login(self.admin)
+        r = self.client.get("/manage/moderation/?kind=quizzes")
+        self.assertEqual(r.context["rows"][0]["attempts"], 1)
+        self.assertContains(r, "1 attempt")
+
+    def test_direct_messages_cannot_be_seen_or_removed(self):
+        from messaging.models import Message
+        self.client.force_login(self.admin)
+        for kind in ("messages", "message", "direct-messages"):
+            self.assertEqual(self.client.post(f"/manage/moderation/{kind}/{self.dm.pk}/delete/").status_code, 404)
+            self.assertNotContains(self.client.get(f"/manage/moderation/?kind={kind}"), "PRIVATE-DM")
+        for url in self.urls:
+            self.assertNotContains(self.client.get(url), "PRIVATE-DM")
+        self.assertTrue(Message.objects.filter(pk=self.dm.pk).exists())
+
+    def test_bad_requests(self):
+        self.client.force_login(self.admin)
+        self.assertEqual(self.client.get(f"/manage/moderation/quizzes/{self.quiz.pk}/delete/").status_code, 405)
+        self.assertEqual(self.client.post("/manage/moderation/quizzes/99999/delete/").status_code, 404)
+        self.assertTrue(type(self.quiz).objects.filter(pk=self.quiz.pk).exists())
