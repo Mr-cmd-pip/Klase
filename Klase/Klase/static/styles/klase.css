@@ -799,3 +799,7 @@ body.lp { background: var(--k-bg); font-family: var(--k-font); color: var(--k-te
 }
 @media (max-width: 480px) { .lp-nav .lp-btn-primary { display: none; } .lp-cta .lp-btn { width: 100%; } }
 @media (max-width: 900px) { .lp-mock-stats, .lp-c-mint, .lp-c-peach { display: none; } .lp-mock-courses { margin-top: 0; } }
+
+/* Offline banner (shown by a small script in index.html) */
+.k-offline { position: sticky; top: 0; z-index: 1100; padding: 10px 16px; text-align: center; font-size: 14px; font-weight: 500; background: var(--k-warning-bg, #fffbeb); color: var(--k-warning-fg, #b45309); border-bottom: 1px solid var(--k-border); }
+.k-offline[hidden] { display: none; }

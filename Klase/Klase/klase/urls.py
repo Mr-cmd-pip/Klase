@@ -18,7 +18,7 @@ from django.contrib import admin
 from django.urls import path, include
 from django.conf import settings
 from django.conf.urls.static import static
-from main import views
+from main import views, error_pages
 from froala_editor import views as froala_views
 
 
@@ -43,3 +43,11 @@ urlpatterns = [
     path('', include('support.urls')),
     path('froala_editor/', include('froala_editor.urls')),
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+
+handler400 = 'main.error_pages.bad_request'
+handler403 = 'main.error_pages.permission_denied'
+handler404 = 'main.error_pages.page_not_found'
+handler500 = 'main.error_pages.server_error'
+
+if settings.DEBUG:
+    urlpatterns += [path('dev/errors/<str:key>/', error_pages.preview)]
