@@ -632,8 +632,9 @@ a.k-row-title:hover { color: var(--k-primary); }
 /* instructor screens (Figma Course/Assignment builder, Gradebook) */
 .k-actions-head { margin: 0; }
 .k-item-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 8px; }
-.k-link-btn { background: none; border: 0; padding: 0 8px; font: 500 14px/20px var(--k-font); color: var(--k-primary); cursor: pointer; }
+.k-link-btn { background: none; border: 0; padding: 0; font: 500 14px/20px var(--k-font); color: var(--k-primary); cursor: pointer; }
 .k-link-btn:hover { text-decoration: underline; }
+.k-panel-link + .k-link-btn { margin-left: 12px; }
 .k-link-danger { color: var(--k-error-fg); }
 .k-cols-form { grid-template-columns: minmax(0, 720px); }
 .k-formstack { display: flex; flex-direction: column; gap: 16px; }

@@ -231,6 +231,11 @@ class StyleRuleTests(SessionCase):
         css = (settings.BASE_DIR / "static" / "styles" / "klase.css").read_text(encoding="utf8")
         self.assertIn(".k-task-fields .k-field { margin-bottom: 0; }", css)
 
+    def test_link_buttons_have_no_side_padding(self):
+        # 8px side padding indented lone "Remove" links 8px past the text above them
+        css = (settings.BASE_DIR / "static" / "styles" / "klase.css").read_text(encoding="utf8")
+        self.assertIn(".k-link-btn { background: none; border: 0; padding: 0;", css)
+
     def test_explore_courses_title_matches_figma(self):
         self.as_student()
         self.assertContains(self.client.get("/courses/"), "<h1>Explore Courses</h1>", html=True)
