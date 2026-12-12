@@ -489,3 +489,12 @@ dialog.k-modal .k-modal-actions { display: flex; justify-content: flex-end; gap:
 .k-timer { margin: 0; font-weight: 600; padding: 6px 14px; border-radius: var(--k-radius-full); background: var(--k-warning-bg); color: var(--k-warning-fg); }
 .k-stat-text { font-size: 1.125rem; }
 .k-stats + .k-table-wrap { margin-top: 16px; }
+
+/* ---- planner ---- */
+.k-task-fields { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; padding-top: 20px; }
+.k-grow { flex: 1 1 240px; }
+.k-plan-list li { align-items: center; }
+.k-plan-list li > span:first-child { display: flex; flex-direction: column; gap: 2px; }
+.k-plan-list .k-actions { margin: 0; }
+.k-done { text-decoration: line-through; color: var(--k-text-muted); }
+.k-plan-list li:first-child { border-top: 0; }

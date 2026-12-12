@@ -1,0 +1,56 @@
+{% extends 'index.html' %}
+{% block title %}Planner | Klase{% endblock title %}
+{% block profile %}{% url 'profile' student.email %}{% endblock %}
+{% block user %}{{ student.name }}{% endblock user %}
+{% block allCourses %}{% url 'courses' %}{% endblock %}
+{% block courses %}{% url 'myCourses' %}{% endblock %}
+
+{% block content %}
+<h1 class="k-title k-title-sm">Planner</h1>
+<p class="k-meta">Unsubmitted assignments from your courses appear here automatically, with your own tasks.</p>
+
+<form method="post" class="k-panel k-section k-task-form">
+  {% csrf_token %}
+  <div class="k-panel-body k-task-fields">
+    <div class="k-field k-grow"><label for="{{ form.title.id_for_label }}">New task</label>{{ form.title }}{% for e in form.title.errors %}<p class="k-error">{{ e }}</p>{% endfor %}</div>
+    <div class="k-field"><label for="{{ form.due.id_for_label }}">Due (optional)</label>{{ form.due }}{% for e in form.due.errors %}<p class="k-error">{{ e }}</p>{% endfor %}</div>
+    <button type="submit" class="k-btn k-btn-primary">Add</button>
+  </div>
+</form>
+
+{% for key, label, items in groups %}
+  <h2 class="k-section-title">{{ label }} <span class="k-badge {% if key == 'overdue' %}k-badge-error{% else %}k-badge-primary{% endif %}">{{ items|length }}</span></h2>
+  <section class="k-panel k-section">
+    <ul class="k-list k-plan-list">
+      {% for e in items %}
+        <li>
+          {% if e.kind == 'assignment' %}
+            <span><a href="{% url 'assignmentPage' e.url_args.0 e.url_args.1 %}">{{ e.title }}</a>
+              <span class="k-list-meta">{{ e.sub }} &middot; assignment, due {{ e.when|date:"d M, H:i" }}</span></span>
+          {% else %}
+            <span>{{ e.title }}<span class="k-list-meta">{% if e.day %}due {{ e.day|date:"d M" }}{% else %}no due date{% endif %}</span></span>
+            <span class="k-actions">
+              <form method="post" action="{% url 'planner_toggle' e.task.id %}">{% csrf_token %}<button class="k-btn k-btn-secondary k-btn-sm" type="submit">Done</button></form>
+              <form method="post" action="{% url 'planner_delete' e.task.id %}">{% csrf_token %}<button class="k-btn k-btn-ghost k-btn-sm" type="submit" aria-label="Delete task {{ e.title }}">Delete</button></form>
+            </span>
+          {% endif %}
+        </li>
+      {% endfor %}
+    </ul>
+  </section>
+{% empty %}
+  <p class="k-empty">Nothing planned. Add a task above.</p>
+{% endfor %}
+
+{% if done %}
+  <h2 class="k-section-title">Completed</h2>
+  <section class="k-panel k-section">
+    <ul class="k-list k-plan-list">
+      {% for t in done %}
+        <li><span class="k-done">{{ t.title }}</span>
+          <form method="post" action="{% url 'planner_toggle' t.id %}">{% csrf_token %}<button class="k-btn k-btn-ghost k-btn-sm" type="submit">Undo</button></form></li>
+      {% endfor %}
+    </ul>
+  </section>
+{% endif %}
+{% endblock %}
