@@ -48,6 +48,7 @@ INSTALLED_APPS = [
     'quizzes.apps.QuizzesConfig',
     'gradebook.apps.GradebookConfig',
     'planner.apps.PlannerConfig',
+    'flashcards.apps.FlashcardsConfig',
     'django_cleanup.apps.CleanupConfig',
     'froala_editor',
 ]

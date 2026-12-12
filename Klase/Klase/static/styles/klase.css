@@ -498,3 +498,11 @@ dialog.k-modal .k-modal-actions { display: flex; justify-content: flex-end; gap:
 .k-plan-list .k-actions { margin: 0; }
 .k-done { text-decoration: line-through; color: var(--k-text-muted); }
 .k-plan-list li:first-child { border-top: 0; }
+
+/* ---- flashcards ---- */
+.k-flash-label { margin: 0 0 4px; font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; color: var(--k-text-muted); }
+.k-flash-text { font: 600 1.375rem/1.4 var(--k-font); margin: 0 0 20px; overflow-wrap: anywhere; }
+.k-flash-answer summary { display: inline-flex; cursor: pointer; list-style: none; }
+.k-flash-answer summary::-webkit-details-marker { display: none; }
+.k-flash-answer[open] summary { display: none; }
+.k-flash-answer .k-flash-label { margin-top: 4px; }
