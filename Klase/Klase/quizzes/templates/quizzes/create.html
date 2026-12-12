@@ -1,0 +1,21 @@
+{% extends 'quizzes/base.html' %}
+{% block quiz_content %}
+<h1 class="k-title k-title-sm">New quiz</h1>
+<form method="post" class="k-form k-panel k-section">
+  {% csrf_token %}
+  <div class="k-panel-body k-form-body">
+    {% for field in form %}
+      <div class="k-field">
+        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }}
+        {% if field.help_text %}<small class="k-help">{{ field.help_text }}</small>{% endif %}
+        {% for e in field.errors %}<p class="k-error">{{ e }}</p>{% endfor %}
+      </div>
+    {% endfor %}
+    <div class="k-actions">
+      <button type="submit" class="k-btn k-btn-primary">Create quiz</button>
+      <a class="k-btn k-btn-secondary" href="{% url 'quiz_list' course.code %}">Cancel</a>
+    </div>
+  </div>
+</form>
+{% endblock %}

@@ -45,6 +45,7 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'main.apps.MainConfig',
     'discussion.apps.DiscussionConfig',
+    'quizzes.apps.QuizzesConfig',
     'django_cleanup.apps.CleanupConfig',
     'froala_editor',
 ]
