@@ -1,0 +1,20 @@
+{% extends 'messaging/base.html' %}
+{% block content %}
+<h1 class="k-title k-title-sm">Messages</h1>
+<p class="k-meta">{% if role == 'student' %}You can message the instructors of your courses.{% else %}You can message students enrolled in your courses.{% endif %}</p>
+{% if rows %}
+<section class="k-panel k-section">
+  <ul class="k-list k-plan-list">
+    {% for r in rows %}
+      <li>
+        <span><a href="{% url 'thread' r.person.pk %}">{{ r.person.name }}</a>
+          <span class="k-list-meta">{% if r.last %}last message {{ r.last|date:"d M, H:i" }}{% else %}no messages yet{% endif %}</span></span>
+        {% if r.unread %}<span class="k-badge k-badge-primary">{{ r.unread }} new</span>{% endif %}
+      </li>
+    {% endfor %}
+  </ul>
+</section>
+{% else %}
+  <p class="k-empty">{% if role == 'student' %}Enrol in a course to message its instructor.{% else %}No students are enrolled in your courses yet.{% endif %}</p>
+{% endif %}
+{% endblock %}
