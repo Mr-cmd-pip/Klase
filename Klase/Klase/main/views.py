@@ -1,4 +1,5 @@
 import datetime
+from . import error_pages
 from django.shortcuts import redirect, render
 from django.contrib import messages
 from .models import Student, Course, Announcement, Assignment, Submission, Material, Instructor
@@ -282,7 +283,7 @@ def course_page_instructor(request, code):
 
 
 def error(request):
-    return render(request, 'error.html')
+    return error_pages.session_ended(request)
 
 
 # Display user profile(student & instructor)

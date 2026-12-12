@@ -34,3 +34,79 @@ class FlashMessageTests(SessionCase):
         self.as_student()
         r = self.client.post("/groups/join/", {"code": "nope"}, follow=True)
         self.assertLessEqual(r.content.decode().count('class="k-messages"'), 1)
+
+
+class ErrorPageTests(SessionCase):
+    def test_unknown_url_is_a_friendly_404_for_visitors(self):
+        r = self.client.get("/no/such/page/")
+        self.assertEqual(r.status_code, 404)
+        self.assertContains(r, "We can&#x27;t find that page.", status_code=404)
+        self.assertContains(r, 'href="/login/"', status_code=404)  # visitors get Log in as the home button
+        self.assertNotContains(r, 'action="/search/"', status_code=404)
+        self.assertEqual(r["X-Robots-Tag"], "noindex")
+        self.assertContains(r, '<meta name="robots" content="noindex">', status_code=404)
+
+    def test_home_button_and_search_follow_the_role(self):
+        self.as_student()
+        r = self.client.get("/no/such/page/")
+        self.assertContains(r, "Go to my courses", status_code=404)
+        self.assertContains(r, 'action="/search/"', status_code=404)
+        self.assertContains(r, "Contact support", status_code=404)
+        self.client.cookies.clear()
+        self.login(instructor_email=self.instructor.email, instructor_id=str(self.instructor.instructor_id))
+        self.assertContains(self.client.get("/no/such/page/"), "Go to my dashboard", status_code=404)
+        self.client.cookies.clear()
+        self.login(_auth_user_id="1")
+        self.assertContains(self.client.get("/no/such/page/"), "Go to admin area", status_code=404)
+
+    def test_expired_form_shows_the_timed_out_page(self):
+        from django.test import Client
+        r = Client(enforce_csrf_checks=True).post("/login/", {"email": "a@b.c", "password": "x"})
+        self.assertEqual(r.status_code, 403)
+        self.assertContains(r, "This page timed out.", status_code=403)
+
+    def test_old_error_url_is_now_a_401_session_ended_page(self):
+        r = self.client.get("/error/")
+        self.assertEqual(r.status_code, 401)
+        self.assertContains(r, "Your session ended.", status_code=401)
+        self.assertContains(r, "Log in again", status_code=401)
+
+    def test_400_and_403_handlers(self):
+        from django.test import RequestFactory
+        from . import error_pages
+        rf = RequestFactory()
+        for fn, status, text in ((error_pages.bad_request, 400, "didn&#x27;t look right"),
+                                 (error_pages.permission_denied, 403, "have access")):
+            r = fn(rf.get("/x/"), Exception("secret"))
+            self.assertEqual(r.status_code, status)
+            self.assertIn(text, r.content.decode())
+
+    def test_500_shows_an_error_id_but_never_exception_details(self):
+        from django.test import RequestFactory
+        from . import error_pages
+        request = RequestFactory().get("/boom/")
+        secret = "/Users/dev/klase/secret_settings.py SECRET_KEY=abc123"
+        with self.assertLogs("main.error_pages", level="ERROR") as logs:
+            error_pages.ErrorIdMiddleware(lambda r: None).process_exception(request, RuntimeError(secret))
+        r = error_pages.server_error(request)
+        body = r.content.decode()
+        self.assertEqual(r.status_code, 500)
+        self.assertIn(request.error_id, body)
+        self.assertIn(f"error_id={request.error_id}", logs.output[0])
+        for leak in (secret, "Traceback", "RuntimeError", "/Users/dev", "abc123"):
+            self.assertNotIn(leak, body)
+        self.assertEqual(r["Cache-Control"], "no-store")
+        self.assertRegex(request.error_id, r"^[0-9A-F]{4}-[0-9A-F]{4}$")
+
+    def test_500_page_renders_without_touching_the_database(self):
+        from django.test import RequestFactory
+        from . import error_pages
+        with self.assertNumQueries(0):
+            error_pages.server_error(RequestFactory().get("/boom/"))
+
+    def test_page_has_one_h1_and_decorative_parts_are_hidden_from_screen_readers(self):
+        body = self.client.get("/no/such/page/").content.decode()
+        self.assertEqual(body.count("<h1"), 1)
+        self.assertIn('class="tile" aria-hidden="true"', body)
+        self.assertIn('class="code" aria-hidden="true"', body)
+        self.assertIn("prefers-reduced-motion", body)

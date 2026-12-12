@@ -63,11 +63,13 @@ MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
+    'main.error_pages.MaintenanceMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
-    'django.middleware.clickjacking.XFrameOptionsMiddleware'
+    'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    'main.error_pages.ErrorIdMiddleware',
 
 ]
 
@@ -178,3 +180,10 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 
 SESSION_EXPIRE_AT_BROWSER_CLOSE = True
+
+
+# Friendly error pages (main/error_pages.py)
+CSRF_FAILURE_VIEW = 'main.error_pages.csrf_failure'
+SUPPORT_EMAIL = os.environ.get('SUPPORT_EMAIL', '')  # shown to visitors who are not signed in, if set
+MAINTENANCE_MODE = os.environ.get('MAINTENANCE_MODE', '0') == '1'
+MAINTENANCE_UNTIL = os.environ.get('MAINTENANCE_UNTIL', '')  # optional ISO time, e.g. 2026-12-12T16:30:00Z
