@@ -498,6 +498,7 @@ dialog.k-modal .k-modal-actions { display: flex; justify-content: flex-end; gap:
 
 /* ---- planner ---- */
 .k-task-fields { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; padding-top: 20px; }
+.k-task-fields .k-field { margin-bottom: 0; }
 .k-grow { flex: 1 1 240px; }
 .k-plan-list li { align-items: center; }
 .k-plan-list li > span:first-child { display: flex; flex-direction: column; gap: 2px; }

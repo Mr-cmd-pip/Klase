@@ -226,6 +226,11 @@ class StyleRuleTests(SessionCase):
         self.assertIn(".k-table a:not(.k-btn)", css)
         self.assertNotIn("\n.k-table a {", css)
 
+    def test_filter_rows_do_not_inherit_field_margin(self):
+        # `.k-field` has a 24px bottom margin; in a flex-end filter row it pushed the button below the inputs
+        css = (settings.BASE_DIR / "static" / "styles" / "klase.css").read_text(encoding="utf8")
+        self.assertIn(".k-task-fields .k-field { margin-bottom: 0; }", css)
+
     def test_explore_courses_title_matches_figma(self):
         self.as_student()
         self.assertContains(self.client.get("/courses/"), "<h1>Explore Courses</h1>", html=True)
