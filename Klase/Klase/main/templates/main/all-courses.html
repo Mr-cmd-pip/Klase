@@ -14,19 +14,30 @@
 {% block allCourses %}{% url 'courses' %}{% endblock %}
 
 {% block content %}
-<h1 class="k-title">All Courses</h1>
+<div class="k-pagehead">
+  <div>
+    <h1>Explore Courses</h1>
+    <p>Find a course and enroll, or use a code from your instructor.</p>
+  </div>
+</div>
+<p class="k-count">Showing {{ courses|length }} course{{ courses|length|pluralize }}</p>
 
 {% if courses %}
-  <div class="k-grid">
+  <div class="k-explore-grid">
     {% for course in courses %}
-      <article class="k-card">
-        <h2 class="k-card-head">{{ course.title }}-{{ course.code }}</h2>
-        <div class="k-card-body">
-          <p class="k-desc">{{ course.description|truncatechars:100 }}</p>
-          <p class="k-meta"><b>Instructor:</b>
-            {% if course.Instructor %}{{ course.Instructor.name }}{% else %}Not assigned{% endif %}
+      <article class="k-explore">
+        <div class="k-explore-cover">{{ course.code }}</div>
+        <div class="k-explore-body">
+          <h2 class="k-explore-title">{{ course.title }}</h2>
+          <p class="k-explore-meta">{% if course.Instructor %}Prof. {{ course.Instructor.name }}{% else %}Instructor not assigned{% endif %}</p>
+          <p class="k-explore-tags">
+            {% if enrolled and course in enrolled %}<span class="k-badge k-badge-primary">Enrolled</span>{% elif accessed and course in accessed %}<span class="k-badge k-badge-primary">Teaching</span>{% else %}<span class="k-badge k-badge-success">Open</span>{% endif %}
           </p>
-          <a href="{% url 'course' course.code %}" class="k-btn k-btn-primary">Enter Course</a>
+          {% if enrolled and course in enrolled or accessed and course in accessed %}
+            <a href="{% url 'course' course.code %}" class="k-btn k-btn-secondary k-btn-block">Open course</a>
+          {% else %}
+            <a href="{% url 'course' course.code %}" class="k-btn k-btn-primary k-btn-block">{% if student %}Enroll{% else %}View course{% endif %}</a>
+          {% endif %}
         </div>
       </article>
     {% endfor %}
