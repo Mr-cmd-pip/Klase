@@ -6,7 +6,7 @@
 {% block courses %}{% url 'myCourses' %}{% endblock %}
 
 {% block content %}
-{% load static %}
+{% load static custom_filters %}
 <div class="k-pagehead">
   <div>
     <h1>Good {{ greeting }}, {{ student.name|truncatewords:1|cut:" …" }}</h1>
@@ -87,7 +87,7 @@
         <div class="k-row">
           <div class="k-row-text">
             <span class="k-row-title">{{ n.description|striptags|truncatechars:48 }}</span>
-            <span class="k-row-sub">{{ n.course_code.code }} &middot; {{ n.datetime|timesince }} ago</span>
+            <span class="k-row-sub">{{ n.course_code.code }} &middot; {{ n.datetime|ago }}</span>
           </div>
         </div>
       {% empty %}

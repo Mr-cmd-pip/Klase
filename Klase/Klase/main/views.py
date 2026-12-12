@@ -204,6 +204,8 @@ def instructorCourses(request):
                 'total_students': Student.objects.filter(course__in=courses).distinct().count(),
                 'total_to_grade': sum(c.to_grade for c in courses),
                 'assignment_count': Assignment.objects.filter(course_code__in=courses).count(),
+                'oldest_to_grade': Submission.objects.filter(
+                    assignment__course_code__in=courses, marks__isnull=True).order_by('datetime').values_list('datetime', flat=True).first(),
                 'needs_grading': Submission.objects.filter(
                     assignment__course_code__in=courses, marks__isnull=True).select_related(
                     'student', 'assignment__course_code').order_by('-datetime')[:4],

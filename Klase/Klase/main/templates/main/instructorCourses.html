@@ -1,4 +1,5 @@
 {% extends 'index.html' %}
+{% load custom_filters %}
 {% block title %}Dashboard | Klase {% endblock title %}
 {% block profile %}{% url 'profile' instructor.email %}{% endblock %}
 {% block user %}{{ instructor.name }}{% endblock user %}
@@ -17,7 +18,7 @@
 <section class="k-stats" aria-label="Summary">
   <div class="k-stat"><div class="k-stat-label">Active courses</div><div class="k-stat-value">{{ courses|length }}</div></div>
   <div class="k-stat"><div class="k-stat-label">Total students</div><div class="k-stat-value">{{ total_students }}</div><div class="k-stat-note">Across all courses</div></div>
-  <div class="k-stat"><div class="k-stat-label">Pending submissions</div><div class="k-stat-value">{{ total_to_grade }}</div><div class="k-stat-note">ungraded submissions</div></div>
+  <div class="k-stat"><div class="k-stat-label">Pending submissions</div><div class="k-stat-value">{{ total_to_grade }}</div><div class="k-stat-note">{% if oldest_to_grade %}Oldest: {{ oldest_to_grade|ago }}{% else %}ungraded submissions{% endif %}</div></div>
   <div class="k-stat"><div class="k-stat-label">Assignments</div><div class="k-stat-value">{{ assignment_count }}</div></div>
 </section>
 
@@ -32,7 +33,7 @@
             <span class="k-row-sub">{{ sub.assignment.course_code.code }} &middot; {{ sub.assignment.title }}</span>
           </div>
           <span class="k-badge k-badge-warning">Needs grading</span>
-          <span class="k-row-sub">{{ sub.datetime|timesince }} ago</span>
+          <span class="k-row-sub">{{ sub.datetime|ago }}</span>
         </div>
       {% empty %}
         <p class="k-panel-empty">No submissions are waiting.</p>
