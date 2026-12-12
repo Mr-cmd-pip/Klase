@@ -8,7 +8,7 @@ from django.contrib.auth.hashers import check_password
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase, override_settings
 
-from .models import Assignment, Course, Instructor, Student, Submission
+from .models import Announcement, Assignment, Course, Instructor, Student, Submission
 
 
 class DashboardTests(TestCase):
@@ -369,3 +369,53 @@ class PostOnlyDeleteTests(QAFixtures):
         self.assertNotIn(f'href="{self.urls["announcement"]}"', body)
         self.assertNotIn(f'href="{self.urls["material"]}"', body)
         self.assertIn('id="confirmDelete"', self.client.get("/instructorCourses/").content.decode())
+
+
+class InstructorAnnouncementsTests(DashboardTests):
+    def setUp(self):
+        super().setUp()
+        self.other = Instructor.objects.create(name="Oto", email="o@x.edu", password="x")
+        self.theirs = Course.objects.create(code=2, title="Theirs", Instructor=self.other, studentKey=21, InstructorKey=22)
+        Announcement.objects.create(course_code=self.theirs, description="<p>SECRET-OTHER</p>")
+        self.mine = Announcement.objects.create(course_code=self.course, description="<p>Midterm moved</p>")
+
+    def as_ins(self, who=None):
+        who = who or self.instructor
+        self.client.cookies.clear()
+        self.login(instructor_email=who.email, instructor_id=str(who.instructor_id))
+
+    def test_lists_only_own_courses_announcements(self):
+        self.as_ins()
+        r = self.client.get("/announcements/")
+        self.assertContains(r, "Midterm moved")
+        self.assertNotContains(r, "SECRET-OTHER")
+        self.assertContains(r, "Post announcement")
+
+    def test_post_escapes_text_and_is_limited_to_own_courses(self):
+        self.as_ins()
+        self.client.post("/announcements/post/", {"course": "1", "message": "<script>alert(1)</script>\nsecond"})
+        a = Announcement.objects.filter(course_code=self.course).order_by("-id").first()
+        self.assertIn("&lt;script&gt;", a.description)
+        self.assertNotIn("<script>", a.description)
+        before = Announcement.objects.count()
+        self.client.post("/announcements/post/", {"course": "2", "message": "hi"})  # not their course
+        self.client.post("/announcements/post/", {"course": "abc", "message": "hi"})
+        self.client.post("/announcements/post/", {"course": "1", "message": "   "})
+        self.assertEqual(Announcement.objects.count(), before)
+
+    def test_signed_out_and_students_are_refused(self):
+        self.client.cookies.clear()
+        self.assertEqual(self.client.get("/announcements/").status_code, 302)
+        self.assertEqual(self.client.post("/announcements/post/", {"course": "1", "message": "x"}).status_code, 302)
+        self.login(student_email=self.student.email, student_id=str(self.student.student_id))
+        self.assertEqual(self.client.get("/announcements/").status_code, 302)
+        self.assertEqual(self.client.post("/announcements/post/", {"course": "1", "message": "x"}).status_code, 302)
+        self.assertEqual(Announcement.objects.filter(course_code=self.course).count(), 1)
+        self.assertEqual(self.client.get("/announcements/post/").status_code, 405)
+
+    def test_delete_can_return_to_the_announcements_page(self):
+        self.as_ins()
+        r = self.client.post("/announcement/1/%d/" % self.mine.id, {"next": "announcements"})
+        self.assertRedirects(r, "/announcements/", fetch_redirect_response=False)
+        self.assertFalse(Announcement.objects.filter(id=self.mine.id).exists())
+        self.assertTrue(Announcement.objects.filter(course_code=self.theirs).exists())

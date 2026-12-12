@@ -1,0 +1,38 @@
+{% extends 'index.html' %}
+{% block title %}Announcements | Klase{% endblock title %}
+{% block profile %}{% url 'profile' instructor.email %}{% endblock %}
+{% block user %}{{ instructor.name }}{% endblock user %}
+{% block allCourses %}{% url 'courses' %}{% endblock %}
+{% block courses %}{% url 'instructorCourses' %}{% endblock %}
+
+{% block content %}
+<div class="k-pagehead"><div><h1>Announcements</h1><p>Share news with a course.</p></div></div>
+
+<div class="k-cols k-cols-wide-left k-section">
+  <section aria-label="Posted announcements">
+    {% for a in items %}
+    <article class="k-panel k-announce">
+      <h2 class="k-panel-title">{{ a.course_code.title }}</h2>
+      <p class="k-list-meta">{{ a.course_code.code }} &middot; {{ a.datetime|date:"M j, Y, g:i A" }}</p>
+      <p>{{ a.description|striptags|truncatewords:40 }}</p>
+      <div class="k-announce-actions">
+        <a href="{% url 'editAnnouncement' a.course_code.code a.id %}">Edit</a>
+        <form method="post" action="{% url 'deleteAnnouncement' a.course_code.code a.id %}" onsubmit="return confirm('Delete this announcement? Students will no longer see it.');">{% csrf_token %}<input type="hidden" name="next" value="announcements"><button class="k-link-btn k-danger-text" type="submit">Delete</button></form>
+      </div>
+    </article>
+    {% empty %}<p class="k-empty">No announcements yet. Post your first one.</p>{% endfor %}
+  </section>
+
+  <aside class="k-panel k-section-pad" aria-labelledby="newTitle">
+    <h2 class="k-panel-title" id="newTitle">New announcement</h2>
+    {% if courses %}
+    <form method="post" action="{% url 'post_announcement' %}">{% csrf_token %}
+      <div class="k-field"><label for="course">Course</label>
+        <select id="course" name="course" class="form-select" required>{% for c in courses %}<option value="{{ c.code }}"{% if selected == c.code|stringformat:"s" %} selected{% endif %}>{{ c.title }}</option>{% endfor %}</select></div>
+      <div class="k-field"><label for="message">Message</label><textarea id="message" name="message" class="form-control" rows="5" maxlength="5000" required placeholder="Write your announcement..."></textarea></div>
+      <button class="k-btn k-btn-primary k-btn-block" type="submit">Post announcement</button>
+    </form>
+    {% else %}<p class="k-empty">Create a course to post announcements.</p>{% endif %}
+  </aside>
+</div>
+{% endblock %}

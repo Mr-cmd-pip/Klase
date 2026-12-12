@@ -341,11 +341,47 @@ def deleteAnnouncement(request, code, id):
             announcement = Announcement.objects.get(course_code=code, id=id)
             announcement.delete()
             messages.warning(request, 'Announcement deleted successfully.')
+            if request.POST.get('next') == 'announcements':  # whitelisted value, never a free URL
+                return redirect('instructor_announcements')
             return redirect('/instructor/' + str(code))
         except:
             return redirect('/instructor/' + str(code))
     else:
         return redirect('std_login')
+
+
+def _signed_in_instructor(request):
+    email = request.session.get('instructor_email')
+    return Instructor.objects.filter(email=email).first() if email else None
+
+
+def announcements(request):
+    instructor = _signed_in_instructor(request)
+    if not instructor:
+        return redirect('std_login')
+    courses = list(Course.objects.filter(Instructor=instructor).order_by('title'))
+    items = Announcement.objects.filter(course_code__in=courses).select_related('course_code')[:50]
+    return render(request, 'main/announcements.html', {
+        'instructor': instructor, 'courses': courses, 'items': items,
+        'selected': request.GET.get('course', '')})
+
+
+@require_POST
+def post_announcement(request):
+    instructor = _signed_in_instructor(request)
+    if not instructor:
+        return redirect('std_login')
+    from django.utils.html import escape, linebreaks
+    text = request.POST.get('message', '').strip()
+    course = Course.objects.filter(Instructor=instructor, code=request.POST.get('course', '').strip() or 0).first() \
+        if request.POST.get('course', '').strip().isdigit() else None
+    if not course or not text:
+        messages.error(request, 'Choose one of your courses and write a message.')
+        return redirect('instructor_announcements')
+    # stored as HTML like the editor's output, so plain text is escaped first
+    Announcement.objects.create(course_code=course, description=linebreaks(escape(text)))
+    messages.success(request, 'Announcement posted to %s.' % course.title)
+    return redirect('instructor_announcements')
 
 
 def editAnnouncement(request, code, id):

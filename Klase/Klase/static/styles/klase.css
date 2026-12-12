@@ -894,3 +894,11 @@ body.lp { background: var(--k-bg); font-family: var(--k-font); color: var(--k-te
 .k-userline small { color: var(--k-text-soft); font-size: 12px; }
 .k-roster-filters + .k-table-wrap, .k-roster-filters + .k-empty { margin-top: 0; }
 .k-table .k-progress { min-width: 120px; }
+.k-announce { padding: 20px; margin-bottom: 16px; }
+.k-announce p { margin: 8px 0 0; }
+.k-announce-actions { display: flex; gap: 16px; margin-top: 12px; align-items: center; }
+.k-announce-actions a { font: 500 14px/20px var(--k-font); }
+.k-announce-actions form { margin: 0; }
+.k-link-btn.k-danger-text { color: var(--k-danger); }
+.k-section-pad { padding: 20px; }
+.k-section-pad form { margin-top: 16px; }
