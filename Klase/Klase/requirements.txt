@@ -9,3 +9,4 @@ requests
 sqlparse
 tzdata
 whitenoise
+nh3

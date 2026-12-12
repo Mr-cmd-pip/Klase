@@ -5,6 +5,9 @@ from .models import Student, Course, Announcement, Assignment, Submission, Mater
 from django.views.generic import TemplateView
 from django.db.models import Count, Q
 from django.http import HttpResponseRedirect
+from django.views.decorators.http import require_POST
+from django.contrib.auth.password_validation import validate_password
+from django.core.exceptions import ValidationError
 from .forms import AnnouncementForm, AssignmentForm, CourseForm, MaterialForm, RegisterForm
 from django.contrib.auth.hashers import make_password, check_password
 from django import forms
@@ -253,8 +256,8 @@ def course_page(request, code):
     
 # Particular course page (instructor view)
 def course_page_instructor(request, code):
-    course = Course.objects.get(code=code)
-    if request.session.get('instructor_email'):
+    if is_instructor_authorised(request, code):
+        course = Course.objects.get(code=code)
         try:
             announcements = Announcement.objects.filter(course_code=course)
             assignments = Assignment.objects.filter(course_code=course.code)
@@ -654,6 +657,7 @@ def edit_course(request, code):
     else:
         return redirect('std_login')
 
+@require_POST
 def withdraw_course(request, code):
     if request.session.get('student_email'):
         try:
@@ -781,13 +785,28 @@ def changePhotoPrompt(request):
         return redirect('std_login')
 
 
+def new_password_error(request):
+    """Returns a message if the submitted new password is not acceptable, else None."""
+    new = request.POST.get('newPassword', '')
+    if 'confirmPassword' in request.POST and request.POST['confirmPassword'] != new:
+        return 'Passwords do not match.'
+    try:
+        validate_password(new)
+    except ValidationError as e:
+        return ' '.join(e.messages)
+    return None
+
+
 def changePassword(request):
     if request.session.get('student_id'):
         student = Student.objects.get(
             student_id=request.session['student_id'])
         if request.method == 'POST':
             if check_password(request.POST['oldPassword'], student.password):
-                # New and confirm password check is done in the client side
+                problem = new_password_error(request)
+                if problem:
+                    messages.error(request, problem)
+                    return redirect('/changePassword/')
                 student.password = request.POST['newPassword']
                 student.save()
                 messages.success(request, 'Password was changed successfully')
@@ -808,7 +827,10 @@ def changePasswordInstructor(request):
             instructor_id=request.session['instructor_id'])
         if request.method == 'POST':
             if check_password(request.POST['oldPassword'], instructor.password):
-                # New and confirm password check is done in the client side
+                problem = new_password_error(request)
+                if problem:
+                    messages.error(request, problem)
+                    return redirect('/changePasswordInstructor/')
                 instructor.password = request.POST['newPassword']
                 instructor.save()
                 messages.success(request, 'Password was changed successfully')
