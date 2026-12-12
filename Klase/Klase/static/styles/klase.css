@@ -1,5 +1,5 @@
 /* Klase design system — tokens and components taken from the Figma file. */
-@import url("https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&family=Poppins:wght@400;500;600;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap");
 
 :root {
   /* color */
@@ -21,8 +21,8 @@
   --k-danger: #ff5349;
   --k-danger-hover: #e63f35;
   /* type */
-  --k-font: "Poppins", system-ui, sans-serif;
-  --k-font-display: "Montserrat", system-ui, sans-serif;
+  --k-font: "Inter", system-ui, sans-serif;
+  --k-font-display: "Inter", system-ui, sans-serif;
   /* shape */
   --k-radius-sm: 4px;
   --k-radius: 8px;
