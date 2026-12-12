@@ -1,0 +1,35 @@
+{% extends 'siteadmin/base.html' %}
+{% block title %}{{ course.title }} | Klase{% endblock title %}
+{% block content %}
+<p class="k-crumbs"><a href="{% url 'siteadmin_courses' %}">Courses</a> / {{ course.title }}</p>
+<h1 class="k-title k-title-sm">{{ course.title }} <span class="k-list-meta">{{ course.code }}</span></h1>
+{% if course.description %}<p class="k-meta">{{ course.description }}</p>{% endif %}
+
+<section class="k-panel k-section">
+  <div class="k-panel-head"><h2 class="k-panel-title">Instructor</h2></div>
+  <form method="post" action="{% url 'siteadmin_course_instructor' course.code %}" class="k-panel-body k-task-fields">
+    {% csrf_token %}
+    <div class="k-field k-grow"><label for="instructor_id">Assigned instructor</label>
+      <select id="instructor_id" name="instructor_id" class="form-select">
+        <option value="">No instructor</option>
+        {% for i in instructors %}<option value="{{ i.pk }}" {% if course.Instructor_id == i.pk %}selected{% endif %}>{{ i.name }} ({{ i.email }})</option>{% endfor %}
+      </select></div>
+    <button class="k-btn k-btn-primary" type="submit">Save</button>
+  </form>
+</section>
+
+<h2 class="k-section-title">Enrolled students ({{ students|length }})</h2>
+{% if students %}
+<section class="k-panel k-section"><ul class="k-list k-plan-list">
+  {% for s in students %}
+    <li>
+      <span><a href="{% url 'siteadmin_student' s.pk %}">{{ s.name }}</a><span class="k-list-meta">{{ s.email }}</span></span>
+      <form method="post" action="{% url 'siteadmin_course_unenrol' course.code %}" onsubmit="return confirm('Remove {{ s.name|escapejs }} from this course? Their submissions are kept.');">
+        {% csrf_token %}<input type="hidden" name="student_id" value="{{ s.pk }}">
+        <button class="k-btn k-btn-secondary k-btn-sm" type="submit" aria-label="Remove {{ s.name }} from this course">Remove</button>
+      </form>
+    </li>
+  {% endfor %}
+</ul></section>
+{% else %}<p class="k-empty">No students are enrolled.</p>{% endif %}
+{% endblock %}
