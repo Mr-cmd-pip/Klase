@@ -47,7 +47,7 @@ def staff_required(view):
             # A visitor who held an admin session recently gets told why they are back at the login page.
             return redirect(reverse('siteadmin_login') + ('?expired=1' if request.COOKIES.get(SEEN_COOKIE) else ''))
         request.session.modified = True  # saving renews the idle timeout (see admin_login)
-        return view(request, *args, **kwargs)
+        return never_cache(view)(request, *args, **kwargs)  # no-store: the Back button must not redisplay an admin page after logout
     return wrapper
 
 

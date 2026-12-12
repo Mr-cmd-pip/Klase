@@ -587,3 +587,11 @@ class AdminSessionTests(TestCase):
         s["student_email"] = "s@x.edu"
         s.save()
         self.assertTrue(self.client.session.get_expire_at_browser_close())
+
+
+class AdminCachingTests(TestCase):
+    def test_admin_pages_are_not_cacheable(self):
+        User.objects.create_user("boss", password="adm-pass-1", is_staff=True)
+        self.client.post("/manage/login/", {"username": "boss", "password": "adm-pass-1"})
+        for url in ("/manage/", "/manage/login-activity/"):
+            self.assertIn("no-store", self.client.get(url)["Cache-Control"], url)
