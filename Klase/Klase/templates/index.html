@@ -28,6 +28,10 @@
                     <img src="{% static 'images/figma/dashboard.svg' %}" alt="">Dashboard</a>
                 <a class="k-sidebar-item" href="{% block allCourses %}{% endblock %}">
                     <img src="{% static 'images/figma/courses.svg' %}" alt="">{% if request.session.instructor_email %}All courses{% else %}Explore courses{% endif %}</a>
+                {% if request.session.student_email %}
+                <a class="k-sidebar-item" href="{% url 'planner' %}">
+                    <img src="{% static 'images/figma/dashboard.svg' %}" alt="">Planner</a>
+                {% endif %}
                 {% if request.session.instructor_email %}
                 <a class="k-sidebar-item" href="{% url 'addCourse' %}">
                     <img src="{% static 'images/figma/courses.svg' %}" alt="">Add course</a>
