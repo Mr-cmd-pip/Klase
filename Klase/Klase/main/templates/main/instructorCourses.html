@@ -6,17 +6,27 @@
 {% block courses %}{% url 'instructorCourses' %}{% endblock %}
 
 {% block content %}
-<h1 class="k-title">My Courses</h1>
+<h1 class="k-title">Welcome back, {{ instructor.name }}</h1>
+
+<section class="k-stats" aria-label="Summary">
+  <div class="k-stat"><div class="k-stat-label">Courses</div><div class="k-stat-value">{{ courses|length }}</div></div>
+  <div class="k-stat"><div class="k-stat-label">Students</div><div class="k-stat-value">{{ total_students }}</div></div>
+  <div class="k-stat"><div class="k-stat-label">Assignments</div><div class="k-stat-value">{{ assignment_count }}</div></div>
+  <div class="k-stat"><div class="k-stat-label">To grade</div><div class="k-stat-value">{{ total_to_grade }}</div><div class="k-stat-note">ungraded submissions</div></div>
+</section>
+
+<h2 class="k-section-title">My courses</h2>
 
 {% if courses %}
   <div class="k-grid">
     {% for course in courses %}
       <article class="k-card">
-        <h2 class="k-card-head">{{ course.title }}-{{ course.code }}</h2>
+        <h3 class="k-card-head">{{ course.title }}-{{ course.code }}</h3>
         <div class="k-card-body">
           <p class="k-desc">{{ course.description|truncatechars:100 }}</p>
-          <p class="k-meta"><b>Instructor:</b>
-            {% if course.Instructor %}{{ course.Instructor.name }}{% else %}Not assigned{% endif %}
+          <p class="k-meta">
+            <span class="k-badge k-badge-primary">{{ course.student_count }} student{{ course.student_count|pluralize }}</span>
+            {% if course.to_grade %}<span class="k-badge k-badge-warning">{{ course.to_grade }} to grade</span>{% endif %}
           </p>
           <div class="k-actions">
             <a href="{% url 'instructor' course.code %}" class="k-btn k-btn-primary">Enter</a>
