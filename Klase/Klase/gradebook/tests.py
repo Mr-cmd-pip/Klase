@@ -64,3 +64,40 @@ class GradebookTests(TestCase):
         self.assertEqual(self.client.get("/gradebook/1/").status_code, 302)
         self.login(instructor_email=self.other.email, instructor_id=str(self.other.instructor_id))
         self.assertEqual(self.client.get("/gradebook/1/").status_code, 302)
+
+
+class MyGradesTests(GradebookTests):
+    def as_student(self, student):
+        self.login(student_email=student.email, student_id=str(student.student_id))
+
+    def test_requires_student_login(self):
+        self.assertEqual(self.client.get("/grades/").status_code, 302)
+        self.login(instructor_email=self.ins.email, instructor_id=str(self.ins.instructor_id))
+        self.assertEqual(self.client.get("/grades/").status_code, 302)
+
+    def test_overview_uses_gradebook_percent_and_letter(self):
+        self.as_student(self.sam)
+        r = self.client.get("/grades/")
+        self.assertEqual(r.status_code, 200)
+        # 15/20 on Lab 1 + best quiz 10/10 = 25/30 = 83.3%; ungraded Lab 2 is not zero
+        self.assertEqual(r.context["courses"][0]["percent"], Decimal("83.3"))
+        self.assertEqual(r.context["courses"][0]["letter"], "B")
+        self.assertEqual(r.context["average"], 83)
+        self.assertEqual(r.context["graded"], 2)
+        self.assertContains(r, "My grades")
+
+    def test_student_without_courses_or_grades(self):
+        self.as_student(self.out)
+        r = self.client.get("/grades/")
+        self.assertContains(r, "not enrolled")
+        self.assertIsNone(r.context["average"])
+
+    def test_needs_attention_lists_unsubmitted_due_soon(self):
+        self.as_student(self.pat)  # Pat submitted nothing; both labs are due within a day
+        r = self.client.get("/grades/")
+        self.assertEqual({a["title"] for a in r.context["attention"]}, {"Lab 1", "Lab 2"})
+        self.assertEqual(r.context["on_time"], None)
+
+    def test_letter_scale(self):
+        from gradebook.views import letter
+        self.assertEqual([letter(x) for x in (None, 95, 92, 85, 81, 70, 59)], [None, "A", "A-", "B", "B-", "C-", "F"])
