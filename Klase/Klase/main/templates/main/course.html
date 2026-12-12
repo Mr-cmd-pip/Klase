@@ -44,7 +44,7 @@
     </section>
 
     <section class="k-panel section-card" aria-labelledby="asgTitle">
-      <div class="k-panel-head"><h2 class="k-panel-title" id="asgTitle">Assignments</h2>{% if assignments %}<a href="{% url 'student-assignments' course.code %}" class="k-panel-link">Show all</a>{% endif %}</div>
+      <div class="k-panel-head"><h2 class="k-panel-title" id="asgTitle">Assignments</h2>{% if assignments %}<a href="{% url 'student-assignments' course.code %}" class="k-panel-link">View all</a>{% endif %}</div>
       {% for assignment in assignments %}
         <div class="k-row">
           <div class="k-row-text">
