@@ -9,6 +9,7 @@ from django.contrib.contenttypes.models import ContentType
 from django.contrib.auth import login, logout
 from django.contrib.auth.forms import AuthenticationForm
 from django.core.paginator import Paginator
+from django.views.decorators.cache import never_cache
 from django.http import Http404
 from django.db.models import Count, ProtectedError, Q
 from django.db.models.functions import TruncWeek
@@ -17,6 +18,7 @@ from django.urls import reverse
 from django.views.decorators.http import require_POST
 
 from throttle import utils as throttle
+from throttle.models import AdminLoginEvent
 from academics import forms as academic_forms
 from academics.models import Department, Program, Section, Term
 from discussion.models import InstructorDiscussion, StudentDiscussion
@@ -53,24 +55,31 @@ class StaffLoginForm(AuthenticationForm):
             raise forms.ValidationError(self.error_messages['invalid_login'], code='invalid_login')
 
 
+@never_cache
 def admin_login(request):
     if request.user.is_authenticated and request.user.is_staff:
         return redirect('siteadmin_users')
     form = StaffLoginForm(request, data=request.POST or None)
+    locked_for, notice = 0, None
     if request.method == 'POST':
-        key = throttle.key_for('admin', request.POST.get('username'))
-        wait = throttle.blocked_for(key)
-        if wait:
+        username = request.POST.get('username', '')
+        keys = throttle.admin_keys(username, throttle.client_ip(request))
+        locked_for = throttle.admin_wait(keys)
+        if locked_for:
             form.errors  # populate, then add the lock-out message
-            form.add_error(None, throttle.message(wait))
+            form.add_error(None, throttle.message(locked_for))
+            throttle.log_admin_event(request, username, AdminLoginEvent.LOCKED)
         elif form.is_valid():
-            throttle.clear(key)
+            throttle.clear(keys[0][0])
             request.session.flush()  # drop any student or instructor keys before the admin session starts
             login(request, form.get_user())
+            throttle.log_admin_event(request, username, AdminLoginEvent.SUCCESS)
             return redirect('siteadmin_users')
         else:
-            throttle.record_failure(key)
-    return render(request, 'siteadmin/login.html', {'form': form})
+            for key, _ in keys:
+                throttle.record_failure(key)
+            throttle.log_admin_event(request, username, AdminLoginEvent.NOT_ADMIN if form.not_staff else AdminLoginEvent.FAILED)
+    return render(request, 'siteadmin/login.html', {'form': form, 'locked_for': locked_for, 'notice': notice})
 
 
 @require_POST
@@ -398,3 +407,10 @@ def academic_delete(request, kind, obj_id):
             object_id=obj_id, object_repr=label[:200], action_flag=DELETION, change_message=f"Deleted {cfg['one']}: {label}.")
         messages.success(request, f"Deleted {label}.")
     return redirect(f"{reverse('siteadmin_academics')}?kind={kind}")
+
+
+@staff_required
+def login_activity(request):
+    """The latest admin sign-in attempts: who tried, from where, and what happened."""
+    return render(request, 'siteadmin/login_activity.html', {
+        'events': AdminLoginEvent.objects.all()[:200], 'keep_days': throttle.AUDIT_KEEP.days})

@@ -1,8 +1,11 @@
+import datetime
+
 from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.test import TestCase
 
 from main.models import Course, Instructor, Student
+from throttle.models import AdminLoginEvent
 
 
 class AdminAreaTests(TestCase):
@@ -441,3 +444,84 @@ class AcademicsAdminTests(AdminAreaTests):
         self.course.delete()
         self.assertFalse(Section.objects.exists())
         self.assertTrue(Term.objects.exists())
+
+
+User = get_user_model()
+
+
+class AdminLoginHardeningTests(TestCase):
+    """Generic errors, per-address lockout and the audit log for /manage/login/."""
+
+    def setUp(self):
+        User.objects.create_user("boss", password="adm-pass-1", is_staff=True)
+        User.objects.create_user("plain", password="plain-pass-1")
+
+    def attempt(self, username, password, ip="10.0.0.1", **extra):
+        return self.client.post("/manage/login/", {"username": username, "password": password},
+                                REMOTE_ADDR=ip, HTTP_USER_AGENT="TestBrowser/1.0", **extra)
+
+    def test_wrong_password_unknown_user_and_non_admin_get_the_same_message(self):
+        texts = set()
+        for user, pw in (("boss", "wrong"), ("nobody", "wrong"), ("plain", "plain-pass-1")):
+            r = self.attempt(user, pw, ip=f"10.0.1.{len(texts)}")
+            self.assertContains(r, "Username or password is incorrect.")
+            texts.add(r.content.decode().count("Username or password is incorrect."))
+        self.assertEqual(texts, {1})
+
+    def test_audit_log_records_the_real_reason_but_never_the_password(self):
+        self.attempt("boss", "wrong-secret-xyz")
+        self.attempt("plain", "plain-pass-1")
+        self.attempt("boss", "adm-pass-1")
+        got = {e.outcome for e in AdminLoginEvent.objects.all()}
+        self.assertEqual(got, {"failed", "not_admin", "success"})
+        e = AdminLoginEvent.objects.filter(outcome="success").get()
+        self.assertEqual((e.username, e.ip, e.user_agent), ("boss", "10.0.0.1", "TestBrowser/1.0"))
+        dump = " ".join(str(v) for e in AdminLoginEvent.objects.all() for v in (e.username, e.ip, e.user_agent, e.outcome))
+        for secret in ("wrong-secret-xyz", "plain-pass-1", "adm-pass-1"):
+            self.assertNotIn(secret, dump)
+
+    def test_attacker_cannot_lock_the_real_admin_out_from_another_address(self):
+        for _ in range(5):
+            self.attempt("boss", "wrong", ip="203.0.113.9")
+        self.assertContains(self.attempt("boss", "adm-pass-1", ip="203.0.113.9"), "Too many failed attempts")
+        r = self.attempt("boss", "adm-pass-1", ip="198.51.100.7")  # the admin, somewhere else
+        self.assertRedirects(r, "/manage/", fetch_redirect_response=False)
+
+    def test_one_address_is_limited_across_many_usernames(self):
+        for i in range(20):
+            self.attempt(f"guess{i}", "x", ip="203.0.113.50")
+        self.assertContains(self.attempt("boss", "adm-pass-1", ip="203.0.113.50"), "Too many failed attempts")
+
+    def test_one_username_is_limited_across_many_addresses(self):
+        for i in range(30):
+            self.attempt("boss", "x", ip=f"192.0.2.{i + 1}")
+        self.assertContains(self.attempt("boss", "adm-pass-1", ip="192.0.2.200"), "Too many failed attempts")
+
+    def test_locked_attempts_are_logged_once_a_minute(self):
+        for _ in range(5):
+            self.attempt("boss", "wrong")
+        for _ in range(4):
+            self.attempt("boss", "wrong")
+        self.assertEqual(AdminLoginEvent.objects.filter(outcome="locked").count(), 1)
+
+    def test_old_audit_entries_are_purged_on_the_next_sign_in(self):
+        AdminLoginEvent.objects.create(created=datetime.datetime.now() - datetime.timedelta(days=91), username="old", outcome="failed")
+        self.attempt("boss", "adm-pass-1")
+        self.assertFalse(AdminLoginEvent.objects.filter(username="old").exists())
+
+    def test_login_activity_page_is_staff_only_and_lists_events(self):
+        self.attempt("someone", "x")
+        self.client.cookies.clear()
+        self.assertRedirects(self.client.get("/manage/login-activity/"), "/manage/login/", fetch_redirect_response=False)
+        self.attempt("boss", "adm-pass-1")
+        r = self.client.get("/manage/login-activity/")
+        self.assertContains(r, "someone")
+        self.assertContains(r, "Wrong username or password")
+
+    def test_page_markup_is_accessible_and_self_contained(self):
+        body = self.client.get("/manage/login/").content.decode()
+        for needle in ('autocomplete="username"', 'autocomplete="current-password"', 'aria-controls="id_password"',
+                       '<meta name="robots" content="noindex">', "prefers-reduced-motion", 'lang="en"'):
+            self.assertIn(needle, body)
+        self.assertNotIn("cdn.jsdelivr", body)
+        self.assertEqual(self.client.get("/manage/login/")["Cache-Control"].split(",")[0].strip(), "max-age=0")
