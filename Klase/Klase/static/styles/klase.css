@@ -481,8 +481,9 @@ dialog.k-modal .k-modal-actions { display: flex; justify-content: flex-end; gap:
 .k-message { margin: 0 0 8px; padding: 10px 14px; border-radius: var(--k-radius); background: var(--k-primary-tint); border: 1px solid var(--k-border); }
 .k-message-error { background: var(--k-error-bg); color: var(--k-error-fg); }
 .k-message-success { background: var(--k-success-bg); color: var(--k-success-fg); }
-.k-question { margin-left: 0; margin-right: 0; padding: 0; min-width: 0; }
-.k-question legend { float: none; width: 100%; padding: 16px 20px 8px; margin: 0; }
+.k-question { border: 0; margin: 24px 0 0; padding: 0; min-width: 0; }
+.k-question legend { float: none; width: 100%; margin: 0; padding: 16px 20px 8px; font: 600 1rem/1.4 var(--k-font); background: var(--k-surface); border: 1px solid var(--k-border); border-bottom: 0; border-radius: var(--k-radius) var(--k-radius) 0 0; }
+.k-question-body { padding: 4px 20px 12px; background: var(--k-surface); border: 1px solid var(--k-border); border-top: 0; border-radius: 0 0 var(--k-radius) var(--k-radius); }
 .k-choice { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 0; cursor: pointer; }
 .k-choice input { width: 20px; height: 20px; accent-color: var(--k-primary); }
 .k-timer { margin: 0; font-weight: 600; padding: 6px 14px; border-radius: var(--k-radius-full); background: var(--k-warning-bg); color: var(--k-warning-fg); }
