@@ -1,5 +1,7 @@
 from django import forms
+from django.core.files.uploadedfile import UploadedFile
 from froala_editor.widgets import FroalaEditor
+from .uploads import upload_problem
 from .models import Announcement, Assignment, Course, Material, Student
 
 class CourseForm(forms.ModelForm):
@@ -54,6 +56,13 @@ class AssignmentForm(forms.ModelForm):
             field.label = ''
         self.fields['file'].required = False
 
+    def clean_file(self):
+        f = self.cleaned_data.get('file')
+        problem = upload_problem(f) if isinstance(f, UploadedFile) else None
+        if problem:
+            raise forms.ValidationError(problem)
+        return f
+
     class Meta:
         model = Assignment
         fields = ('title', 'description', 'deadline', 'marks', 'file')
@@ -73,6 +82,13 @@ class MaterialForm(forms.ModelForm):
             field.required = True
             field.label = ""
         self.fields['file'].required = False
+
+    def clean_file(self):
+        f = self.cleaned_data.get('file')
+        problem = upload_problem(f) if isinstance(f, UploadedFile) else None
+        if problem:
+            raise forms.ValidationError(problem)
+        return f
 
     class Meta:
         model = Material
