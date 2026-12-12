@@ -115,15 +115,29 @@ def myCourses(request):
         if request.session.get('student_email'):
             student = Student.objects.get(email=request.session['student_email'])
             
-            courses = student.course.all()
-     
+            courses = student.course.all().annotate(
+                total_assignments=Count('assignment', distinct=True),
+                done_assignments=Count(
+                    'assignment__submission',
+                    filter=Q(assignment__submission__student=student),
+                    distinct=True))
+
             instructor = student.course.all().values_list('Instructor_id', flat=True)
-        
+
+            # not yet submitted, deadline still ahead
+            due = Assignment.objects.filter(
+                course_code__in=courses, deadline__gte=datetime.datetime.now()
+            ).exclude(submission__student=student).order_by('deadline')
 
             context = {
                 'courses': courses,
                 'student': student,
-                'instructor': instructor
+                'instructor': instructor,
+                'due_count': due.count(),
+                'next_due': due.select_related('course_code')[:3],
+                'submitted_count': Submission.objects.filter(student=student).count(),
+                'graded_count': Submission.objects.filter(
+                    student=student, marks__isnull=False).count(),
             }
 
             return render(request, 'main/myCourses.html', context)
@@ -142,8 +156,12 @@ def instructorCourses(request):
             instructor = Instructor.objects.get(
                 email=request.session['instructor_email'])
             print(f"Instructor ID: {instructor.instructor_id}")
-            courses = Course.objects.filter(
-                Instructor=instructor)
+            courses = Course.objects.filter(Instructor=instructor).annotate(
+                student_count=Count('students', distinct=True),
+                to_grade=Count(
+                    'assignment__submission',
+                    filter=Q(assignment__submission__marks__isnull=True),
+                    distinct=True))
             print(f"Courses: {courses}")
             # Student count of each course to show on the instructor page
             studentCount = Course.objects.all().annotate(student_count=Count('students'))
@@ -157,7 +175,10 @@ def instructorCourses(request):
             context = {
                 'courses': courses,
                 'instructor': instructor,
-                'studentCount': studentCountDict
+                'studentCount': studentCountDict,
+                'total_students': Student.objects.filter(course__in=courses).distinct().count(),
+                'total_to_grade': sum(c.to_grade for c in courses),
+                'assignment_count': Assignment.objects.filter(course_code__in=courses).count(),
             }
 
             return render(request, 'main/instructorCourses.html', context)
