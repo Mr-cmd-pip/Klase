@@ -16,40 +16,46 @@
     {% block extra_css %}{% endblock extra_css %}
 </head>
 <body class="k-body">
-    <!-- Navbar Starts -->
-    <nav class="k-nav" aria-label="Main">
-        <div class="k-nav-inner">
-            <span class="k-brand">
+    <div class="k-app">
+        <!-- Sidebar starts -->
+        <aside class="k-sidebar" id="kSidebar" aria-label="Main">
+            <span class="k-brand k-sidebar-brand">
                 <img src="{% static 'images/figma/logo.svg' %}" alt="" width="30" height="30">Klase
             </span>
-            <button class="k-nav-toggle" type="button" aria-controls="kMenu" aria-expanded="false" aria-label="Toggle navigation">&#9776;</button>
-            <div class="k-nav-menu" id="kMenu">
-                <ul class="k-nav-links">
-                    <li><a class="k-nav-link" href="{% block courses %}{% endblock courses %}">
-                        <img src="{% static 'images/figma/dashboard.svg' %}" alt="">Dashboard</a></li>
-                    <li><a class="k-nav-link" href="{% block allCourses %}{% endblock %}">
-                        <img src="{% static 'images/figma/courses.svg' %}" alt="">Courses</a></li>
-                    <li><a class="k-nav-link" href="{% block profile %}{% endblock profile %}">
-                        <img src="{% static 'images/figma/user.svg' %}" alt="">{% block user %}{% endblock %}</a></li>
-                </ul>
-                <div class="k-nav-actions">
-                    <form class="k-nav-search-form" action="{% url 'search' %}" method="GET" role="search">
-                        <label class="k-search">
-                            <img src="{% static 'images/figma/search.svg' %}" alt="">
-                            <input id="searchIn" type="search" placeholder="Search courses" aria-label="Search courses" name="q">
-                        </label>
-                        <button id="searchBtn" class="k-btn k-btn-outline" type="submit">Search</button>
-                    </form>
-                    <a class="k-btn k-btn-primary" href="{% url 'std_logout' %}">Log out</a>
-                </div>
-            </div>
-        </div>
-    </nav>
-    <!-- Navbar Ends -->
+            <p class="k-sidebar-role">{% if request.session.instructor_email %}Instructor{% else %}Student{% endif %}</p>
+            <nav class="k-sidebar-nav">
+                <a class="k-sidebar-item" href="{% block courses %}{% endblock courses %}">
+                    <img src="{% static 'images/figma/dashboard.svg' %}" alt="">Dashboard</a>
+                <a class="k-sidebar-item" href="{% block allCourses %}{% endblock %}">
+                    <img src="{% static 'images/figma/courses.svg' %}" alt="">{% if request.session.instructor_email %}All courses{% else %}Explore courses{% endif %}</a>
+                {% if request.session.instructor_email %}
+                <a class="k-sidebar-item" href="{% url 'addCourse' %}">
+                    <img src="{% static 'images/figma/courses.svg' %}" alt="">Add course</a>
+                {% endif %}
+                <a class="k-sidebar-item" href="{% block profile %}{% endblock profile %}">
+                    <img src="{% static 'images/figma/user.svg' %}" alt="">{% block user %}{% endblock %}</a>
+            </nav>
+            <a class="k-btn k-btn-secondary k-btn-block k-sidebar-logout" href="{% url 'std_logout' %}">Log out</a>
+        </aside>
+        <div class="k-backdrop" id="kBackdrop" hidden></div>
+        <!-- Sidebar ends -->
 
-    <div class="k-main k-enter">
-        {% block content %}
-        {% endblock %}
+        <div class="k-app-body">
+            <header class="k-topbar">
+                <button class="k-menu-btn" id="kMenuBtn" type="button" aria-controls="kSidebar" aria-expanded="false" aria-label="Open navigation">&#9776;</button>
+                <form class="k-nav-search-form" action="{% url 'search' %}" method="GET" role="search">
+                    <label class="k-search">
+                        <img src="{% static 'images/figma/search.svg' %}" alt="">
+                        <input id="searchIn" type="search" placeholder="Search courses" aria-label="Search courses" name="q">
+                    </label>
+                    <button id="searchBtn" class="k-btn k-btn-outline k-btn-sm" type="submit">Search</button>
+                </form>
+            </header>
+            <main class="k-main k-enter">
+                {% block content %}
+                {% endblock %}
+            </main>
+        </div>
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
@@ -63,7 +69,7 @@
     </script>
     <script>
         // mark the current nav link
-        document.querySelectorAll('.k-nav-link').forEach(function (a) {
+        document.querySelectorAll('.k-sidebar-item').forEach(function (a) {
             if (a.getAttribute('href') && a.pathname === location.pathname) a.setAttribute('aria-current', 'page');
         });
         // list stagger index + submit-button loading state
@@ -77,10 +83,17 @@
         });
     </script>
     <script>
-        document.querySelector('.k-nav-toggle').addEventListener('click', function () {
-            var open = document.getElementById('kMenu').classList.toggle('is-open');
-            this.setAttribute('aria-expanded', open);
-        });
+        (function () {
+            var side = document.getElementById('kSidebar'), btn = document.getElementById('kMenuBtn'), back = document.getElementById('kBackdrop');
+            function set(open) {
+                side.classList.toggle('is-open', open); back.hidden = !open;
+                btn.setAttribute('aria-expanded', open);
+                if (open) side.querySelector('a').focus(); else if (document.activeElement && side.contains(document.activeElement)) btn.focus();
+            }
+            btn.addEventListener('click', function () { set(!side.classList.contains('is-open')); });
+            back.addEventListener('click', function () { set(false); });
+            document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && side.classList.contains('is-open')) set(false); });
+        })();
     </script>
     {% block extra_js %}{% endblock extra_js %}
 </body>
