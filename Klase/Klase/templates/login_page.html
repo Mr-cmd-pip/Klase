@@ -24,6 +24,7 @@
     </div>
 </div>
 <label class="k-auth2-check"><input type="checkbox" id="remember" name="remember"> Remember me</label>
+<p class="k-auth2-alt k-auth2-forgot"><a href="{% url 'password_forgot' %}">Forgot password?</a></p>
 <button type="submit" class="k-submit">Log in</button>
 <p class="k-auth2-alt">New to Klase? <a href="{% url 'register' %}">Get started free</a></p>
 {% endblock %}

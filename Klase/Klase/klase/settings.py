@@ -186,6 +186,23 @@ SESSION_EXPIRE_AT_BROWSER_CLOSE = True
 
 # Friendly error pages (main/error_pages.py)
 CSRF_FAILURE_VIEW = 'main.error_pages.csrf_failure'
+# Password-reset email. Reset links are built from SITE_URL (never from the request's Host header, which an attacker can
+# spoof under the wildcard ALLOWED_HOSTS entry); with SITE_URL or EMAIL_HOST unset in production nothing is sent.
+SITE_URL = os.environ.get('SITE_URL', '').rstrip('/')
+EMAIL_HOST = os.environ.get('EMAIL_HOST', '')
+EMAIL_PORT = int(os.environ.get('EMAIL_PORT', '587'))
+EMAIL_HOST_USER = os.environ.get('EMAIL_HOST_USER', '')
+EMAIL_HOST_PASSWORD = os.environ.get('EMAIL_HOST_PASSWORD', '')
+EMAIL_USE_TLS = os.environ.get('EMAIL_USE_TLS', '1') == '1'
+DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL', 'Klase <no-reply@localhost>')
+if EMAIL_HOST:
+    EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
+elif DEBUG:
+    EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
+else:
+    EMAIL_BACKEND = 'django.core.mail.backends.dummy.EmailBackend'  # never log reset links
+RESET_LINK_MAX_AGE = 60 * 60  # seconds
+
 SUPPORT_EMAIL = os.environ.get('SUPPORT_EMAIL', '')  # shown to visitors who are not signed in, if set
 MAINTENANCE_MODE = os.environ.get('MAINTENANCE_MODE', '0') == '1'
 MAINTENANCE_UNTIL = os.environ.get('MAINTENANCE_UNTIL', '')  # optional ISO time, e.g. 2026-12-12T16:30:00Z
