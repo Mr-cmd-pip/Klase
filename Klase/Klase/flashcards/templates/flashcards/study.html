@@ -1,0 +1,30 @@
+{% extends 'flashcards/base.html' %}
+{% block content %}
+<p class="k-crumbs"><a href="{% url 'deck_list' %}">Flashcards</a> / <a href="{% url 'deck_detail' deck.id %}">{{ deck.title }}</a></p>
+<h1 class="k-title k-title-sm">Study: {{ deck.title }}</h1>
+
+{% if card %}
+  <p class="k-meta">{{ remaining }} left to learn of {{ total }}</p>
+  <section class="k-panel k-section k-flash">
+    <div class="k-panel-body">
+      <p class="k-flash-label">Question</p>
+      <p class="k-flash-text">{{ card.front }}</p>
+      <details class="k-flash-answer">
+        <summary class="k-btn k-btn-secondary">Show answer</summary>
+        <p class="k-flash-label">Answer</p>
+        <p class="k-flash-text">{{ card.back|linebreaksbr }}</p>
+        <form method="post" action="{% url 'card_review' card.id %}" class="k-actions">{% csrf_token %}
+          <button class="k-btn k-btn-primary" name="result" value="known" type="submit">I knew it</button>
+          <button class="k-btn k-btn-secondary" name="result" value="again" type="submit">Show again later</button>
+        </form>
+      </details>
+    </div>
+  </section>
+{% else %}
+  <p class="k-empty">{% if total %}You know every card in this deck.{% else %}This deck has no cards yet.{% endif %}</p>
+  <div class="k-actions">
+    {% if total %}<form method="post" action="{% url 'study_reset' deck.id %}">{% csrf_token %}<button class="k-btn k-btn-primary" type="submit">Study again from the start</button></form>{% endif %}
+    <a class="k-btn k-btn-secondary" href="{% url 'deck_detail' deck.id %}">Edit cards</a>
+  </div>
+{% endif %}
+{% endblock %}

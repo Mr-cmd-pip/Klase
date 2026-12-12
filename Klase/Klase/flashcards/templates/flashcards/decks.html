@@ -1,0 +1,35 @@
+{% extends 'flashcards/base.html' %}
+{% block content %}
+<h1 class="k-title k-title-sm">Flashcards</h1>
+<form method="post" class="k-panel k-section">
+  {% csrf_token %}
+  <div class="k-panel-body k-task-fields">
+    <div class="k-field k-grow"><label for="{{ form.title.id_for_label }}">New deck</label>{{ form.title }}{% for e in form.title.errors %}<p class="k-error">{{ e }}</p>{% endfor %}</div>
+    <button type="submit" class="k-btn k-btn-primary">Create deck</button>
+  </div>
+</form>
+
+{% if decks %}
+  <div class="k-grid">
+    {% for deck in decks %}
+      <article class="k-card">
+        <h2 class="k-card-head">{{ deck.title }}</h2>
+        <div class="k-card-body">
+          <div class="k-card-progress">
+            <div class="k-progress" role="progressbar" aria-valuemin="0" aria-valuemax="{{ deck.total }}" aria-valuenow="{{ deck.known_count }}" aria-label="Cards known">
+              <span style="width: {% if deck.total %}{% widthratio deck.known_count deck.total 100 %}{% else %}0{% endif %}%"></span>
+            </div>
+            <span class="k-stat-note">{{ deck.known_count }} of {{ deck.total }} card{{ deck.total|pluralize }} known</span>
+          </div>
+          <div class="k-actions">
+            {% if deck.total %}<a class="k-btn k-btn-primary" href="{% url 'study' deck.id %}">Study</a>{% endif %}
+            <a class="k-btn k-btn-secondary" href="{% url 'deck_detail' deck.id %}">Edit cards</a>
+          </div>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+{% else %}
+  <p class="k-empty">No decks yet. Create one above, then add cards.</p>
+{% endif %}
+{% endblock %}

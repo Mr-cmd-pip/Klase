@@ -1,0 +1,39 @@
+{% extends 'flashcards/base.html' %}
+{% block content %}
+<p class="k-crumbs"><a href="{% url 'deck_list' %}">Flashcards</a> / {{ deck.title }}</p>
+<div class="k-page-head">
+  <h1 class="k-title k-title-sm">{{ deck.title }}</h1>
+  <div class="k-actions">
+    {% if cards %}<a class="k-btn k-btn-primary" href="{% url 'study' deck.id %}">Study</a>{% endif %}
+    <form method="post" action="{% url 'deck_delete' deck.id %}" onsubmit="return confirm('Delete this deck and all its cards?');">{% csrf_token %}
+      <button class="k-btn k-btn-danger" type="submit">Delete deck</button></form>
+  </div>
+</div>
+<p class="k-meta">{{ known }} of {{ cards|length }} card{{ cards|length|pluralize }} known</p>
+
+<form method="post" class="k-panel k-section">
+  {% csrf_token %}
+  <div class="k-panel-body k-form-body">
+    {% for field in form %}
+      <div class="k-field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% for e in field.errors %}<p class="k-error">{{ e }}</p>{% endfor %}</div>
+    {% endfor %}
+    <div class="k-actions"><button type="submit" class="k-btn k-btn-primary">Add card</button></div>
+  </div>
+</form>
+
+{% if cards %}
+<section class="k-panel k-section">
+  <ul class="k-list k-plan-list">
+    {% for c in cards %}
+      <li>
+        <span>{{ c.front }}<span class="k-list-meta">{{ c.back|truncatechars:90 }}</span></span>
+        <span class="k-actions">
+          {% if c.known %}<span class="k-badge k-badge-success">Known</span>{% endif %}
+          <form method="post" action="{% url 'card_delete' c.id %}">{% csrf_token %}<button class="k-btn k-btn-ghost k-btn-sm" type="submit" aria-label="Delete card {{ c.front }}">Delete</button></form>
+        </span>
+      </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+{% endblock %}
