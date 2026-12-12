@@ -20,35 +20,36 @@
         <!-- Sidebar starts -->
         <aside class="k-sidebar" id="kSidebar" aria-label="Main">
             <span class="k-brand k-sidebar-brand">
-                <img src="{% static 'images/figma/logo.svg' %}" alt="" width="30" height="30">Klase
+                <img src="{% static 'images/figma/k2-mark.svg' %}" alt="" width="36" height="36">Klase
             </span>
             {% block sidebar %}
-            <p class="k-sidebar-role">{% if request.session.instructor_email %}Instructor{% else %}Student{% endif %}</p>
             <nav class="k-sidebar-nav">
                 <a class="k-sidebar-item" href="{% block courses %}{% endblock courses %}">
-                    <img src="{% static 'images/figma/dashboard.svg' %}" alt="">Dashboard</a>
+                    <img src="{% static 'images/figma/k2-home.svg' %}" alt="">Dashboard</a>
                 <a class="k-sidebar-item" href="{% block allCourses %}{% endblock %}">
-                    <img src="{% static 'images/figma/courses.svg' %}" alt="">{% if request.session.instructor_email %}All courses{% else %}Explore courses{% endif %}</a>
+                    <img src="{% static 'images/figma/k2-compass.svg' %}" alt="">{% if request.session.instructor_email %}All courses{% else %}Explore courses{% endif %}</a>
                 {% if request.session.student_email %}
                 <a class="k-sidebar-item" href="{% url 'planner' %}">
-                    <img src="{% static 'images/figma/dashboard.svg' %}" alt="">Planner</a>
+                    <img src="{% static 'images/figma/k2-calendar2.svg' %}" alt="">Planner</a>
                 <a class="k-sidebar-item" href="{% url 'deck_list' %}">
-                    <img src="{% static 'images/figma/courses.svg' %}" alt="">Flashcards</a>
+                    <img src="{% static 'images/figma/k2-scroll.svg' %}" alt="">Flashcards</a>
                 <a class="k-sidebar-item" href="{% url 'group_list' %}">
-                    <img src="{% static 'images/figma/user.svg' %}" alt="">Study groups</a>
+                    <img src="{% static 'images/figma/k2-folder.svg' %}" alt="">Study groups</a>
                 {% endif %}
                 {% if request.session.instructor_email %}
                 <a class="k-sidebar-item" href="{% url 'addCourse' %}">
-                    <img src="{% static 'images/figma/courses.svg' %}" alt="">Add course</a>
+                    <img src="{% static 'images/figma/k2-book.svg' %}" alt="">Add course</a>
                 {% endif %}
                 <a class="k-sidebar-item" href="{% url 'inbox' %}">
-                    <img src="{% static 'images/figma/user.svg' %}" alt="">Messages</a>
+                    <img src="{% static 'images/figma/k2-chat.svg' %}" alt="">Messages</a>
                 <a class="k-sidebar-item" href="{% url 'ticket_list' %}">
-                    <img src="{% static 'images/figma/dashboard.svg' %}" alt="">Support</a>
-                <a class="k-sidebar-item" href="{% block profile %}{% endblock profile %}">
-                    <img src="{% static 'images/figma/user.svg' %}" alt="">{% block user %}{% endblock %}</a>
+                    <img src="{% static 'images/figma/k2-clipboard.svg' %}" alt="">Support</a>
             </nav>
             <a class="k-btn k-btn-secondary k-btn-block k-sidebar-logout" href="{% url 'std_logout' %}">Log out</a>
+            <a class="k-sidebar-user" href="{% block profile %}{% endblock profile %}">
+                <span class="k-avatar k-avatar-lg k-avatar-sky" data-initials aria-hidden="true"></span>
+                <span><b data-username>{% block user %}{% endblock %}</b><small>{% if request.session.instructor_email %}Instructor{% else %}Student{% endif %}</small></span>
+            </a>
             {% endblock sidebar %}
         </aside>
         <div class="k-backdrop" id="kBackdrop" hidden></div>
@@ -58,15 +59,18 @@
             <header class="k-topbar">
                 <button class="k-menu-btn" id="kMenuBtn" type="button" aria-controls="kSidebar" aria-expanded="false" aria-label="Open navigation">&#9776;</button>
                 {% block topbar_search %}
+                <span class="k-crumb" id="kCrumb"></span>
+                <span class="k-topbar-spacer"></span>
                 <form class="k-nav-search-form" action="{% url 'search' %}" method="GET" role="search">
                     <label class="k-search">
-                        <img src="{% static 'images/figma/search.svg' %}" alt="">
-                        <input id="searchIn" type="search" placeholder="Search courses" aria-label="Search courses" name="q">
+                        <img src="{% static 'images/figma/k2-search2.svg' %}" alt="">
+                        <input id="searchIn" type="search" placeholder="Search" aria-label="Search courses" name="q">
                     </label>
-                    <button id="searchBtn" class="k-btn k-btn-outline k-btn-sm" type="submit">Search</button>
+                    <button id="searchBtn" class="k-sr-only" type="submit">Search</button>
                 </form>
+                <span class="k-avatar k-avatar-lg k-avatar-sky" data-initials aria-hidden="true"></span>
                 {% endblock topbar_search %}
-            </header>
+</header>
             <main class="k-main k-enter">
                 {% block content %}
                 {% endblock %}
@@ -84,6 +88,13 @@
 
     </script>
     <script>
+        // breadcrumb = page title; avatars = initials of the signed-in name
+        (function () {
+            var c = document.getElementById('kCrumb'); if (c) c.textContent = document.title.split('|')[0].trim();
+            var n = document.querySelector('[data-username]'), t = n ? n.textContent.trim() : '';
+            var i = t.split(/\s+/).filter(Boolean).slice(0, 2).map(function (w) { return w[0].toUpperCase(); }).join('');
+            document.querySelectorAll('[data-initials]').forEach(function (e) { e.textContent = i; });
+        })();
         // mark the current nav link
         document.querySelectorAll('.k-sidebar-item').forEach(function (a) {
             if (a.getAttribute('href') && a.pathname === location.pathname) a.setAttribute('aria-current', 'page');

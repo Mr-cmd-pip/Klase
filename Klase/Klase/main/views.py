@@ -143,7 +143,18 @@ def myCourses(request):
                 'student': student,
                 'instructor': instructor,
                 'due_count': due.count(),
-                'next_due': due.select_related('course_code')[:3],
+                'next_due': due.select_related('course_code')[:4],
+                'week_events': due.select_related('course_code').filter(
+                    deadline__lte=datetime.datetime.now() + datetime.timedelta(days=7))[:3],
+                'recent_grades': Submission.objects.filter(
+                    student=student, marks__isnull=False).select_related(
+                    'assignment__course_code').order_by('-datetime')[:3],
+                'announcements': Announcement.objects.filter(
+                    course_code__in=courses).select_related('course_code')[:2],
+                'greeting': ('morning', 'afternoon', 'evening')[
+                    0 if datetime.datetime.now().hour < 12 else 1 if datetime.datetime.now().hour < 18 else 2],
+                'overall_progress': round(100 * sum(c.done_assignments for c in courses) / total)
+                    if (total := sum(c.total_assignments for c in courses)) else 0,
                 'submitted_count': Submission.objects.filter(student=student).count(),
                 'graded_count': Submission.objects.filter(
                     student=student, marks__isnull=False).count(),
@@ -188,6 +199,9 @@ def instructorCourses(request):
                 'total_students': Student.objects.filter(course__in=courses).distinct().count(),
                 'total_to_grade': sum(c.to_grade for c in courses),
                 'assignment_count': Assignment.objects.filter(course_code__in=courses).count(),
+                'needs_grading': Submission.objects.filter(
+                    assignment__course_code__in=courses, marks__isnull=True).select_related(
+                    'student', 'assignment__course_code').order_by('-datetime')[:4],
             }
 
             return render(request, 'main/instructorCourses.html', context)

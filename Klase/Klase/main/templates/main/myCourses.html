@@ -6,54 +6,109 @@
 {% block courses %}{% url 'myCourses' %}{% endblock %}
 
 {% block content %}
-<h1 class="k-title">Welcome back, {{ student.name }}</h1>
+{% load static %}
+<div class="k-pagehead">
+  <div>
+    <h1>Good {{ greeting }}, {{ student.name|truncatewords:1|cut:" …" }}</h1>
+    <p>{% if due_count %}You have {{ due_count }} assignment{{ due_count|pluralize }} due soon.{% else %}Nothing is due right now.{% endif %}</p>
+  </div>
+  {% if courses %}<a class="k-btn k-btn-primary" href="{% url 'course' courses.0.code %}">Continue learning</a>{% else %}<a class="k-btn k-btn-primary" href="{% url 'courses' %}">Explore courses</a>{% endif %}
+</div>
 
 <section class="k-stats" aria-label="Summary">
-  <div class="k-stat"><div class="k-stat-label">Courses</div><div class="k-stat-value">{{ courses|length }}</div></div>
+  <div class="k-stat"><div class="k-stat-label">Overall progress</div><div class="k-stat-value">{{ overall_progress }}%</div><div class="k-stat-note">of assignments submitted</div></div>
   <div class="k-stat"><div class="k-stat-label">Due soon</div><div class="k-stat-value">{{ due_count }}</div><div class="k-stat-note">not yet submitted</div></div>
-  <div class="k-stat"><div class="k-stat-label">Submitted</div><div class="k-stat-value">{{ submitted_count }}</div></div>
-  <div class="k-stat"><div class="k-stat-label">Graded</div><div class="k-stat-value">{{ graded_count }}</div></div>
+  <div class="k-stat"><div class="k-stat-label">Submitted</div><div class="k-stat-value">{{ submitted_count }}</div><div class="k-stat-note">across {{ courses|length }} course{{ courses|length|pluralize }}</div></div>
+  <div class="k-stat"><div class="k-stat-label">Graded</div><div class="k-stat-value">{{ graded_count }}</div><div class="k-stat-note">with marks</div></div>
 </section>
 
-{% if next_due %}
-<section class="k-panel k-section">
-  <div class="k-panel-head"><h2 class="k-panel-title">Due soon</h2></div>
-  <ul class="k-list">
-    {% for a in next_due %}
-      <li>
-        <a href="{% url 'assignmentPage' a.course_code.code a.id %}">{{ a.title }}</a>
-        <span class="k-list-meta">{{ a.course_code.title }} &middot; due {{ a.due_date }}</span>
-      </li>
-    {% endfor %}
-  </ul>
-</section>
-{% endif %}
-
-<h2 class="k-section-title">My courses</h2>
-{% if courses %}
-  <div class="k-grid">
-    {% for course in courses %}
-      <article class="k-card">
-        <h3 class="k-card-head">{{ course.title }}-{{ course.code }}</h3>
-        <div class="k-card-body">
-          <p class="k-desc">{{ course.description|truncatechars:100 }}</p>
-          <p class="k-meta"><b>Instructor:</b>
-            {% if course.Instructor %}{{ course.Instructor.name }}{% else %}Not assigned{% endif %}
-          </p>
-          {% if course.total_assignments %}
-          <div class="k-card-progress">
-            <div class="k-progress" role="progressbar" aria-valuemin="0" aria-valuemax="{{ course.total_assignments }}" aria-valuenow="{{ course.done_assignments }}" aria-label="Assignments submitted">
-              <span style="width: {% widthratio course.done_assignments course.total_assignments 100 %}%"></span>
-            </div>
-            <span class="k-stat-note">{{ course.done_assignments }} of {{ course.total_assignments }} assignments submitted</span>
+<div class="k-cols">
+  <div class="k-col">
+    <section class="k-panel" aria-labelledby="upTitle">
+      <div class="k-panel-head"><h2 class="k-panel-title" id="upTitle">Upcoming assignments</h2><a class="k-panel-link" href="{% url 'courses' %}">Explore courses</a></div>
+      {% for a in next_due %}
+        <div class="k-row">
+          <div class="k-row-text">
+            <a class="k-row-title" href="{% url 'assignmentPage' a.course_code.code a.id %}">{{ a.title }}</a>
+            <span class="k-row-sub">{{ a.course_code.code }} &middot; {{ a.course_code.title }}</span>
           </div>
-          {% endif %}
-          <a href="{% url 'course' course.code %}" class="k-btn k-btn-primary">Enter Course</a>
+          <span class="k-badge k-badge-warning">Due {{ a.deadline|date:"M j" }}</span>
         </div>
-      </article>
-    {% endfor %}
+      {% empty %}
+        <p class="k-panel-empty">No upcoming assignments.</p>
+      {% endfor %}
+    </section>
+
+    <section class="k-panel" aria-labelledby="mcTitle">
+      <div class="k-panel-head"><h2 class="k-panel-title" id="mcTitle">My courses</h2></div>
+      {% if courses %}
+      <div class="k-courses">
+        {% for course in courses %}
+        <article class="k-course">
+          <div class="k-course-cover k-tone-{% cycle 'peach' 'sky' 'mint' 'rose' %}">
+            <span class="k-course-code">{{ course.code }}</span>
+            <a class="k-course-title" href="{% url 'course' course.code %}">{{ course.title }}</a>
+          </div>
+          <div class="k-course-meta">
+            <span>{% if course.Instructor %}{{ course.Instructor.name }}{% else %}Instructor not assigned{% endif %}</span>
+            {% if course.total_assignments %}
+              <span>{% widthratio course.done_assignments course.total_assignments 100 %}% complete</span>
+              <div class="k-progress" role="progressbar" aria-valuemin="0" aria-valuemax="{{ course.total_assignments }}" aria-valuenow="{{ course.done_assignments }}" aria-label="Assignments submitted">
+                <span style="width: {% widthratio course.done_assignments course.total_assignments 100 %}%"></span>
+              </div>
+            {% endif %}
+          </div>
+        </article>
+        {% endfor %}
+      </div>
+      {% else %}
+        <p class="k-panel-empty">You are not enrolled in any courses yet.</p>
+      {% endif %}
+    </section>
   </div>
-{% else %}
-  <p class="k-empty">You are not enrolled in any courses yet.</p>
-{% endif %}
+
+  <div class="k-col">
+    <section class="k-panel" aria-labelledby="wkTitle">
+      <div class="k-panel-head"><h2 class="k-panel-title" id="wkTitle">This week</h2><a class="k-panel-link" href="{% url 'planner' %}">Planner</a></div>
+      {% if week_events %}
+      <div class="k-events">
+        {% for a in week_events %}
+        <a class="k-event k-tone-{% cycle 'mint' 'sky' 'rose' %}" href="{% url 'assignmentPage' a.course_code.code a.id %}">
+          <img src="{% static 'images/figma/k2-book.svg' %}" alt=""><span>{{ a.title }} due</span><small>{{ a.deadline|date:"D g:i A" }}</small>
+        </a>
+        {% endfor %}
+      </div>
+      {% else %}<p class="k-panel-empty">Nothing due in the next 7 days.</p>{% endif %}
+    </section>
+
+    <section class="k-panel" aria-labelledby="anTitle">
+      <div class="k-panel-head"><h2 class="k-panel-title" id="anTitle">Recent announcements</h2></div>
+      {% for n in announcements %}
+        <div class="k-row">
+          <div class="k-row-text">
+            <span class="k-row-title">{{ n.description|striptags|truncatechars:48 }}</span>
+            <span class="k-row-sub">{{ n.course_code.code }} &middot; {{ n.datetime|timesince }} ago</span>
+          </div>
+        </div>
+      {% empty %}
+        <p class="k-panel-empty">No announcements yet.</p>
+      {% endfor %}
+    </section>
+
+    <section class="k-panel" aria-labelledby="gdTitle">
+      <div class="k-panel-head"><h2 class="k-panel-title" id="gdTitle">Recent grades</h2></div>
+      {% for g in recent_grades %}
+        <div class="k-row">
+          <div class="k-row-text">
+            <span class="k-row-title">{{ g.assignment.title }}</span>
+            <span class="k-row-sub">{{ g.assignment.course_code.code }}</span>
+          </div>
+          <span class="k-badge k-badge-success">{{ g.marks|floatformat:"-2" }} / {{ g.assignment.marks|floatformat:"-2" }}</span>
+        </div>
+      {% empty %}
+        <p class="k-panel-empty">No graded work yet.</p>
+      {% endfor %}
+    </section>
+  </div>
+</div>
 {% endblock %}
