@@ -8,9 +8,9 @@
 <form method="post" id="quizForm">
   {% csrf_token %}
   {% for question in questions %}
-    <fieldset class="k-panel k-section k-question">
-      <legend class="k-panel-title">{{ forloop.counter }}. {{ question.text }} <span class="k-badge k-badge-primary">{{ question.points }} pt{{ question.points|pluralize }}</span></legend>
-      <div class="k-panel-body">
+    <fieldset class="k-question">
+      <legend>{{ forloop.counter }}. {{ question.text }} <span class="k-badge k-badge-primary">{{ question.points }} pt{{ question.points|pluralize }}</span></legend>
+      <div class="k-question-body">
         {% for choice in question.choices.all %}
           <label class="k-choice"><input type="radio" name="q_{{ question.id }}" value="{{ choice.id }}"> <span>{{ choice.text }}</span></label>
         {% endfor %}
