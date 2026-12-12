@@ -16,6 +16,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views.decorators.http import require_POST
 
+from throttle import utils as throttle
 from academics import forms as academic_forms
 from academics.models import Department, Program, Section, Term
 from discussion.models import InstructorDiscussion, StudentDiscussion
@@ -51,10 +52,19 @@ def admin_login(request):
     if request.user.is_authenticated and request.user.is_staff:
         return redirect('siteadmin_users')
     form = StaffLoginForm(request, data=request.POST or None)
-    if request.method == 'POST' and form.is_valid():
-        request.session.flush()  # drop any student or instructor keys before the admin session starts
-        login(request, form.get_user())
-        return redirect('siteadmin_users')
+    if request.method == 'POST':
+        key = throttle.key_for('admin', request.POST.get('username'))
+        wait = throttle.blocked_for(key)
+        if wait:
+            form.errors  # populate, then add the lock-out message
+            form.add_error(None, throttle.message(wait))
+        elif form.is_valid():
+            throttle.clear(key)
+            request.session.flush()  # drop any student or instructor keys before the admin session starts
+            login(request, form.get_user())
+            return redirect('siteadmin_users')
+        else:
+            throttle.record_failure(key)
     return render(request, 'siteadmin/login.html', {'form': form})
 
 
