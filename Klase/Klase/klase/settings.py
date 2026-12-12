@@ -146,7 +146,8 @@ USE_TZ = False
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/4.0/howto/static-files/
 
-SESSION_ENGINE = 'django.contrib.sessions.backends.signed_cookies'
+# Stored in the database (not in the cookie) so logout and idle timeout really end a session. Needs the django_session table (run migrate).
+SESSION_ENGINE = 'django.contrib.sessions.backends.db'
 
 STATIC_URL = '/static/'
 

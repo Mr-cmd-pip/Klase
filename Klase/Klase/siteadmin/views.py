@@ -6,7 +6,10 @@ from django import forms
 from django.contrib import messages
 from django.contrib.admin.models import ADDITION, CHANGE, DELETION, LogEntry
 from django.contrib.contenttypes.models import ContentType
+from django.conf import settings
 from django.contrib.auth import login, logout
+from django.contrib.sessions.models import Session
+from django.utils import timezone
 from django.contrib.auth.forms import AuthenticationForm
 from django.core.paginator import Paginator
 from django.views.decorators.cache import never_cache
@@ -33,12 +36,17 @@ from studygroups.models import Post as GroupPost
 PAGE_SIZE = 25
 
 
+SEEN_COOKIE = 'klase_admin_seen'  # not a credential: only says an admin session existed, to explain a timeout
+
+
 def staff_required(view):
     """Only Django staff users pass. Student and instructor sessions are separate and never qualify."""
     @wraps(view)
     def wrapper(request, *args, **kwargs):
         if not (request.user.is_authenticated and request.user.is_staff and request.user.is_active):
-            return redirect('siteadmin_login')
+            # A visitor who held an admin session recently gets told why they are back at the login page.
+            return redirect(reverse('siteadmin_login') + ('?expired=1' if request.COOKIES.get(SEEN_COOKIE) else ''))
+        request.session.modified = True  # saving renews the idle timeout (see admin_login)
         return view(request, *args, **kwargs)
     return wrapper
 
@@ -73,20 +81,31 @@ def admin_login(request):
             throttle.clear(keys[0][0])
             request.session.flush()  # drop any student or instructor keys before the admin session starts
             login(request, form.get_user())
+            request.session.set_expiry(settings.ADMIN_IDLE_MINUTES * 60)  # admin sessions are short; staff_required renews it on use
+            Session.objects.filter(expire_date__lt=timezone.now()).delete()  # keep the sessions table small
             throttle.log_admin_event(request, username, AdminLoginEvent.SUCCESS)
-            return redirect('siteadmin_users')
+            response = redirect('siteadmin_users')
+            response.set_cookie(SEEN_COOKIE, '1', max_age=86400, httponly=True, samesite='Lax', secure=settings.SESSION_COOKIE_SECURE)
+            return response
         else:
             for key, _ in keys:
                 throttle.record_failure(key)
             throttle.log_admin_event(request, username, AdminLoginEvent.NOT_ADMIN if form.not_staff else AdminLoginEvent.FAILED)
-    return render(request, 'siteadmin/login.html', {'form': form, 'locked_for': locked_for, 'notice': notice})
+    if request.method == 'GET' and request.GET.get('expired'):
+        notice = f'Your session ended, usually after {settings.ADMIN_IDLE_MINUTES} minutes of inactivity. Please sign in again.'
+    response = render(request, 'siteadmin/login.html', {'form': form, 'locked_for': locked_for, 'notice': notice})
+    if notice:
+        response.delete_cookie(SEEN_COOKIE)
+    return response
 
 
 @require_POST
 def admin_logout(request):
     logout(request)
-    request.session.flush()
-    return redirect('siteadmin_login')
+    request.session.flush()  # deletes the session row, so a copied cookie stops working
+    response = redirect('siteadmin_login')
+    response.delete_cookie(SEEN_COOKIE)
+    return response
 
 
 @staff_required

@@ -2,7 +2,9 @@ import datetime
 
 from django.conf import settings
 from django.contrib.auth import get_user_model
-from django.test import TestCase
+from django.contrib.sessions.models import Session
+from django.test import Client, TestCase
+from django.utils import timezone
 
 from main.models import Course, Instructor, Student
 from throttle.models import AdminLoginEvent
@@ -525,3 +527,63 @@ class AdminLoginHardeningTests(TestCase):
             self.assertIn(needle, body)
         self.assertNotIn("cdn.jsdelivr", body)
         self.assertEqual(self.client.get("/manage/login/")["Cache-Control"].split(",")[0].strip(), "max-age=0")
+
+
+class AdminSessionTests(TestCase):
+    """Server-side sessions: logout and idle timeout really end the admin session."""
+
+    def setUp(self):
+        self.user = User.objects.create_user("boss", password="adm-pass-1", is_staff=True)
+
+    def sign_in(self, client=None):
+        client = client or self.client
+        return client.post("/manage/login/", {"username": "boss", "password": "adm-pass-1"})
+
+    def test_sessions_are_stored_in_the_database(self):
+        self.assertTrue(settings.SESSION_ENGINE.endswith("backends.db"))
+
+    def test_a_copied_session_cookie_stops_working_after_logout(self):
+        self.sign_in()
+        stolen = self.client.cookies[settings.SESSION_COOKIE_NAME].value
+        self.client.post("/manage/logout/")
+        thief = Client()
+        thief.cookies[settings.SESSION_COOKIE_NAME] = stolen
+        self.assertRedirects(thief.get("/manage/"), "/manage/login/", fetch_redirect_response=False)
+
+    def test_admin_session_has_an_idle_timeout_and_it_renews_on_use(self):
+        self.sign_in()
+        self.assertEqual(self.client.session.get_expiry_age(), settings.ADMIN_IDLE_MINUTES * 60)
+        row = Session.objects.get()
+        row.expire_date = timezone.now() + datetime.timedelta(minutes=2)
+        row.save()
+        self.assertEqual(self.client.get("/manage/").status_code, 200)
+        self.assertGreater(Session.objects.get().expire_date, timezone.now() + datetime.timedelta(minutes=settings.ADMIN_IDLE_MINUTES - 2))
+
+    def test_idle_admin_is_sent_to_login_with_an_explanation(self):
+        self.sign_in()
+        Session.objects.update(expire_date=timezone.now() - datetime.timedelta(seconds=1))
+        r = self.client.get("/manage/")
+        self.assertRedirects(r, "/manage/login/?expired=1", fetch_redirect_response=False)
+        page = self.client.get("/manage/login/?expired=1")
+        self.assertContains(page, "Your session ended")
+        self.assertRedirects(self.client.get("/manage/"), "/manage/login/", fetch_redirect_response=False)  # shown once
+
+    def test_never_signed_in_visitor_gets_no_timeout_message(self):
+        self.assertRedirects(self.client.get("/manage/"), "/manage/login/", fetch_redirect_response=False)
+
+    def test_changing_the_password_ends_other_sessions(self):
+        self.sign_in()
+        self.user.set_password("new-adm-pass-9")
+        self.user.save()
+        self.assertRedirects(self.client.get("/manage/"), "/manage/login/?expired=1", fetch_redirect_response=False)
+
+    def test_expired_sessions_are_purged_on_sign_in(self):
+        Session.objects.create(session_key="stale", session_data="x", expire_date=timezone.now() - datetime.timedelta(days=1))
+        self.sign_in()
+        self.assertFalse(Session.objects.filter(session_key="stale").exists())
+
+    def test_student_sessions_keep_their_own_lifetime(self):
+        s = self.client.session
+        s["student_email"] = "s@x.edu"
+        s.save()
+        self.assertTrue(self.client.session.get_expire_at_browser_close())
