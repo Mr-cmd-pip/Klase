@@ -523,3 +523,4 @@ dialog.k-modal .k-modal-actions { display: flex; justify-content: flex-end; gap:
 .k-bar-cell { display: flex; align-items: center; gap: 10px; }
 .k-bar-track { flex: 0 0 120px; height: 8px; border-radius: 4px; background: var(--k-surface-2); overflow: hidden; }
 .k-bar { display: block; height: 100%; background: var(--k-primary); }
+.k-wrap { overflow-wrap: anywhere; max-width: 520px; }
