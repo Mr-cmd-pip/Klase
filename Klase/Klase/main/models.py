@@ -143,8 +143,11 @@ class Submission(models.Model):
     def file_name(self):
         return self.file.name.split('/')[-1]
 
+    def is_late(self):
+        return self.datetime > self.assignment.deadline
+
     def time_difference(self):
-        difference = self.assignment.deadline - self.datetime
+        difference = abs(self.assignment.deadline - self.datetime)  # late work gives a negative gap
         days = difference.days
         hours = difference.seconds//3600
         minutes = (difference.seconds//60) % 60

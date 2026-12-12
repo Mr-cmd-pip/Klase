@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Administrator sign in | Klase</title>
+<title>Administrator login | Klase</title>
 <link rel="icon" type="image/svg+xml" href="{% static 'images/figma/logo.svg' %}">
-{# Self-contained like the error pages: no CDN, so the sign-in page never depends on a third party. #}
+{# Self-contained like the error pages: no CDN, so the login page never depends on a third party. #}
 <style>
 *{box-sizing:border-box}
 html,body{margin:0}
@@ -57,8 +57,8 @@ input:focus-visible{outline:3px solid rgba(79,70,229,.45);outline-offset:2px;bor
     <div class="head">
       <a class="brand" href="{% url 'landing' %}"><img src="{% static 'images/figma/k2-mark.svg' %}" alt="" width="36" height="36">Klase</a>
       <span class="chip"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6l8-3Z"/></svg>Restricted area</span>
-      <h1 id="title">Administrator sign in</h1>
-      <p class="sub">Sign in to manage Klase. Activity in this area is logged.</p>
+      <h1 id="title">Administrator login</h1>
+      <p class="sub">Log in to manage Klase. Activity in this area is logged.</p>
     </div>
 
     {% if notice %}<div class="banner info" role="status"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13a8 8 0 1 1-16 0 8 8 0 0 1 16 0Z"/><path d="M12 9v4l3 2M9 2h6"/></svg><span>{{ notice }}</span></div>{% endif %}
@@ -82,7 +82,7 @@ input:focus-visible{outline:3px solid rgba(79,70,229,.45);outline-offset:2px;bor
       {% for e in form.password.errors %}<p class="err" id="err-password">{{ e }}</p>{% endfor %}
     </div>
 
-    <button class="btn" id="submit" type="submit"{% if locked_for %} disabled data-wait="{{ locked_for }}"{% endif %}><span class="spin" aria-hidden="true"></span><span id="submit-label">Sign in</span></button>
+    <button class="btn" id="submit" type="submit"{% if locked_for %} disabled data-wait="{{ locked_for }}"{% endif %}><span class="spin" aria-hidden="true"></span><span id="submit-label">Log in</span></button>
   </form>
   <a class="back" href="{% url 'landing' %}">&larr; Back to Klase</a>
 </main>
@@ -98,10 +98,10 @@ input:focus-visible{outline:3px solid rgba(79,70,229,.45);outline-offset:2px;bor
     toggle.setAttribute('aria-pressed', show);
     toggle.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
   });
-  function idle() { btn.removeAttribute('aria-busy'); label.textContent = 'Sign in'; delete form.dataset.busy; }
+  function idle() { btn.removeAttribute('aria-busy'); label.textContent = 'Log in'; delete form.dataset.busy; }
   form.addEventListener('submit', function (e) {
     if (form.dataset.busy) { e.preventDefault(); return; }  // ignore a second click while the first is in flight
-    form.dataset.busy = '1'; btn.setAttribute('aria-busy', 'true'); label.textContent = 'Signing in…';
+    form.dataset.busy = '1'; btn.setAttribute('aria-busy', 'true'); label.textContent = 'Logging in…';
   });
   window.addEventListener('pageshow', idle);  // the Back button can restore this page mid-submit
   var wait = parseInt(btn.dataset.wait, 10);

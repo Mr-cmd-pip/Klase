@@ -605,3 +605,11 @@ class AdminCachingTests(TestCase):
         self.client.post("/manage/login/", {"username": "boss", "password": "adm-pass-1"})
         for url in ("/manage/", "/manage/login-activity/"):
             self.assertIn("no-store", self.client.get(url)["Cache-Control"], url)
+
+
+class AdminLoginWordingTests(TestCase):
+    def test_admin_login_says_log_in_not_sign_in(self):
+        html = self.client.get("/manage/login/").content.decode()
+        self.assertIn("Administrator login", html)
+        self.assertIn(">Log in<", html)
+        self.assertNotIn("ign in", html)
