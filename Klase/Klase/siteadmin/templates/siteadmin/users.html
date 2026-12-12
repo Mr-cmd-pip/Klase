@@ -1,0 +1,33 @@
+{% extends 'siteadmin/base.html' %}
+{% block content %}
+<h1 class="k-title k-title-sm">Users</h1>
+<nav class="k-tabs" aria-label="User type">
+  <a class="k-tab" href="?role=student{% if q %}&q={{ q|urlencode }}{% endif %}" {% if role == 'student' %}aria-current="page"{% endif %}>Students ({{ student_total }})</a>
+  <a class="k-tab" href="?role=instructor{% if q %}&q={{ q|urlencode }}{% endif %}" {% if role == 'instructor' %}aria-current="page"{% endif %}>Instructors ({{ instructor_total }})</a>
+</nav>
+{% if page %}
+<div class="k-table-wrap">
+  <table class="k-table k-table-cards">
+    <thead><tr><th>Name</th><th>Email</th><th>Courses</th></tr></thead>
+    <tbody>
+    {% for u in page %}
+      <tr>
+        <td data-label="Name"><a href="{% if role == 'student' %}{% url 'siteadmin_student' u.pk %}{% else %}{% url 'siteadmin_instructor' u.pk %}{% endif %}">{{ u.name }}</a></td>
+        <td data-label="Email">{{ u.email|default:"–" }}</td>
+        <td data-label="Courses">{{ u.course_count }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% if page.has_other_pages %}
+<p class="k-actions">
+  {% if page.has_previous %}<a class="k-btn k-btn-secondary k-btn-sm" href="?role={{ role }}&q={{ q|urlencode }}&page={{ page.previous_page_number }}">Previous</a>{% endif %}
+  <span class="k-list-meta">Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+  {% if page.has_next %}<a class="k-btn k-btn-secondary k-btn-sm" href="?role={{ role }}&q={{ q|urlencode }}&page={{ page.next_page_number }}">Next</a>{% endif %}
+</p>
+{% endif %}
+{% else %}
+  <p class="k-empty">{% if q %}No {{ role }}s match "{{ q }}".{% else %}No {{ role }}s yet.{% endif %}</p>
+{% endif %}
+{% endblock %}

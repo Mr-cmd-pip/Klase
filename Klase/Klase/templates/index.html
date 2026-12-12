@@ -22,6 +22,7 @@
             <span class="k-brand k-sidebar-brand">
                 <img src="{% static 'images/figma/logo.svg' %}" alt="" width="30" height="30">Klase
             </span>
+            {% block sidebar %}
             <p class="k-sidebar-role">{% if request.session.instructor_email %}Instructor{% else %}Student{% endif %}</p>
             <nav class="k-sidebar-nav">
                 <a class="k-sidebar-item" href="{% block courses %}{% endblock courses %}">
@@ -46,6 +47,7 @@
                     <img src="{% static 'images/figma/user.svg' %}" alt="">{% block user %}{% endblock %}</a>
             </nav>
             <a class="k-btn k-btn-secondary k-btn-block k-sidebar-logout" href="{% url 'std_logout' %}">Log out</a>
+            {% endblock sidebar %}
         </aside>
         <div class="k-backdrop" id="kBackdrop" hidden></div>
         <!-- Sidebar ends -->
@@ -53,6 +55,7 @@
         <div class="k-app-body">
             <header class="k-topbar">
                 <button class="k-menu-btn" id="kMenuBtn" type="button" aria-controls="kSidebar" aria-expanded="false" aria-label="Open navigation">&#9776;</button>
+                {% block topbar_search %}
                 <form class="k-nav-search-form" action="{% url 'search' %}" method="GET" role="search">
                     <label class="k-search">
                         <img src="{% static 'images/figma/search.svg' %}" alt="">
@@ -60,6 +63,7 @@
                     </label>
                     <button id="searchBtn" class="k-btn k-btn-outline k-btn-sm" type="submit">Search</button>
                 </form>
+                {% endblock topbar_search %}
             </header>
             <main class="k-main k-enter">
                 {% block content %}
