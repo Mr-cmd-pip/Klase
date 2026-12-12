@@ -1,0 +1,57 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign Up - Klase</title>
+    <link rel="icon" type="image/svg+xml" href="{% static 'images/figma/logo.svg' %}">
+    <link rel="stylesheet" href="{% static 'styles/klase.css' %}">
+</head>
+<body class="k-body">
+    <header class="k-topbar">
+        <a class="k-brand" href="{% url 'landing' %}">
+            <img src="{% static 'images/figma/logo.svg' %}" alt="" width="30" height="30">
+            Klase
+        </a>
+    </header>
+    <main class="k-auth">
+        <div class="k-auth-card">
+            <h1>Klase</h1>
+            <p class="k-sub">Create your account</p>
+            <form method="POST" action="{% url 'register' %}">
+                {% csrf_token %}
+                {% if form.errors %}
+                <div class="k-alert k-alert-error" role="alert"><ul>
+                    {% for field, errors in form.errors.items %}{% for error in errors %}<li>{{ error }}</li>{% endfor %}{% endfor %}
+                </ul></div>
+                {% endif %}
+                <div class="k-field">
+                    <label class="k-label" for="name">Name</label>
+                    <input class="k-input" type="text" id="name" name="name" placeholder="Enter Name" required {% if form.name.value %}value="{{ form.name.value }}"{% endif %}>
+                </div>
+                <div class="k-field">
+                    <label class="k-label" for="email">Email</label>
+                    <input class="k-input" type="email" id="email" name="email" placeholder="Enter School Email" required {% if form.email.value %}value="{{ form.email.value }}"{% endif %}>
+                </div>
+                <div class="k-field">
+                    <label class="k-label" for="password">Password</label>
+                    <input class="k-input" type="password" id="password" name="password" placeholder="Enter Password" required>
+                </div>
+                <div class="k-field">
+                    <label class="k-label" for="confirm_password">Confirm Password</label>
+                    <input class="k-input" type="password" id="confirm_password" name="confirm_password" placeholder="Confirm Password" required>
+                </div>
+                <button type="submit" class="k-submit">Sign Up</button>
+                <p class="k-auth-alt">Already have an account? <a href="{% url 'std_login' %}">Login</a></p>
+            </form>
+        </div>
+    </main>
+    <script>
+        document.querySelector('form').addEventListener('submit', function (e) {
+            var b = e.target.querySelector('.k-submit');
+            if (!e.defaultPrevented) setTimeout(function () { b.classList.add('is-loading'); b.setAttribute('aria-busy', 'true'); });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,42 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Klase - Your Gateway to Learning</title>
+    <link rel="icon" type="image/svg+xml" href="{% static 'images/figma/logo.svg' %}">
+    <link rel="stylesheet" href="{% static 'styles/klase.css' %}">
+</head>
+<body class="k-body">
+    <header class="k-topbar">
+        <a class="k-brand" href="{% url 'landing' %}">
+            <img src="{% static 'images/figma/logo.svg' %}" alt="" width="30" height="30">
+            Klase
+        </a>
+        <nav class="k-topbar-actions" aria-label="Account">
+            <a class="k-topbar-link" href="{% url 'std_login' %}">Login</a>
+            <a class="k-start" href="{% url 'register' %}">Get Started</a>
+        </nav>
+    </header>
+
+    <main class="k-welcome">
+        <div class="k-hero">
+            <h1>Welcome to Klase</h1>
+            <p class="k-tag">Your Gateway to Learning</p>
+            <div class="k-hero-cta">
+                <a class="k-btn k-btn-primary" href="{% url 'register' %}">Get Started</a>
+                <a class="k-btn k-btn-outline" href="{% url 'std_login' %}">Login</a>
+            </div>
+        </div>
+        <div class="k-tiles" aria-hidden="true">
+            <div class="k-tile k-tile-sm k-t1"><img src="{% static 'images/figma/code.svg' %}" alt="">Computer Studies<img src="{% static 'images/figma/cross.svg' %}" alt=""></div>
+            <div class="k-tile k-t2"><img src="{% static 'images/figma/calculator.svg' %}" alt="">Accountancy<img src="{% static 'images/figma/cross.svg' %}" alt=""></div>
+            <div class="k-tile k-t3"><img src="{% static 'images/figma/police-cap.svg' %}" alt="">Criminal Justice<img src="{% static 'images/figma/cross.svg' %}" alt=""></div>
+            <div class="k-tile k-t4"><img src="{% static 'images/figma/architecture.svg' %}" alt="">Architecture<img src="{% static 'images/figma/cross.svg' %}" alt=""></div>
+            <div class="k-tile k-t5"><img src="{% static 'images/figma/engineering.svg' %}" alt="">Engineering<img src="{% static 'images/figma/cross.svg' %}" alt=""></div>
+            <div class="k-tile k-t6"><img src="{% static 'images/figma/nursing.svg' %}" alt="">Nursing<img src="{% static 'images/figma/cross.svg' %}" alt=""></div>
+        </div>
+    </main>
+</body>
+</html>
