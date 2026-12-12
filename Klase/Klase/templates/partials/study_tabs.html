@@ -1,0 +1,5 @@
+<nav class="k-tabs k-tabs-gap" aria-label="Study tools">
+  <a class="k-tab" href="{% url 'planner' %}" {% if active == 'planner' %}aria-current="page"{% endif %}>Planner</a>
+  <a class="k-tab" href="{% url 'group_list' %}" {% if active == 'groups' %}aria-current="page"{% endif %}>Study groups</a>
+  <a class="k-tab" href="{% url 'deck_list' %}" {% if active == 'flashcards' %}aria-current="page"{% endif %}>Flashcards</a>
+</nav>
