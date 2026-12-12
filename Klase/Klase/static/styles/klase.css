@@ -870,3 +870,19 @@ body.lp { background: var(--k-bg); font-family: var(--k-font); color: var(--k-te
 .k-recover-card .k-auth2-alt { margin-top: 16px; }
 .k-recover-card .k-auth2-field { margin-bottom: 16px; }
 .k-recover-card .k-auth2-alert { margin-bottom: 16px; text-align: left; }
+
+/* Admin reports charts (inline SVG / CSS, no scripts) */
+.k-charts { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 24px; margin: 24px 0; align-items: start; }
+@media (max-width: 1100px) { .k-charts { grid-template-columns: minmax(0, 1fr); } }
+.k-chart { display: block; width: 100%; height: auto; padding: 0 12px 12px; }
+.k-chart-axis { stroke: var(--k-border); stroke-width: 1; }
+.k-chart-grid { stroke: var(--k-border); stroke-width: 1; stroke-dasharray: 3 4; }
+.k-chart-area { fill: var(--k-primary-tint); opacity: .7; }
+.k-chart-line { fill: none; stroke: var(--k-primary); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.k-chart-dot { fill: var(--k-surface); stroke: var(--k-primary); stroke-width: 2; }
+.k-chart-label { fill: var(--k-text-soft); font: 400 10px var(--k-font); }
+.k-hbars { list-style: none; margin: 0; padding: 0 20px 20px; display: grid; gap: 12px; }
+.k-hbars li { display: grid; grid-template-columns: minmax(80px, 1fr) minmax(0, 2fr) 32px; align-items: center; gap: 12px; font-size: 14px; }
+.k-hbar-track { height: 10px; border-radius: 5px; background: var(--k-surface-2); overflow: hidden; }
+.k-hbar { display: block; height: 100%; background: var(--k-primary); border-radius: inherit; }
+.k-hbar-n { text-align: right; font-weight: 600; }
