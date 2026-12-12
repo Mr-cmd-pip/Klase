@@ -16,6 +16,7 @@
     {% block extra_css %}{% endblock extra_css %}
 </head>
 <body class="k-body">
+    <div id="kOffline" class="k-offline" role="status" aria-live="polite" hidden>You're offline. We'll reconnect when you are.</div>
     <div class="k-app">
         <!-- Sidebar starts -->
         <aside class="k-sidebar" id="kSidebar" aria-label="Main">
@@ -124,5 +125,8 @@
         })();
     </script>
     {% block extra_js %}{% endblock extra_js %}
+<script>
+(function(){var b=document.getElementById('kOffline');function s(){b.hidden=navigator.onLine}window.addEventListener('online',s);window.addEventListener('offline',s);s()})();
+</script>
 </body>
 </html>
