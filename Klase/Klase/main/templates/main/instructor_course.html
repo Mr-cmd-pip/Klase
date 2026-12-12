@@ -48,7 +48,7 @@
                 <div class="modal-content">
                   <div class="modal-header"><h5 class="modal-title">Confirm Deletion</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
                   <div class="modal-body">Are you sure you want to delete this announcement?</div>
-                  <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button><a href="{% url 'deleteAnnouncement' course.code announcement.id %}" class="btn btn-danger">Delete</a></div>
+                  <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button><form method="post" action="{% url 'deleteAnnouncement' course.code announcement.id %}" class="d-inline">{% csrf_token %}<button type="submit" class="btn btn-danger">Delete</button></form></div>
                 </div>
               </div>
             </div>
@@ -91,7 +91,7 @@
                 <div class="modal-content">
                   <div class="modal-header"><h5 class="modal-title">Confirm Removal</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
                   <div class="modal-body">Are you sure you want to remove this course material?</div>
-                  <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button><a href="{% url 'deleteCourseMaterial' course.code material.id %}" class="btn btn-danger">Remove</a></div>
+                  <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button><form method="post" action="{% url 'deleteCourseMaterial' course.code material.id %}" class="d-inline">{% csrf_token %}<button type="submit" class="btn btn-danger">Remove</button></form></div>
                 </div>
               </div>
             </div>
