@@ -1,0 +1,6 @@
+{% extends 'index.html' %}
+{% block title %}Flashcards | Klase{% endblock title %}
+{% block profile %}{% url 'profile' student.email %}{% endblock %}
+{% block user %}{{ student.name }}{% endblock user %}
+{% block allCourses %}{% url 'courses' %}{% endblock %}
+{% block courses %}{% url 'myCourses' %}{% endblock %}
