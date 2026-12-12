@@ -30,6 +30,8 @@
                 <a class="k-sidebar-item" href="{% block allCourses %}{% endblock %}">
                     <img src="{% static 'images/figma/k2-compass.svg' %}" alt="">{% if request.session.instructor_email %}My Courses{% else %}Explore Courses{% endif %}</a>
                 {% if request.session.student_email %}
+                <a class="k-sidebar-item" href="{% url 'my_grades' %}">
+                    <img src="{% static 'images/figma/k2-cap.svg' %}" alt="">My Grades</a>
                 <a class="k-sidebar-item" href="{% url 'planner' %}">
                     <img src="{% static 'images/figma/k2-calendar2.svg' %}" alt="">Planner</a>
                 <a class="k-sidebar-item" href="{% url 'deck_list' %}">

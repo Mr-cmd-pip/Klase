@@ -1,0 +1,55 @@
+{% extends 'index.html' %}
+{% block title %}My grades | Klase{% endblock title %}
+{% block profile %}{% url 'profile' student.email %}{% endblock %}
+{% block user %}{{ student.name }}{% endblock user %}
+{% block allCourses %}{% url 'courses' %}{% endblock %}
+{% block courses %}{% url 'myCourses' %}{% endblock %}
+
+{% block content %}
+<div class="k-pagehead">
+  <div>
+    <h1>My grades</h1>
+    <p>Earned points over possible points on graded work only; ungraded work is not counted as zero.</p>
+  </div>
+</div>
+
+<section class="k-stats" aria-label="Summary">
+  <div class="k-stat"><div class="k-stat-label">Overall average</div><div class="k-stat-value">{% if average is not None %}{{ average }}%{% else %}&ndash;{% endif %}</div><div class="k-stat-note">across graded courses</div></div>
+  <div class="k-stat"><div class="k-stat-label">Courses</div><div class="k-stat-value">{{ courses|length }}</div><div class="k-stat-note">enrolled</div></div>
+  <div class="k-stat"><div class="k-stat-label">Graded items</div><div class="k-stat-value">{{ graded }}</div><div class="k-stat-note">assignments and quizzes</div></div>
+  <div class="k-stat"><div class="k-stat-label">On-time submissions</div><div class="k-stat-value">{% if on_time is not None %}{{ on_time }}%{% else %}&ndash;{% endif %}</div><div class="k-stat-note">{{ late }} late</div></div>
+</section>
+
+{% if attention %}
+<section class="k-panel k-section" aria-labelledby="attTitle">
+  <div class="k-panel-head"><h2 class="k-panel-title" id="attTitle">Needs attention</h2></div>
+  <ul class="k-list">
+    {% for a in attention %}
+    <li class="k-list-row"><div><b>{{ a.title }}</b><br><small>{{ a.course }}</small></div>
+      {% if a.overdue %}<span class="k-badge k-badge-error">Overdue</span>{% else %}<span class="k-badge k-badge-warning">Due {{ a.deadline|date:"M j" }}</span>{% endif %}</li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+{% if courses %}
+<div class="k-table-wrap k-section">
+  <table class="k-table k-table-cards">
+    <thead><tr><th>Course</th><th>Instructor</th><th>Current grade</th><th>Letter</th><th>Progress</th></tr></thead>
+    <tbody>
+    {% for c in courses %}
+      <tr>
+        <td data-label="Course"><a href="{% url 'gradebook' c.course.code %}">{{ c.course.title }}</a><br><small>{{ c.course.code }}</small></td>
+        <td data-label="Instructor">{% if c.course.Instructor %}{{ c.course.Instructor.name }}{% else %}&ndash;{% endif %}</td>
+        <td data-label="Current grade"><b>{% if c.percent is not None %}{{ c.percent|floatformat:"-1" }}%{% else %}&ndash;{% endif %}</b></td>
+        <td data-label="Letter">{% if c.letter %}<span class="k-badge">{{ c.letter }}</span>{% else %}<span class="k-badge">Not graded</span>{% endif %}</td>
+        <td data-label="Progress"><div class="k-progress"><span style="width:{{ c.percent|default:0 }}%"></span></div></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<p class="k-empty">You are not enrolled in any courses yet. <a href="{% url 'courses' %}">Explore Courses</a>.</p>
+{% endif %}
+{% endblock %}
