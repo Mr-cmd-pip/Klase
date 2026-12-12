@@ -2,8 +2,13 @@
 {% block title %}Grades | Klase{% endblock title %}
 {% block crumb_tail %}/ Grades{% endblock %}
 {% block quiz_content %}
-<h1 class="k-title k-title-sm">{% if role == 'instructor' %}Gradebook{% else %}My grades{% endif %}</h1>
-<p class="k-meta">Overall is earned points over possible points on graded work only; ungraded work is not counted as zero.</p>
+<div class="k-pagehead">
+  <div>
+    <h1>{% if role == 'instructor' %}Gradebook{% else %}My grades{% endif %}</h1>
+    <p>{{ course.title }}{% if role == 'instructor' %} &middot; {{ rows|length }} student{{ rows|length|pluralize }}{% endif %}</p>
+  </div>
+</div>
+<p class="k-count">Overall is earned points over possible points on graded work only; ungraded work is not counted as zero.</p>
 
 {% if not items %}
   <p class="k-empty">Nothing to grade yet. Assignments and published quizzes appear here.</p>
@@ -34,7 +39,7 @@
       <tbody>
       {% for row in rows %}
         <tr>
-          <td>{{ row.student.name }}</td>
+          <td><span class="k-inline-user"><span class="k-avatar k-avatar-sky">{{ row.student.name|slice:":1" }}</span>{{ row.student.name }}</span></td>
           {% for s in row.cells %}<td>{% if s is not None %}{{ s|floatformat:"-2" }}{% else %}&ndash;{% endif %}</td>{% endfor %}
           <td><b>{% if row.percent is not None %}{{ row.percent|floatformat:"-1" }}%{% else %}&ndash;{% endif %}</b></td>
         </tr>
