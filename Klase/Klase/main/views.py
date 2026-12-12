@@ -11,6 +11,8 @@ from django import forms
 from django.core import validators
 import logging
 
+from throttle import utils as throttle
+
 from django import forms
 
 
@@ -76,19 +78,26 @@ def std_login(request):
             email = form.cleaned_data['email']
             password = form.cleaned_data['password']
 
-            student = Student.objects.filter(email=email).first()
-            instructor = Instructor.objects.filter(email=email).first()
+            key = throttle.key_for('login', email)
+            wait = throttle.blocked_for(key)
+            student = None if wait else Student.objects.filter(email=email).first()
+            instructor = None if wait else Instructor.objects.filter(email=email).first()
 
-            if student and check_password(password, student.password):
+            if wait:
+                error_messages.append(throttle.message(wait))
+            elif student and check_password(password, student.password):
+                throttle.clear(key)
                 request.session['student_email'] = email
                 request.session['student_id'] = str(student.student_id)  # Convert UUID to string
                 return redirect('myCourses')
             elif instructor and check_password(password, instructor.password):
+                throttle.clear(key)
                 request.session['instructor_email'] = email
                 request.session['instructor_id'] = str(instructor.instructor_id)  # Convert UUID to string
                 print(f"Instructor Email: {email}")
                 return redirect('instructorCourses')
             else:
+                throttle.record_failure(key)
                 error_messages.append('Invalid login credentials.')
         else:
             error_messages.append('Invalid form data.')
