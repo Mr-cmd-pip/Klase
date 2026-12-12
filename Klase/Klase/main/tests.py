@@ -1,9 +1,12 @@
 import datetime
+import shutil
+import tempfile
 
 from django.apps import apps as django_apps
 from django.conf import settings
 from django.contrib.auth.hashers import check_password
-from django.test import TestCase
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.test import TestCase, override_settings
 
 from .models import Assignment, Course, Instructor, Student, Submission
 
@@ -108,8 +111,8 @@ class PasswordTests(TestCase):
         self.assertTrue(check_password("legacy-pw", Instructor.objects.get().password))
 
 
-class CriticalFixTests(TestCase):
-    """Regression tests for the QA findings B1-B4."""
+class QAFixtures(TestCase):
+    """Shared users, a course and session helpers for the QA regression tests."""
 
     def setUp(self):
         self.owner = Instructor.objects.create(name="Owen", email="owen@x.edu", password="pw-owner-1")
@@ -131,6 +134,10 @@ class CriticalFixTests(TestCase):
 
     def as_student(self):
         self.login(student_email=self.student.email, student_id=str(self.student.student_id))
+
+
+class CriticalFixTests(QAFixtures):
+    """Regression tests for the QA findings B1-B4."""
 
     # B1
     def test_only_the_courses_own_instructor_sees_the_instructor_page(self):
@@ -200,3 +207,107 @@ class CriticalFixTests(TestCase):
             "oldPassword": "secret-pass-1", "newPassword": "Brand-new-pass-42", "confirmPassword": "Brand-new-pass-42"})
         self.student.refresh_from_db()
         self.assertTrue(check_password("Brand-new-pass-42", self.student.password))
+
+
+TMP_MEDIA = tempfile.mkdtemp()
+
+
+@override_settings(MEDIA_ROOT=TMP_MEDIA)
+class MajorFixTests(QAFixtures):
+    """Regression tests for the QA findings B5-B9."""
+
+    @classmethod
+    def tearDownClass(cls):
+        super().tearDownClass()
+        shutil.rmtree(TMP_MEDIA, ignore_errors=True)
+
+    def png(self, name="p.png"):
+        import io
+        from PIL import Image
+        buf = io.BytesIO()
+        Image.new("RGB", (2, 2)).save(buf, "PNG")
+        return SimpleUploadedFile(name, buf.getvalue(), content_type="image/png")
+
+    def assignment(self):
+        return Assignment.objects.create(
+            course_code=self.course, title="Lab", description="d",
+            deadline=datetime.datetime.now() + datetime.timedelta(days=2), marks=10)
+
+    # B5
+    def test_instructor_dashboard_redirects_instead_of_crashing_when_not_an_instructor(self):
+        self.assertEqual(self.client.get("/instructorCourses/").status_code, 302)
+        self.as_student()
+        self.assertEqual(self.client.get("/instructorCourses/").status_code, 302)
+
+    # B6
+    def test_guest_logins_reach_the_dashboards(self):
+        Student.objects.create(name="Guest Student", email="guest.s@x.edu", password="pw")
+        Instructor.objects.create(name="Guest Instructor", email="guest.i@x.edu", password="pw")
+        r = self.client.get("/student/")
+        self.assertEqual(r["Location"], "/my/")
+        self.assertEqual(self.client.get("/my/").status_code, 200)
+        r = self.client.get("/teacher/")
+        self.assertEqual(r["Location"], "/instructorCourses/")
+        self.assertEqual(self.client.get("/instructorCourses/").status_code, 200)
+
+    def test_guest_login_without_guest_accounts_goes_to_login(self):
+        self.assertEqual(self.client.get("/student/")["Location"], "/login/")
+
+    # B9
+    def test_bad_ids_and_empty_search_are_not_server_errors(self):
+        self.as_student()
+        for url in ("/assignment/7/999/", "/assignment/999/1/", "/discussion/999", "/access/999/",
+                    "/search/", "/search/?q=", "/my/999/"):
+            self.assertLess(self.client.get(url).status_code, 500, url)
+        r = self.client.get("/search/")
+        self.assertNotIn("None", r["Location"])
+
+    def test_search_still_finds_a_course(self):
+        self.as_student()
+        self.assertContains(self.client.get("/search/?q=Secret"), "Secret Course")
+
+    # B7
+    def test_submissions_refuse_executables_and_oversized_files_but_take_documents(self):
+        self.as_student()
+        a = self.assignment()
+        url = f"/addSubmission/7/{a.id}/"
+        bad = [SimpleUploadedFile("evil.exe", b"MZ"),
+               SimpleUploadedFile("big.txt", b"a" * (10 * 1024 * 1024 + 1))]
+        for f in bad:
+            self.client.post(url, {"file": f})
+            self.assertEqual(Submission.objects.count(), 0, f.name)
+        self.assertLess(self.client.post(url, {}).status_code, 500)
+        self.client.post(url, {"file": SimpleUploadedFile("answer.PDF", b"%PDF-1.4")})
+        self.assertEqual(Submission.objects.count(), 1)
+
+    def test_assignment_and_material_attachments_are_checked(self):
+        from .forms import AssignmentForm, MaterialForm
+        exe = SimpleUploadedFile("evil.exe", b"MZ")
+        form = MaterialForm({"description": "x"}, {"file": exe})
+        self.assertFalse(form.is_valid())
+        self.assertIn("file", form.errors)
+        ok = MaterialForm({"description": "x"}, {"file": SimpleUploadedFile("notes.pdf", b"%PDF")})
+        self.assertTrue(ok.is_valid(), ok.errors)
+        data = {"title": "t", "description": "d", "deadline": "2030-01-01T10:00", "marks": "5"}
+        self.assertFalse(AssignmentForm(data, {"file": SimpleUploadedFile("x.exe", b"MZ")}).is_valid())
+
+    # B8
+    def test_profile_photo_must_be_an_image(self):
+        self.as_student()
+        self.assertLess(self.client.post("/changePhoto/", {}).status_code, 500)
+        self.client.post("/changePhoto/", {"photo": SimpleUploadedFile("notes.txt", b"hello")})
+        self.client.post("/changePhoto/", {"photo": SimpleUploadedFile("fake.png", b"not really a png")})
+        self.student.refresh_from_db()
+        self.assertNotIn("notes", self.student.photo.name)
+        self.assertNotIn("fake", self.student.photo.name)
+        self.client.post("/changePhoto/", {"photo": self.png()})
+        self.student.refresh_from_db()
+        self.assertIn("p", self.student.photo.name)
+        self.assertTrue(self.student.photo.name.endswith(".png"))
+
+    def test_instructor_photo_must_be_an_image(self):
+        self.as_instructor(self.owner)
+        self.assertLess(self.client.post("/changePhotoInstructor/", {}).status_code, 500)
+        self.client.post("/changePhotoInstructor/", {"photo": SimpleUploadedFile("a.exe", b"MZ")})
+        self.owner.refresh_from_db()
+        self.assertNotIn("a.exe", self.owner.photo.name)
