@@ -6,13 +6,6 @@
 {% block courses %}{% if role == 'instructor' %}{% url 'instructorCourses' %}{% else %}{% url 'myCourses' %}{% endif %}{% endblock %}
 
 {% block content %}
-{% if messages %}
-  <div class="k-messages" role="status">
-    {% for message in messages %}
-      <p class="k-message k-message-{{ message.tags }}">{{ message }}</p>
-    {% endfor %}
-  </div>
-{% endif %}
 <p class="k-crumbs">
   <a href="{% if role == 'instructor' %}{% url 'instructor' course.code %}{% else %}{% url 'course' course.code %}{% endif %}">{{ course.title }}</a>
   {% block crumb_tail %}/ <a href="{% url 'quiz_list' course.code %}">Quizzes</a>{% endblock %}

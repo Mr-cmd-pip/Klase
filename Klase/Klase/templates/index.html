@@ -72,6 +72,7 @@
                 {% endblock topbar_search %}
 </header>
             <main class="k-main k-enter">
+                {% if messages %}<div class="k-messages" role="status">{% for m in messages %}<p class="k-message k-message-{{ m.tags }}">{{ m }}</p>{% endfor %}</div>{% endif %}
                 {% block content %}
                 {% endblock %}
             </main>
