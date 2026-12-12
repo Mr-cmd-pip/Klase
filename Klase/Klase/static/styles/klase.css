@@ -625,3 +625,18 @@ a.k-row-title:hover { color: var(--k-primary); }
 .k-col > .section-card { margin-bottom: 0; }
 .k-panel-pad .k-panel-empty { padding-left: 0; padding-right: 0; padding-bottom: 0; }
 .k-panel-pad .announcement-item, .k-panel-pad .material-item { font: 400 14px/22px var(--k-font); }
+
+/* instructor screens (Figma Course/Assignment builder, Gradebook) */
+.k-actions-head { margin: 0; }
+.k-item-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 8px; }
+.k-link-btn { background: none; border: 0; padding: 0 8px; font: 500 14px/20px var(--k-font); color: var(--k-primary); cursor: pointer; }
+.k-link-btn:hover { text-decoration: underline; }
+.k-link-danger { color: var(--k-error-fg); }
+.k-cols-form { grid-template-columns: minmax(0, 720px); }
+.k-formstack { display: flex; flex-direction: column; gap: 16px; }
+.k-formstack label { display: block; margin-bottom: 6px; font: 500 14px/20px var(--k-font); color: var(--k-text); }
+.k-formstack input[type=text], .k-formstack input[type=number], .k-formstack input[type=datetime-local], .k-formstack input[type=file], .k-formstack textarea, .k-formstack select { width: 100%; min-height: 44px; padding: 10px 16px; font: 400 14px/22px var(--k-font); color: var(--k-text); background: #fff; border: 1px solid var(--k-border-input); border-radius: var(--k-radius); }
+.k-formstack textarea { min-height: 120px; }
+.k-formstack input:focus, .k-formstack textarea:focus, .k-formstack select:focus { outline: 0; border-color: var(--k-accent); box-shadow: 0 0 0 3px rgba(129,140,248,.25); }
+.k-table td .k-inline-user { font-weight: 500; }
+.k-count + .k-table-wrap, .k-count + .k-stats { margin-top: 16px; }
