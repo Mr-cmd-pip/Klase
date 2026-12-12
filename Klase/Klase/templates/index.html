@@ -33,6 +33,8 @@
                     <img src="{% static 'images/figma/dashboard.svg' %}" alt="">Planner</a>
                 <a class="k-sidebar-item" href="{% url 'deck_list' %}">
                     <img src="{% static 'images/figma/courses.svg' %}" alt="">Flashcards</a>
+                <a class="k-sidebar-item" href="{% url 'group_list' %}">
+                    <img src="{% static 'images/figma/user.svg' %}" alt="">Study groups</a>
                 {% endif %}
                 {% if request.session.instructor_email %}
                 <a class="k-sidebar-item" href="{% url 'addCourse' %}">

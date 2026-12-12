@@ -1,0 +1,59 @@
+{% extends 'index.html' %}
+{% block title %}{{ group.name }} | Klase{% endblock title %}
+{% block profile %}{% url 'profile' student.email %}{% endblock %}
+{% block user %}{{ student.name }}{% endblock user %}
+{% block allCourses %}{% url 'courses' %}{% endblock %}
+{% block courses %}{% url 'myCourses' %}{% endblock %}
+
+{% block content %}
+<p class="k-crumbs"><a href="{% url 'group_list' %}">Study groups</a> / {{ group.name }}</p>
+<div class="k-page-head">
+  <div>
+    <h1 class="k-title k-title-sm">{{ group.name }}</h1>
+    {% if group.description %}<p class="k-meta">{{ group.description }}</p>{% endif %}
+  </div>
+  <div class="k-actions">
+    <form method="post" action="{% url 'group_leave' group.id %}" onsubmit="return confirm('Leave this group?');">{% csrf_token %}<button class="k-btn k-btn-secondary" type="submit">Leave</button></form>
+    {% if group.owner_id == student.student_id %}
+    <form method="post" action="{% url 'group_delete' group.id %}" onsubmit="return confirm('Delete this group for everyone?');">{% csrf_token %}<button class="k-btn k-btn-danger" type="submit">Delete group</button></form>
+    {% endif %}
+  </div>
+</div>
+
+<div class="k-two k-two-wide">
+  <div>
+    <form method="post" class="k-panel k-section">
+      {% csrf_token %}
+      <div class="k-panel-body k-form-body">
+        <div class="k-field"><label for="{{ form.body.id_for_label }}">{{ form.body.label }}</label>{{ form.body }}{% for e in form.body.errors %}<p class="k-error">{{ e }}</p>{% endfor %}</div>
+        <div class="k-actions"><button type="submit" class="k-btn k-btn-primary">Post</button></div>
+      </div>
+    </form>
+    {% for post in posts %}
+      <section class="k-panel k-section">
+        <div class="k-panel-head">
+          <h2 class="k-panel-title">{{ post.author.name }} <span class="k-list-meta">{{ post.created|date:"d M, H:i" }}</span></h2>
+          {% if post.author_id == student.student_id or group.owner_id == student.student_id %}
+          <form method="post" action="{% url 'post_delete' group.id post.id %}">{% csrf_token %}<button class="k-btn k-btn-ghost k-btn-sm" type="submit" aria-label="Delete post">Delete</button></form>
+          {% endif %}
+        </div>
+        <div class="k-panel-body"><p class="k-post-body">{{ post.body|linebreaksbr }}</p></div>
+      </section>
+    {% empty %}
+      <p class="k-empty">No messages yet. Say hello.</p>
+    {% endfor %}
+  </div>
+  <aside>
+    <section class="k-panel k-section">
+      <div class="k-panel-head"><h2 class="k-panel-title">Invite code</h2></div>
+      <div class="k-panel-body"><p class="k-code">{{ group.code }}</p><p class="k-list-meta">Share it with classmates so they can join from the Study groups page.</p></div>
+    </section>
+    <section class="k-panel k-section">
+      <div class="k-panel-head"><h2 class="k-panel-title">Members ({{ members|length }})</h2></div>
+      <ul class="k-list">
+        {% for m in members %}<li><span>{{ m.student.name }}</span>{% if m.student_id == group.owner_id %}<span class="k-badge k-badge-primary">Owner</span>{% endif %}</li>{% endfor %}
+      </ul>
+    </section>
+  </aside>
+</div>
+{% endblock %}
