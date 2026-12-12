@@ -488,3 +488,4 @@ dialog.k-modal .k-modal-actions { display: flex; justify-content: flex-end; gap:
 .k-choice input { width: 20px; height: 20px; accent-color: var(--k-primary); }
 .k-timer { margin: 0; font-weight: 600; padding: 6px 14px; border-radius: var(--k-radius-full); background: var(--k-warning-bg); color: var(--k-warning-fg); }
 .k-stat-text { font-size: 1.125rem; }
+.k-stats + .k-table-wrap { margin-top: 16px; }
