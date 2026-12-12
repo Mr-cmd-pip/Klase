@@ -1,0 +1,50 @@
+{% extends 'quizzes/base.html' %}
+{% block quiz_content %}
+<div class="k-page-head">
+  <h1 class="k-title k-title-sm">Quizzes</h1>
+  {% if role == 'instructor' %}<a class="k-btn k-btn-primary" href="{% url 'quiz_create' course.code %}">New quiz</a>{% endif %}
+</div>
+
+{% if quizzes %}
+  <div class="k-table-wrap">
+  {% if role == 'instructor' %}
+    <table class="k-table k-table-cards">
+      <thead><tr><th>Quiz</th><th>Questions</th><th>Submitted</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+      {% for quiz in quizzes %}
+        <tr>
+          <td data-label="Quiz"><a href="{% url 'quiz_detail' course.code quiz.id %}">{{ quiz.title }}</a></td>
+          <td data-label="Questions">{{ quiz.question_count }}</td>
+          <td data-label="Submitted">{{ quiz.submitted_count }}</td>
+          <td data-label="Status">{% if quiz.published %}<span class="k-badge k-badge-success">Published</span>{% else %}<span class="k-badge">Draft</span>{% endif %}</td>
+          <td><a href="{% url 'quiz_results' course.code quiz.id %}">Results</a></td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <table class="k-table k-table-cards">
+      <thead><tr><th>Quiz</th><th>Questions</th><th>Time limit</th><th>Attempts</th><th>Best score</th><th></th></tr></thead>
+      <tbody>
+      {% for quiz in quizzes %}
+        <tr>
+          <td data-label="Quiz">{{ quiz.title }}</td>
+          <td data-label="Questions">{{ quiz.question_count }}</td>
+          <td data-label="Time limit">{% if quiz.time_limit_minutes %}{{ quiz.time_limit_minutes }} min{% else %}None{% endif %}</td>
+          <td data-label="Attempts">{{ quiz.attempts_used }} of {{ quiz.max_attempts }}</td>
+          <td data-label="Best score">{% if quiz.best_score is not None %}{{ quiz.best_score|floatformat:"-2" }}{% else %}&ndash;{% endif %}</td>
+          <td>
+            {% if quiz.in_progress %}<a class="k-btn k-btn-primary k-btn-sm" href="{% url 'quiz_take' course.code quiz.id %}">Resume</a>
+            {% elif quiz.attempts_used < quiz.max_attempts %}<a class="k-btn k-btn-primary k-btn-sm" href="{% url 'quiz_take' course.code quiz.id %}">{% if quiz.attempts_used %}Retry{% else %}Start{% endif %}</a>
+            {% else %}<span class="k-badge">No attempts left</span>{% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  {% endif %}
+  </div>
+{% else %}
+  <p class="k-empty">{% if role == 'instructor' %}No quizzes yet. Create the first one.{% else %}No quizzes are available in this course yet.{% endif %}</p>
+{% endif %}
+{% endblock %}
