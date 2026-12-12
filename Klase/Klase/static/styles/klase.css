@@ -887,3 +887,10 @@ body.lp { background: var(--k-bg); font-family: var(--k-font); color: var(--k-te
 .k-hbar { display: block; height: 100%; background: var(--k-primary); border-radius: inherit; }
 .k-hbar-n { text-align: right; font-weight: 600; }
 .k-account-status { justify-content: flex-start; align-items: center; gap: 16px; margin: 12px 0 8px; }
+.k-roster-filters { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; margin: 20px 0 24px; }
+.k-roster-filters .k-grow { flex: 1 1 260px; }
+.k-roster-filters .k-field { margin-bottom: 0; }
+.k-roster-filters .k-btn { height: 38px; padding-top: 0; padding-bottom: 0; }
+.k-userline small { color: var(--k-text-soft); font-size: 12px; }
+.k-roster-filters + .k-table-wrap, .k-roster-filters + .k-empty { margin-top: 0; }
+.k-table .k-progress { min-width: 120px; }

@@ -1,0 +1,49 @@
+{% extends 'index.html' %}
+{% block title %}Students | Klase{% endblock title %}
+{% block profile %}{% url 'profile' instructor.email %}{% endblock %}
+{% block user %}{{ instructor.name }}{% endblock user %}
+{% block allCourses %}{% url 'courses' %}{% endblock %}
+{% block courses %}{% url 'instructorCourses' %}{% endblock %}
+
+{% block content %}
+<div class="k-pagehead">
+  <div><h1>Students</h1><p>{% if course %}{{ course.title }} &middot; {{ counts.all }} enrolled{% else %}You have no courses yet.{% endif %}</p></div>
+  {% if course %}<a class="k-btn k-btn-secondary" href="{% url 'instructor_students_export' %}?course={{ course.code }}">Export CSV</a>{% endif %}
+</div>
+
+{% if course %}
+<nav class="k-tabs k-tabs-gap" aria-label="Filter students">
+  <a class="k-tab" href="?course={{ course.code }}&q={{ q|urlencode }}" {% if tab == 'all' %}aria-current="page"{% endif %}>All students ({{ counts.all }})</a>
+  <a class="k-tab" href="?course={{ course.code }}&q={{ q|urlencode }}&tab=attention" {% if tab == 'attention' %}aria-current="page"{% endif %}>Needs attention ({{ counts.attention }})</a>
+  <a class="k-tab" href="?course={{ course.code }}&q={{ q|urlencode }}&tab=notstarted" {% if tab == 'notstarted' %}aria-current="page"{% endif %}>Not started ({{ counts.notstarted }})</a>
+</nav>
+
+<form method="get" class="k-task-fields k-roster-filters" role="search">
+  <input type="hidden" name="tab" value="{{ tab }}">
+  <div class="k-field k-grow"><label for="q">Search</label><input id="q" name="q" class="form-control" value="{{ q }}" placeholder="Name or email"></div>
+  <div class="k-field"><label for="course">Course</label>
+    <select id="course" name="course" class="form-select">{% for c in courses %}<option value="{{ c.code }}"{% if c.code == course.code %} selected{% endif %}>{{ c.title }}</option>{% endfor %}</select></div>
+  <button class="k-btn k-btn-secondary" type="submit">Apply</button>
+</form>
+
+{% if rows %}
+<div class="k-table-wrap k-section">
+  <table class="k-table k-table-cards">
+    <thead><tr><th>Student</th><th>Progress</th><th>Grade</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    {% for r in rows %}
+      <tr>
+        <td data-label="Student"><span class="k-inline-user"><span class="k-avatar k-avatar-sky">{{ r.student.name|slice:":1" }}</span><span class="k-userline"><b>{{ r.student.name }}</b><small>{{ r.student.email }}</small></span></span></td>
+        <td data-label="Progress"><div class="k-progress"><span style="width:{{ r.progress }}%"></span></div></td>
+        <td data-label="Grade">{% if r.percent is not None %}{{ r.percent|floatformat:"-1" }}%{% else %}&ndash;{% endif %}</td>
+        <td data-label="Status"><span class="k-badge {% if r.status == 'On track' %}k-badge-success{% elif r.status == 'At risk' %}k-badge-error{% else %}k-badge-warning{% endif %}">{{ r.status }}</span></td>
+        <td><a href="{% url 'thread' r.student.student_id %}">Message</a></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+<p class="k-list-meta">Progress is assignments submitted. Grade counts graded work only. At risk means a grade under 60% or two or more overdue assignments; Not started means no submissions or quiz attempts yet.</p>
+{% else %}<p class="k-empty">{% if q %}No students match "{{ q }}".{% else %}No students in this view.{% endif %}</p>{% endif %}
+{% else %}<p class="k-empty">Create a course to see its students here.</p>{% endif %}
+{% endblock %}

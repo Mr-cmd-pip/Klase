@@ -5,7 +5,7 @@ import datetime
 
 from django.shortcuts import redirect, render
 
-from main.models import Assignment, Student, Submission
+from main.models import Assignment, Course, Instructor, Student, Submission
 from quizzes.models import Attempt, Quiz
 from quizzes.views import _access, _deny, _page
 
@@ -97,3 +97,81 @@ def my_grades(request):
         'graded': sum(c['graded'] for c in courses), 'submitted': subs.count(), 'late': late,
         'on_time': round((subs.count() - late) / subs.count() * 100) if subs.count() else None,
         'attention': attention})
+
+
+def _roster(course, q=''):
+    """One row per enrolled student: progress (assignments submitted), grade (same maths as the gradebook), status."""
+    items = _items(course)
+    students = list(course.students.order_by('name'))
+    if q:
+        q = q.lower()
+        students = [s for s in students if q in s.name.lower() or q in (s.email or '').lower()]
+    ids = [s.student_id for s in students]
+    scores = _scores(course, ids)
+    assignments = list(Assignment.objects.filter(course_code=course))
+    submitted = {}
+    for sub in Submission.objects.filter(assignment__course_code=course, student_id__in=ids):
+        submitted.setdefault(sub.student_id, set()).add(sub.assignment_id)
+    attempted = set(Attempt.objects.filter(quiz__course=course, student_id__in=ids).values_list('student_id', flat=True))
+    now = datetime.datetime.now()
+    rows = []
+    for st in students:
+        done = submitted.get(st.student_id, set())
+        overdue = sum(1 for a in assignments if a.id not in done and a.deadline < now)
+        percent = _row(st, items, scores)['percent']
+        if not done and st.student_id not in attempted:
+            status = 'Not started'
+        elif (percent is not None and percent < 60) or overdue >= 2:
+            status = 'At risk'
+        else:
+            status = 'On track'
+        rows.append({'student': st, 'progress': round(len(done) / len(assignments) * 100) if assignments else 0,
+                     'percent': percent, 'status': status})
+    return rows
+
+
+def _my_course(request):
+    """(instructor, their courses, the chosen course); a course code that is not theirs falls back to their first."""
+    email = request.session.get('instructor_email')
+    instructor = Instructor.objects.filter(email=email).first() if email else None
+    if not instructor:
+        return None, [], None
+    courses = list(Course.objects.filter(Instructor=instructor).order_by('title'))
+    raw = request.GET.get('course', '')
+    chosen = next((c for c in courses if str(c.code) == raw), courses[0] if courses else None)
+    return instructor, courses, chosen
+
+
+def students(request):
+    instructor, courses, course = _my_course(request)
+    if not instructor:
+        return redirect('std_login')
+    q, tab = request.GET.get('q', '').strip(), request.GET.get('tab', 'all')
+    rows = _roster(course, q) if course else []
+    counts = {'all': len(rows), 'attention': sum(r['status'] == 'At risk' for r in rows),
+              'notstarted': sum(r['status'] == 'Not started' for r in rows)}
+    if tab == 'attention':
+        rows = [r for r in rows if r['status'] == 'At risk']
+    elif tab == 'notstarted':
+        rows = [r for r in rows if r['status'] == 'Not started']
+    else:
+        tab = 'all'
+    return render(request, 'gradebook/students.html', {
+        'instructor': instructor, 'courses': courses, 'course': course, 'rows': rows, 'q': q, 'tab': tab, 'counts': counts})
+
+
+def students_export(request):
+    import csv
+    from django.http import HttpResponse
+    instructor, courses, course = _my_course(request)
+    if not instructor:
+        return redirect('std_login')
+    response = HttpResponse(content_type='text/csv; charset=utf-8')
+    response['Content-Disposition'] = 'attachment; filename="students-%s.csv"' % (course.code if course else 'none')
+    response['Cache-Control'] = 'no-store'
+    writer = csv.writer(response)
+    writer.writerow(['Name', 'Email', 'Progress %', 'Grade %', 'Status'])
+    for r in (_roster(course) if course else []):
+        cells = [r['student'].name, r['student'].email or '', r['progress'], '' if r['percent'] is None else r['percent'], r['status']]
+        writer.writerow(["'" + str(c) if str(c)[:1] in ('=', '+', '-', '@', '\t', '\r') else c for c in cells])
+    return response

@@ -45,6 +45,10 @@
                 <a class="k-sidebar-item" href="{% url 'notifications' %}">
                     <img src="{% static 'images/figma/k2-bell.svg' %}" alt="">Notifications</a>
                 {% endif %}
+                {% if request.session.instructor_email %}
+                <a class="k-sidebar-item" href="{% url 'instructor_students' %}">
+                    <img src="{% static 'images/figma/k2-users.svg' %}" alt="">Students</a>
+                {% endif %}
                 <a class="k-sidebar-item" href="{% url 'inbox' %}">
                     <img src="{% static 'images/figma/k2-chat.svg' %}" alt="">Messages</a>
                 <a class="k-sidebar-item" href="{% url 'ticket_list' %}">
