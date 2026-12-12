@@ -1,0 +1,24 @@
+{% extends 'messaging/base.html' %}
+{% block content %}
+<p class="k-crumbs"><a href="{% url 'inbox' %}">Messages</a> / {{ other.name }}</p>
+<h1 class="k-title k-title-sm">{{ other.name }}</h1>
+
+<section class="k-thread" aria-label="Conversation">
+  {% for item in messages_list %}
+    <div class="k-bubble {% if item.mine %}k-bubble-mine{% endif %}">
+      <p>{{ item.m.body|linebreaksbr }}</p>
+      <span class="k-list-meta">{% if item.mine %}You{% else %}{{ other.name }}{% endif %} &middot; {{ item.m.created|date:"d M, H:i" }}</span>
+    </div>
+  {% empty %}
+    <p class="k-empty">No messages yet. Write the first one below.</p>
+  {% endfor %}
+</section>
+
+<form method="post" class="k-panel k-section">
+  {% csrf_token %}
+  <div class="k-panel-body k-form-body">
+    <div class="k-field"><label for="{{ form.body.id_for_label }}">{{ form.body.label }}</label>{{ form.body }}{% for e in form.body.errors %}<p class="k-error">{{ e }}</p>{% endfor %}</div>
+    <div class="k-actions"><button type="submit" class="k-btn k-btn-primary">Send</button></div>
+  </div>
+</form>
+{% endblock %}

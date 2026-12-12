@@ -40,6 +40,8 @@
                 <a class="k-sidebar-item" href="{% url 'addCourse' %}">
                     <img src="{% static 'images/figma/courses.svg' %}" alt="">Add course</a>
                 {% endif %}
+                <a class="k-sidebar-item" href="{% url 'inbox' %}">
+                    <img src="{% static 'images/figma/user.svg' %}" alt="">Messages</a>
                 <a class="k-sidebar-item" href="{% block profile %}{% endblock profile %}">
                     <img src="{% static 'images/figma/user.svg' %}" alt="">{% block user %}{% endblock %}</a>
             </nav>
