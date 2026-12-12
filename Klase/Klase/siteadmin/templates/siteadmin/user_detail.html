@@ -1,0 +1,34 @@
+{% extends 'siteadmin/base.html' %}
+{% block content %}
+<p class="k-crumbs"><a href="{% url 'siteadmin_users' %}?role={{ role }}">Users</a> / {{ person.name }}</p>
+<h1 class="k-title k-title-sm">{{ person.name }} <span class="k-badge k-badge-primary">{{ role|title }}</span></h1>
+<p class="k-meta">{{ person.email|default:"No email" }}</p>
+
+<section class="k-stats">
+  <div class="k-stat"><div class="k-stat-label">Courses</div><div class="k-stat-value">{{ courses|length }}</div></div>
+  {% if role == 'student' %}
+    <div class="k-stat"><div class="k-stat-label">Submissions</div><div class="k-stat-value">{{ submission_count }}</div></div>
+    <div class="k-stat"><div class="k-stat-label">Quiz attempts</div><div class="k-stat-value">{{ attempt_count }}</div></div>
+  {% else %}
+    <div class="k-stat"><div class="k-stat-label">Students taught</div><div class="k-stat-value">{{ student_total }}</div></div>
+  {% endif %}
+</section>
+
+<h2 class="k-section-title">{% if role == 'student' %}Enrolled courses{% else %}Courses taught{% endif %}</h2>
+{% if courses %}
+<div class="k-table-wrap">
+  <table class="k-table k-table-cards">
+    <thead><tr><th>Course</th><th>Code</th>{% if role == 'student' %}<th>Instructor</th>{% else %}<th>Students</th>{% endif %}</tr></thead>
+    <tbody>
+    {% for c in courses %}
+      <tr>
+        <td data-label="Course">{{ c.title }}</td><td data-label="Code">{{ c.code }}</td>
+        {% if role == 'student' %}<td data-label="Instructor">{% if c.Instructor %}<a href="{% url 'siteadmin_instructor' c.Instructor.pk %}">{{ c.Instructor.name }}</a>{% else %}Not assigned{% endif %}</td>
+        {% else %}<td data-label="Students">{{ c.student_count }}</td>{% endif %}
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}<p class="k-empty">No courses.</p>{% endif %}
+{% endblock %}
