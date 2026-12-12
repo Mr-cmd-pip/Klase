@@ -46,7 +46,6 @@
   /* motion */
   --k-dur-fast: 120ms; --k-dur: 200ms; --k-dur-slow: 320ms;
   --k-ease: cubic-bezier(.2,.8,.2,1);
-  --k-nav-h: 69px;
   --k-content-w: 1090px;
 }
 
@@ -110,60 +109,43 @@ body.k-body {
   animation: k-shimmer 1.4s linear infinite;
 }
 
-/* ---- app navigation bar (templates/index.html) ---- */
-.k-nav {
-  position: sticky; top: 0; z-index: 100;
-  background: var(--k-surface); border: 1px solid var(--k-border);
-  min-height: var(--k-nav-h);
-}
-.k-nav-inner {
-  display: flex; align-items: center; flex-wrap: wrap; gap: 8px 40px;
-  padding: 13px 18px;
-}
 .k-brand {
   display: inline-flex; align-items: center; gap: 18px;
   font: 700 25px/1 var(--k-font); color: var(--k-text); text-decoration: none;
 }
 .k-brand img { width: 30px; height: 30px; }
-.k-nav-toggle {
-  display: none; margin-left: auto; width: 44px; height: 44px;
-  background: none; border: 1px solid var(--k-border); border-radius: var(--k-radius-sm);
-  font-size: 22px; cursor: pointer;
-}
-.k-nav-menu { display: flex; align-items: center; flex: 1; gap: 24px; flex-wrap: wrap; }
-.k-nav-links { display: flex; gap: 20px; list-style: none; margin: 0; padding: 0; flex-wrap: wrap; }
-.k-nav-link {
-  display: inline-flex; align-items: center; gap: 8px; min-height: 40px;
-  font: 600 20px/1 var(--k-font); color: var(--k-text-muted); text-decoration: none;
-}
-.k-nav-link { border-bottom: 2px solid transparent; transition: color var(--k-dur) var(--k-ease), border-color var(--k-dur) var(--k-ease); }
-.k-nav-link:hover { color: var(--k-text); border-bottom-color: var(--k-accent); }
-.k-nav-link[aria-current="page"] { color: var(--k-text); border-bottom-color: var(--k-primary); }
-.k-nav-link img { width: 24px; height: 24px; }
-.k-nav-actions { display: flex; align-items: center; gap: 9px; margin-left: auto; flex-wrap: wrap; }
 .k-search {
-  display: flex; align-items: center; gap: 10px; width: 280px; max-width: 100%;
+  display: flex; align-items: center; gap: 10px; width: 320px; max-width: 100%;
   height: 40px; padding: 0 12px; background: #fff;
   border: 1px solid var(--k-border-input); border-radius: var(--k-radius-sm);
 }
 .k-search img { width: 24px; height: 24px; }
 .k-search input {
   flex: 1; min-width: 0; border: 0; outline: 0; background: transparent;
-  font: 500 18px var(--k-font); color: var(--k-text);
+  font: 500 16px var(--k-font); color: var(--k-text);
 }
 .k-search:focus-within { border-color: var(--k-accent); box-shadow: 0 0 0 2px rgba(129,140,248,.25); }
 .k-search input::placeholder { color: var(--k-text-muted); }
-.k-nav-actions .k-btn { height: 40px; min-height: 40px; font-size: 18px; }
 .k-nav-search-form { display: flex; align-items: center; gap: 9px; }
 
-@media (max-width: 1100px) {
-  .k-nav-toggle { display: inline-flex; align-items: center; justify-content: center; }
-  .k-nav-menu { display: none; flex-basis: 100%; flex-direction: column; align-items: stretch; gap: 12px; }
-  .k-nav-menu.is-open { display: flex; }
-  .k-nav-links { flex-direction: column; gap: 0; }
-  .k-nav-actions { margin-left: 0; flex-direction: column; align-items: stretch; }
-  .k-nav-search-form { flex-direction: column; align-items: stretch; }
-  .k-search { width: 100%; }
+/* ---- sidebar shell (templates/index.html) ---- */
+.k-sidebar { display: flex; flex-direction: column; gap: 4px; }
+.k-sidebar-brand { margin: 4px 0 0 12px; }
+.k-sidebar-role { margin: 4px 0 16px 12px; font-size: .75rem; letter-spacing: .04em; text-transform: uppercase; color: var(--k-text-muted); }
+.k-sidebar-nav { display: flex; flex-direction: column; gap: 4px; flex: 1; }
+.k-sidebar-item img { width: 22px; height: 22px; flex: none; }
+.k-sidebar-logout { margin-top: 16px; }
+.k-app-body { min-width: 0; display: flex; flex-direction: column; }
+.k-app-body .k-topbar { position: sticky; top: 0; z-index: 50; }
+.k-menu-btn {
+  display: none; width: 44px; height: 44px; background: none; cursor: pointer;
+  border: 1px solid var(--k-border); border-radius: var(--k-radius-sm); font-size: 22px;
+}
+.k-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,.4); z-index: 150; }
+@media (max-width: 900px) {
+  .k-menu-btn { display: inline-flex; align-items: center; justify-content: center; }
+  .k-nav-search-form { flex: 1; }
+  .k-search { flex: 1; width: auto; }
 }
 
 /* ---- page layout ---- */
