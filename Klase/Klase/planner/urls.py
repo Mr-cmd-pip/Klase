@@ -1,0 +1,9 @@
+from django.urls import path
+
+from . import views
+
+urlpatterns = [
+    path('planner/', views.planner, name='planner'),
+    path('planner/<int:task_id>/toggle/', views.task_toggle, name='planner_toggle'),
+    path('planner/<int:task_id>/delete/', views.task_delete, name='planner_delete'),
+]
