@@ -695,6 +695,7 @@ body.k-auth2 { background: var(--k-surface); }
 .k-auth2-brand h2 { margin: 0; max-width: 512px; font: 700 40px/48px var(--k-font); }
 .k-auth2-brand ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 16px; font: 400 16px/24px var(--k-font); color: #eef2ff; }
 .k-auth2-brand li { display: flex; align-items: center; gap: 12px; }
+.k-auth2-brand .lp-c { width: 360px; max-width: 100%; color: var(--k-text); box-shadow: var(--k-shadow-md); }
 .k-auth2-brand li::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #eef2ff; flex: none; }
 @media (max-width: 960px) {
   .k-auth2-grid { grid-template-columns: minmax(0, 1fr); }
