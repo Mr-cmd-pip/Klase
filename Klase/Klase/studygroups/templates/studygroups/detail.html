@@ -51,7 +51,7 @@
     <section class="k-panel k-section">
       <div class="k-panel-head"><h2 class="k-panel-title">Members ({{ members|length }})</h2></div>
       <ul class="k-list">
-        {% for m in members %}<li><span>{{ m.student.name }}</span>{% if m.student_id == group.owner_id %}<span class="k-badge k-badge-primary">Owner</span>{% endif %}</li>{% endfor %}
+        {% for m in members %}<li><span class="k-inline-user"><span class="k-avatar k-avatar-sky">{{ m.student.name|slice:":1" }}</span>{{ m.student.name }}</span>{% if m.student_id == group.owner_id %}<span class="k-badge k-badge-primary">Owner</span>{% endif %}</li>{% endfor %}
       </ul>
     </section>
   </aside>
