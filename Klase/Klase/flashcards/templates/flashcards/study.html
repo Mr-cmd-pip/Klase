@@ -1,9 +1,10 @@
 {% extends 'flashcards/base.html' %}
 {% block content %}
 <p class="k-crumbs"><a href="{% url 'deck_list' %}">Flashcards</a> / <a href="{% url 'deck_detail' deck.id %}">{{ deck.title }}</a></p>
-<h1 class="k-title k-title-sm">Study: {{ deck.title }}</h1>
+<div class="k-pagehead"><div><h1>{{ deck.title }}</h1><p>Think of your answer, then flip the card.</p></div><a class="k-btn k-btn-secondary" href="{% url 'deck_detail' deck.id %}">Exit</a></div>
 
 {% if card %}
+  <div class="k-progress k-flash-progress" aria-hidden="true" style="--total: {{ total }}; --left: {{ remaining }}"><span style="width: calc(100% * (var(--total) - var(--left)) / var(--total))"></span></div>
   <p class="k-meta">{{ remaining }} left to learn of {{ total }}</p>
   <section class="k-panel k-section k-flash">
     <div class="k-panel-body">

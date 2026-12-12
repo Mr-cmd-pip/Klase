@@ -657,3 +657,18 @@ a.k-row-title:hover { color: var(--k-primary); }
 .k-card-body { padding: 12px 20px 20px; }
 .k-card-body .k-btn { height: 44px; min-height: 44px; font-size: 14px; }
 .k-section + .k-empty { margin-top: 16px; }
+
+/* quizzes, flashcard study, group detail (Figma) */
+.k-page-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; margin-bottom: 16px; }
+.k-question legend { font: 600 20px/28px var(--k-font); border-radius: 16px 16px 0 0; padding: 24px 24px 8px; }
+.k-question-body { padding: 8px 24px 24px; border-radius: 0 0 16px 16px; display: flex; flex-direction: column; gap: 12px; }
+.k-choice { border: 1px solid var(--k-border); border-radius: 12px; padding: 12px 16px; min-height: 52px; background: var(--k-surface); }
+.k-choice:has(input:checked) { border: 2px solid var(--k-primary); background: var(--k-primary-tint, #eef2ff); padding: 11px 15px; }
+.k-flash-progress { margin: 8px 0 20px; }
+.k-flash { border-radius: 24px; text-align: center; box-shadow: 0 8px 24px #1018281a; }
+.k-flash .k-panel-body { padding: 48px 32px; }
+.k-flash-label { display: inline-block; padding: 2px 10px; border-radius: 999px; background: var(--k-surface-2, #f1f5f9); font: 500 12px/16px var(--k-font); text-transform: none; letter-spacing: 0; }
+.k-flash-text { font: 600 28px/36px var(--k-font); }
+.k-flash-answer summary { justify-content: center; }
+.k-flash .k-actions { justify-content: center; }
+.k-pagehead + .k-flash-progress { margin-top: 20px; }
