@@ -17,7 +17,7 @@
         <td data-label="Subject" class="k-wrap"><a href="{% url 'siteadmin_ticket' t.pk %}">{{ t.subject }}</a></td>
         <td data-label="From">{{ t.author.name }} <span class="k-list-meta">{{ t.author_role }}</span></td>
         <td data-label="Replies">{{ t.replies_n }}</td>
-        <td data-label="Updated">{{ t.updated|date:"d M Y, H:i" }}</td>
+        <td data-label="Updated">{{ t.updated|date:"M j, Y, g:i A" }}</td>
         <td data-label="Status"><span class="k-badge {% if t.status == 'open' %}k-badge-primary{% endif %}">{{ t.get_status_display }}</span></td>
       </tr>
     {% endfor %}

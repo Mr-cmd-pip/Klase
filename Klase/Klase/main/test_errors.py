@@ -141,3 +141,27 @@ class MinorFixTests(SessionCase):
         with redirect_stdout(buf):
             self.client.post("/login/", {"email": self.instructor.email, "password": "pw-ines-1"})
         self.assertNotIn(self.instructor.email, buf.getvalue())
+
+
+class CopyParityTests(SessionCase):
+    """Copy and button fixes from the Figma parity audit."""
+
+    def test_course_form_labels_are_readable(self):
+        self.login(instructor_email=self.instructor.email, instructor_id=str(self.instructor.instructor_id))
+        html = self.client.get("/addCourse/").content.decode()
+        self.assertIn("Student key", html)
+        self.assertIn("Instructor key", html)
+        self.assertNotIn("StudentKey", html)
+        self.assertIn('class="k-btn k-btn-primary"', html)
+        self.assertNotIn('class="btn ', html)  # the older Bootstrap buttons are gone
+
+    def test_auth_panel_has_the_course_card_from_figma(self):
+        for url in ("/login/", "/register/"):
+            html = self.client.get(url).content.decode()
+            self.assertIn("CSIT227", html, url)
+            self.assertIn("75% complete", html, url)
+
+    def test_dates_use_the_figma_format(self):
+        from .models import Announcement
+        a = Announcement.objects.create(course_code=self.course, description="<p>Hi</p>")
+        self.assertRegex(a.post_date(), r"^[A-Z][a-z]{2} \d{1,2}, \d{1,2}:\d{2} [AP]M$")  # Oct 9, 3:42 PM

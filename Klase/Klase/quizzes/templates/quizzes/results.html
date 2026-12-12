@@ -13,7 +13,7 @@
       <tr>
         <td data-label="Student">{{ a.student.name }}</td>
         <td data-label="Score">{{ a.score|floatformat:"-2" }} / {{ total }}</td>
-        <td data-label="Submitted">{{ a.submitted_at|date:"d M Y, H:i" }}</td>
+        <td data-label="Submitted">{{ a.submitted_at|date:"M j, Y, g:i A" }}</td>
         <td><a href="{% url 'quiz_attempt' course.code quiz.id a.id %}">View answers</a></td>
       </tr>
     {% endfor %}

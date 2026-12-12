@@ -8,6 +8,7 @@ class CourseForm(forms.ModelForm):
     class Meta:
         model = Course
         fields = ['code', 'description', 'title', 'studentKey', 'InstructorKey']
+        labels = {'studentKey': 'Student key', 'InstructorKey': 'Instructor key'}
         widgets = {
             'code': forms.NumberInput(attrs={'class': 'form-control', 'disabled': 'disabled'}),
             'description': forms.Textarea(attrs={'class': 'form-control', 'maxlength': '50'}),
@@ -25,13 +26,13 @@ class CourseForm(forms.ModelForm):
     def clean_studentKey(self):
         studentKey = self.cleaned_data.get('studentKey')
         if Course.objects.filter(studentKey=studentKey).exclude(pk=self.instance.pk).exists():
-            raise forms.ValidationError("Course with this StudentKey already exists.")
+            raise forms.ValidationError("Course with this student key already exists.")
         return studentKey
 
     def clean_InstructorKey(self):
         InstructorKey = self.cleaned_data.get('InstructorKey')
         if Course.objects.filter(InstructorKey=InstructorKey).exclude(pk=self.instance.pk).exists():
-            raise forms.ValidationError("Course with this InstructorKey already exists.")
+            raise forms.ValidationError("Course with this instructor key already exists.")
         return InstructorKey
 
 class AnnouncementForm(forms.ModelForm):

@@ -71,19 +71,6 @@
     border-color: var(--k-primary);
   }
   
-  .btn-send {
-    background-color: var(--k-primary);
-    color: #ffffff;
-    border: none;
-    padding: 10px 20px;
-    border-radius: 3px;
-    cursor: pointer;
-    transition: background-color 0.3s ease;
-  }
-  
-  .btn-send:hover {
-    background-color: var(--k-primary-hover);
-  }
   
   .message-item {
     margin-bottom: 20px;
@@ -156,9 +143,9 @@
     <form id="message-form" method="POST" action="{% if instructor %}{% url 'send_fac' course.code instructor.email %}{% else %}{% url 'send' course.code student.email %}{% endif %}">
       {% csrf_token %}
       <div class="form-group">
-        <textarea class="message-input" name="content" placeholder="Write message..." required></textarea>
+        <textarea class="message-input" name="content" placeholder="Write message…" required></textarea>
       </div>
-      <button type="submit" class="btn-send">Send</button>
+      <button type="submit" class="k-btn k-btn-primary">Send</button>
     </form>
 
     <div id="message-container" class="mt-4">

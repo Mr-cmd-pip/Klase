@@ -7,7 +7,7 @@
   {% for item in messages_list %}
     <div class="k-bubble {% if item.mine %}k-bubble-mine{% endif %}">
       <p>{{ item.m.body|linebreaksbr }}</p>
-      <span class="k-list-meta">{% if item.mine %}You{% else %}{{ other.name }}{% endif %} &middot; {{ item.m.created|date:"d M, H:i" }}</span>
+      <span class="k-list-meta">{% if item.mine %}You{% else %}{{ other.name }}{% endif %} &middot; {{ item.m.created|date:"M j, g:i A" }}</span>
     </div>
   {% empty %}
     <p class="k-empty">No messages yet. Write the first one below.</p>

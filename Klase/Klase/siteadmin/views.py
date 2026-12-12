@@ -181,7 +181,7 @@ def reports(request):
 
     totals = [
         ('Students', Student.objects.count()), ('Instructors', Instructor.objects.count()),
-        ('Courses', Course.objects.count()), ('Enrolments', Student.course.through.objects.count()),
+        ('Courses', Course.objects.count()), ('Enrollments', Student.course.through.objects.count()),
         ('Assignments', Assignment.objects.count()), ('Submissions', Submission.objects.count()),
         ('Quizzes', Quiz.objects.count()), ('Quiz attempts', Attempt.objects.filter(submitted_at__isnull=False).count()),
         ('Study groups', Group.objects.count()), ('Messages', Message.objects.count()),

@@ -16,7 +16,7 @@
 {% if tickets %}
 <section class="k-panel k-section"><ul class="k-list k-plan-list">
   {% for t in tickets %}
-    <li><span><a href="{% url 'ticket_detail' t.id %}">{{ t.subject }}</a><span class="k-list-meta">updated {{ t.updated|date:"d M, H:i" }}</span></span>
+    <li><span><a href="{% url 'ticket_detail' t.id %}">{{ t.subject }}</a><span class="k-list-meta">updated {{ t.updated|date:"M j, g:i A" }}</span></span>
       <span class="k-badge {% if t.status == 'open' %}k-badge-primary{% endif %}">{{ t.get_status_display }}</span></li>
   {% endfor %}
 </ul></section>

@@ -12,16 +12,18 @@
 {% block allCourses %}
 {% url 'courses' %}
 {% endblock %}
-{% block title %}Add Course | Klase {% endblock title %}
+{% block title %}Add course | Klase {% endblock title %}
 
 {% block content %}
 <div class="container mt-5">
-    <h2>Add Course</h2>
+    <h2>Add course</h2>
     <form method="post">
         {% csrf_token %}
         {{ form.as_p }}
-        <button type="submit" class="btn btn-primary">Add</button>
-        <a href="{% url 'instructorCourses' %}" class="btn btn-danger">Cancel</a>
+        <div class="d-flex flex-wrap gap-2 mt-3">
+          <button type="submit" class="k-btn k-btn-primary">Add</button>
+          <a href="{% url 'instructorCourses' %}" class="k-btn k-btn-secondary">Cancel</a>
+        </div>
     </form>
 </div>
 {% endblock %}

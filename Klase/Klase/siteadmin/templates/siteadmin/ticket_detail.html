@@ -5,7 +5,7 @@
 <div class="k-page-head">
   <div>
     <h1 class="k-title k-title-sm">{{ ticket.subject }} <span class="k-badge {% if ticket.status == 'open' %}k-badge-primary{% endif %}">{{ ticket.get_status_display }}</span></h1>
-    <p class="k-meta">From <a href="{% if ticket.student_id %}{% url 'siteadmin_student' ticket.student_id %}{% else %}{% url 'siteadmin_instructor' ticket.instructor_id %}{% endif %}">{{ ticket.author.name }}</a> ({{ ticket.author_role }}) &middot; opened {{ ticket.created|date:"d M Y, H:i" }}</p>
+    <p class="k-meta">From <a href="{% if ticket.student_id %}{% url 'siteadmin_student' ticket.student_id %}{% else %}{% url 'siteadmin_instructor' ticket.instructor_id %}{% endif %}">{{ ticket.author.name }}</a> ({{ ticket.author_role }}) &middot; opened {{ ticket.created|date:"M j, Y, g:i A" }}</p>
   </div>
   <form method="post" action="{% url 'siteadmin_ticket_status' ticket.pk %}">{% csrf_token %}
     {% if ticket.status == 'open' %}<input type="hidden" name="status" value="closed"><button class="k-btn k-btn-secondary" type="submit">Close ticket</button>
@@ -14,10 +14,10 @@
 </div>
 
 <section class="k-thread" aria-label="Conversation">
-  <div class="k-bubble"><p>{{ ticket.body|linebreaksbr }}</p><span class="k-list-meta">{{ ticket.author.name }} &middot; {{ ticket.created|date:"d M, H:i" }}</span></div>
+  <div class="k-bubble"><p>{{ ticket.body|linebreaksbr }}</p><span class="k-list-meta">{{ ticket.author.name }} &middot; {{ ticket.created|date:"M j, g:i A" }}</span></div>
   {% for r in replies %}
     <div class="k-bubble {% if r.from_staff %}k-bubble-mine{% endif %}"><p>{{ r.body|linebreaksbr }}</p>
-      <span class="k-list-meta">{% if r.from_staff %}{{ r.staff.get_username|default:"Administrator" }}{% else %}{{ ticket.author.name }}{% endif %} &middot; {{ r.created|date:"d M, H:i" }}</span></div>
+      <span class="k-list-meta">{% if r.from_staff %}{{ r.staff.get_username|default:"Administrator" }}{% else %}{{ ticket.author.name }}{% endif %} &middot; {{ r.created|date:"M j, g:i A" }}</span></div>
   {% endfor %}
 </section>
 

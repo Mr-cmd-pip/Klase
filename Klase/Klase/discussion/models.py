@@ -1,4 +1,5 @@
 from django.db import models
+from django.utils.dateformat import format as date_format
 from main.models import Student, Instructor, Course
 
 
@@ -17,7 +18,7 @@ class StudentDiscussion(models.Model):
         return self.content[:30]
 
     def time(self):
-        return self.sent_at.strftime("%d-%b-%y, %I:%M %p")
+        return date_format(self.sent_at, "M j, g:i A")
 
 
 class InstructorDiscussion(models.Model):
@@ -35,4 +36,4 @@ class InstructorDiscussion(models.Model):
         return self.content[:30]
 
     def time(self):
-        return self.sent_at.strftime("%d-%b-%y, %I:%M %p")
+        return date_format(self.sent_at, "M j, g:i A")
