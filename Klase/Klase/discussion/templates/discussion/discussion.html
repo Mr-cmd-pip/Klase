@@ -156,7 +156,7 @@
     <form id="message-form" method="POST" action="{% if instructor %}{% url 'send_fac' course.code instructor.email %}{% else %}{% url 'send' course.code student.email %}{% endif %}">
       {% csrf_token %}
       <div class="form-group">
-        <textarea class="message-input" name="content" placeholder="Write message..." required></textarea>
+        <textarea class="message-input" name="content" placeholder="Write message…" required></textarea>
       </div>
       <button type="submit" class="btn-send">Send</button>
     </form>

@@ -26,9 +26,9 @@
         <li>
           {% if e.kind == 'assignment' %}
             <span><a href="{% url 'assignmentPage' e.url_args.0 e.url_args.1 %}">{{ e.title }}</a>
-              <span class="k-list-meta">{{ e.sub }} &middot; assignment, due {{ e.when|date:"d M, H:i" }}</span></span>
+              <span class="k-list-meta">{{ e.sub }} &middot; assignment, due {{ e.when|date:"M j, g:i A" }}</span></span>
           {% else %}
-            <span>{{ e.title }}<span class="k-list-meta">{% if e.day %}due {{ e.day|date:"d M" }}{% else %}no due date{% endif %}</span></span>
+            <span>{{ e.title }}<span class="k-list-meta">{% if e.day %}due {{ e.day|date:"M j" }}{% else %}no due date{% endif %}</span></span>
             <span class="k-actions">
               <form method="post" action="{% url 'planner_toggle' e.task.id %}">{% csrf_token %}<button class="k-btn k-btn-secondary k-btn-sm" type="submit">Done</button></form>
               <form method="post" action="{% url 'planner_delete' e.task.id %}">{% csrf_token %}<button class="k-btn k-btn-ghost k-btn-sm" type="submit" aria-label="Delete task {{ e.title }}">Delete</button></form>

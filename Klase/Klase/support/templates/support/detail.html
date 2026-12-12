@@ -4,10 +4,10 @@
 <h1 class="k-title k-title-sm">{{ ticket.subject }} <span class="k-badge {% if ticket.status == 'open' %}k-badge-primary{% endif %}">{{ ticket.get_status_display }}</span></h1>
 
 <section class="k-thread" aria-label="Conversation">
-  <div class="k-bubble k-bubble-mine"><p>{{ ticket.body|linebreaksbr }}</p><span class="k-list-meta">You &middot; {{ ticket.created|date:"d M, H:i" }}</span></div>
+  <div class="k-bubble k-bubble-mine"><p>{{ ticket.body|linebreaksbr }}</p><span class="k-list-meta">You &middot; {{ ticket.created|date:"M j, g:i A" }}</span></div>
   {% for r in replies %}
     <div class="k-bubble {% if not r.from_staff %}k-bubble-mine{% endif %}"><p>{{ r.body|linebreaksbr }}</p>
-      <span class="k-list-meta">{% if r.from_staff %}Administrator{% else %}You{% endif %} &middot; {{ r.created|date:"d M, H:i" }}</span></div>
+      <span class="k-list-meta">{% if r.from_staff %}Administrator{% else %}You{% endif %} &middot; {{ r.created|date:"M j, g:i A" }}</span></div>
   {% endfor %}
 </section>
 

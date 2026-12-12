@@ -5,7 +5,7 @@
       <meta charset="UTF-8">
       <meta http-equiv="X-UA-Compatible" content="IE=edge">
       <meta name="viewport" content="width=device-width, initial-scale=1.0">
-      <title>Change Profile Picture</title>
+      <title>Change profile picture</title>
       <link rel="stylesheet" href="{% static 'styles/bootstrap.min.css' %}">
       <link rel="stylesheet" href="{% static 'styles/style.css' %}">
       <link rel="stylesheet" href="{% static 'styles/klase.css' %}">
@@ -18,7 +18,7 @@
                <form action="{% url 'changePhoto' %}" method="post" enctype="multipart/form-data">
                   {% csrf_token %}
                   <div class="text-center">
-                     <h5 class="mb-3 fw-bold">Change Profile Picture</h5>
+                     <h5 class="mb-3 fw-bold">Change profile picture</h5>
                   </div>
                   <div class="my-3 text-center">
                      <img src="{{ student.photo.url }}" class="rounded-circle" alt="image" style="height: 10rem ; width:10rem">

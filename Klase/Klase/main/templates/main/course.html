@@ -60,7 +60,7 @@
     </section>
 
     <section class="k-panel section-card" aria-labelledby="matTitle">
-      <div class="k-panel-head"><h2 class="k-panel-title" id="matTitle">Course Materials</h2></div>
+      <div class="k-panel-head"><h2 class="k-panel-title" id="matTitle">Course materials</h2></div>
       <div class="k-panel-pad">
         {% for material in materials %}
           <div class="material-item">
@@ -79,12 +79,12 @@
 
   <div class="k-col">
     <section class="k-panel section-card" aria-labelledby="actTitle">
-      <div class="k-panel-head"><h2 class="k-panel-title" id="actTitle">Course Actions</h2></div>
+      <div class="k-panel-head"><h2 class="k-panel-title" id="actTitle">Course actions</h2></div>
       <div class="k-events">
         <a href="{% url 'discussion' course.code %}" class="k-btn k-btn-secondary k-btn-block">Discussion</a>
         <a href="{% url 'gradebook' course.code %}" class="k-btn k-btn-secondary k-btn-block">My grades</a>
         <a href="{% url 'quiz_list' course.code %}" class="k-btn k-btn-secondary k-btn-block">Quizzes</a>
-        <form method="post" action="{% url 'withdraw_course' course.code %}">{% csrf_token %}<button type="submit" class="k-btn k-btn-secondary k-btn-block k-btn-danger-text">Withdraw from Course</button></form>
+        <form method="post" action="{% url 'withdraw_course' course.code %}">{% csrf_token %}<button type="submit" class="k-btn k-btn-secondary k-btn-block k-btn-danger-text">Withdraw from course</button></form>
       </div>
     </section>
   </div>

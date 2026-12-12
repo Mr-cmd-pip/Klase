@@ -7,6 +7,7 @@ class QuizForm(forms.ModelForm):
     class Meta:
         model = Quiz
         fields = ['title', 'instructions', 'time_limit_minutes', 'max_attempts']
+        labels = {'time_limit_minutes': 'Time limit (minutes)'}
         widgets = {
             'title': forms.TextInput(attrs={'class': 'form-control'}),
             'instructions': forms.Textarea(attrs={'class': 'form-control', 'rows': 3}),

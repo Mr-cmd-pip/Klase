@@ -6,7 +6,7 @@
   <h1 class="k-title k-title-sm">Academic structure</h1>
   <a class="k-btn k-btn-primary" href="{% url 'siteadmin_academic_new' kind %}">New {{ cfg.one }}</a>
 </div>
-<p class="k-meta">Departments, programs, terms and sections are labels for organising courses. They do not change enrolment or what students and instructors see.</p>
+<p class="k-meta">Departments, programs, terms and sections are labels for organizing courses. They do not change enrollment or what students and instructors see.</p>
 <nav class="k-tabs" aria-label="Type">
   {% for key, name in kinds %}<a class="k-tab" href="?kind={{ key }}" {% if key == kind %}aria-current="page"{% endif %}>{{ name }}</a>{% endfor %}
 </nav>

@@ -12,11 +12,11 @@
 {% block allCourses %}
 {% url 'courses' %}
 {% endblock %}
-{% block title %}Edit Course | Klase {% endblock title %}
+{% block title %}Edit course | Klase {% endblock title %}
 
 {% block content %}
 <div class="container mt-5">
-    <h2>Edit Course</h2>
+    <h2>Edit course</h2>
     <form method="post">
         {% csrf_token %}
         {{ form.as_p }}

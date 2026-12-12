@@ -4,7 +4,7 @@
 <section class="k-stats">
   <div class="k-stat"><div class="k-stat-label">Score</div><div class="k-stat-value">{{ attempt.score|floatformat:"-2" }} / {{ total }}</div></div>
   {% if role == 'instructor' %}<div class="k-stat"><div class="k-stat-label">Student</div><div class="k-stat-value k-stat-text">{{ attempt.student.name }}</div></div>{% endif %}
-  <div class="k-stat"><div class="k-stat-label">Submitted</div><div class="k-stat-value k-stat-text">{{ attempt.submitted_at|date:"d M Y, H:i" }}</div></div>
+  <div class="k-stat"><div class="k-stat-label">Submitted</div><div class="k-stat-value k-stat-text">{{ attempt.submitted_at|date:"M j, Y, g:i A" }}</div></div>
 </section>
 
 <h2 class="k-section-title">Answers</h2>

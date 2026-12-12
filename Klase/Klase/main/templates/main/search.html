@@ -28,7 +28,7 @@
   <div class="k-grid">
     {% for course in courses %}
       <article class="k-card">
-        <h2 class="k-card-head">{{ course.title }}-{{ course.code }}</h2>
+        <h2 class="k-card-head">{{ course.title }} - {{ course.code }}</h2>
         <div class="k-card-body">
           <p class="k-desc">{{ course.description|truncatechars:100 }}</p>
           <p class="k-meta"><b>Instructor:</b>

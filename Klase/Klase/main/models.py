@@ -1,5 +1,6 @@
 from django.contrib.auth.hashers import identify_hasher, make_password
 from django.db import models
+from django.utils.dateformat import format as date_format
 from froala_editor.fields import FroalaField
 import uuid
 # Create your models here.
@@ -95,10 +96,10 @@ class Announcement(models.Model):
         ordering = ['-datetime']
 
     def __str__(self):
-        return self.datetime.strftime("%d-%b-%y, %I:%M %p")
+        return date_format(self.datetime, "M j, g:i A")
 
     def post_date(self):
-        return self.datetime.strftime("%d-%b-%y, %I:%M %p")
+        return date_format(self.datetime, "M j, g:i A")
 
 
 class Assignment(models.Model):
@@ -123,10 +124,10 @@ class Assignment(models.Model):
         super().delete(*args, **kwargs)
 
     def post_date(self):
-        return self.datetime.strftime("%d-%b-%y, %I:%M %p")
+        return date_format(self.datetime, "M j, g:i A")
 
     def due_date(self):
-        return self.deadline.strftime("%d-%b-%y, %I:%M %p")
+        return date_format(self.deadline, "M j, g:i A")
 
 
 class Submission(models.Model):
@@ -161,7 +162,7 @@ class Submission(models.Model):
             return str(days) + " days " + str(hours) + " hours " + str(minutes) + " minutes " + str(seconds) + " seconds"
 
     def submission_date(self):
-        return self.datetime.strftime("%d-%b-%y, %I:%M %p")
+        return date_format(self.datetime, "M j, g:i A")
 
     def delete(self, *args, **kwargs):
         self.file.delete()
@@ -195,4 +196,4 @@ class Material(models.Model):
         super().delete(*args, **kwargs)
 
     def post_date(self):
-        return self.datetime.strftime("%d-%b-%y, %I:%M %p")
+        return date_format(self.datetime, "M j, g:i A")

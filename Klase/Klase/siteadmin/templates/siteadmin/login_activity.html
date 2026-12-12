@@ -10,7 +10,7 @@
     <tbody>
     {% for e in events %}
       <tr>
-        <td data-label="When">{{ e.created|date:"d M Y, H:i:s" }}</td>
+        <td data-label="When">{{ e.created|date:"M j, Y, g:i:s A" }}</td>
         <td data-label="Username">{{ e.username }}</td>
         <td data-label="Result"><span class="k-badge {% if e.outcome == 'success' %}k-badge-primary{% endif %}">{{ e.get_outcome_display }}</span></td>
         <td data-label="Address">{{ e.ip|default:"-" }}</td>

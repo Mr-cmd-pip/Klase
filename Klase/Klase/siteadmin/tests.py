@@ -118,7 +118,7 @@ class ReportsTests(AdminAreaTests):
         r = self.client.get("/manage/reports/")
         self.assertEqual(r.status_code, 200)
         totals = dict(r.context["totals"])
-        self.assertEqual((totals["Students"], totals["Instructors"], totals["Courses"], totals["Enrolments"]), (2, 1, 2, 1))
+        self.assertEqual((totals["Students"], totals["Instructors"], totals["Courses"], totals["Enrollments"]), (2, 1, 2, 1))
         self.assertEqual((totals["Submissions"], totals["Quiz attempts"], totals["Messages"]), (1, 1, 2))
         attention = dict(r.context["attention"])
         self.assertEqual(attention["Courses without an instructor"], 1)

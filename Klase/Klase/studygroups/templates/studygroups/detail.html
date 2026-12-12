@@ -32,7 +32,7 @@
     {% for post in posts %}
       <section class="k-panel k-section">
         <div class="k-panel-head">
-          <h2 class="k-panel-title">{{ post.author.name }} <span class="k-list-meta">{{ post.created|date:"d M, H:i" }}</span></h2>
+          <h2 class="k-panel-title">{{ post.author.name }} <span class="k-list-meta">{{ post.created|date:"M j, g:i A" }}</span></h2>
           {% if post.author_id == student.student_id or group.owner_id == student.student_id %}
           <form method="post" action="{% url 'post_delete' group.id post.id %}">{% csrf_token %}<button class="k-btn k-btn-ghost k-btn-sm" type="submit" aria-label="Delete post">Delete</button></form>
           {% endif %}

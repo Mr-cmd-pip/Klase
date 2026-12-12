@@ -20,7 +20,7 @@
     <tbody>
     {% for w in weeks %}
       <tr>
-        <td data-label="Week starting">{{ w.start|date:"d M Y" }}</td>
+        <td data-label="Week starting">{{ w.start|date:"M j, Y" }}</td>
         {% for cell in w.cells %}
           <td data-label="{{ cell.name }}">
             <span class="k-bar-cell"><span class="k-bar-track"><span class="k-bar" style="width: {{ cell.pct }}%"></span></span><span>{{ cell.n }}</span></span>

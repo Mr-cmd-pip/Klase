@@ -23,7 +23,7 @@
         <td data-label="Content" class="k-wrap">{{ r.text|truncatechars:200 }}{% if r.attempts %} <span class="k-badge k-badge-warning">{{ r.attempts }} attempt{{ r.attempts|pluralize }}</span>{% endif %}</td>
         <td data-label="By">{{ r.who }}</td>
         <td data-label="Where">{{ r.where }}</td>
-        <td data-label="When">{{ r.when|date:"d M Y, H:i" }}</td>
+        <td data-label="When">{{ r.when|date:"M j, Y, g:i A" }}</td>
         <td>
           <form method="post" action="{% url 'siteadmin_moderation_delete' kind r.id %}"
                 onsubmit="var why = prompt('Remove this item from {{ label|escapejs }}?{% if r.attempts %} This also deletes {{ r.attempts }} student attempt{{ r.attempts|pluralize }}.{% endif %} Optional reason (OK to remove, Cancel to keep):'); if (why === null) return false; this.reason.value = why; return true;">

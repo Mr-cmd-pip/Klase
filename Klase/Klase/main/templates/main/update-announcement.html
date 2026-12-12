@@ -24,7 +24,7 @@
    <div class="row justify-content-center">
       <div class="col-md-8 k-postcard">
          <div class="text-center">
-            <div class="fw-bold mb-3 text-start">Edit Announcement</div>
+            <div class="fw-bold mb-3 text-start">Edit announcement</div>
             <div class="from-group">
                <form action="{% url 'updateAnnouncement' course.code announcement.id %}" method="post" enctype="multipart/form-data">
                   {% csrf_token %}

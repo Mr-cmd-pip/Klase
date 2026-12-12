@@ -11,7 +11,7 @@ class StudentDiscussionForm(forms.ModelForm):
         model = StudentDiscussion
         fields = ['content']
         widgets = {
-            'content': forms.TextInput(attrs={'class': 'form-control', 'id': 'content', 'name': 'content', 'placeholder': 'Write message...', 'type': 'text'}),
+            'content': forms.TextInput(attrs={'class': 'form-control', 'id': 'content', 'name': 'content', 'placeholder': 'Write message…', 'type': 'text'}),
         }
 
 
@@ -25,5 +25,5 @@ class InstructorDiscussionForm(forms.ModelForm):
         model = InstructorDiscussion
         fields = ['content']
         widgets = {
-            'content': forms.TextInput(attrs={'class': 'form-control', 'id': 'content', 'name': 'content', 'placeholder': 'Write message...', 'type': 'text'}),
+            'content': forms.TextInput(attrs={'class': 'form-control', 'id': 'content', 'name': 'content', 'placeholder': 'Write message…', 'type': 'text'}),
         }
