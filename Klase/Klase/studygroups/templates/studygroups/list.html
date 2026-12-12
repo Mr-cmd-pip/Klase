@@ -6,7 +6,8 @@
 {% block courses %}{% url 'myCourses' %}{% endblock %}
 
 {% block content %}
-<h1 class="k-title k-title-sm">Study groups</h1>
+<div class="k-pagehead"><div><h1>Study groups</h1><p>Study together, share notes and track group work.</p></div></div>
+{% include 'partials/study_tabs.html' with active='groups' %}
 {% if messages %}<div class="k-messages" role="status">{% for m in messages %}<p class="k-message k-message-{{ m.tags }}">{{ m }}</p>{% endfor %}</div>{% endif %}
 
 <div class="k-two">
