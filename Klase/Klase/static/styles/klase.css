@@ -836,3 +836,10 @@ body.lp { background: var(--k-bg); font-family: var(--k-font); color: var(--k-te
 .k-list a.k-notif.is-unread { font-weight: 600; }
 .k-notif-dot { flex: 0 0 8px; width: 8px; height: 8px; margin-top: 6px; border-radius: 50%; background: var(--k-primary); }
 .k-panel .k-list li:has(.k-notif.is-unread) { background: var(--k-primary-tint); }
+
+/* Explore: filters and pager */
+.k-explore-filters { padding-top: 0; margin: 24px 0 8px; }
+.modal-body .k-field:last-child { margin-bottom: 0; }
+.k-pager { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin: 24px 0; }
+.k-page { min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--k-border); border-radius: 12px; background: var(--k-surface); color: var(--k-text); font-weight: 500; text-decoration: none; }
+.k-page.is-current { background: var(--k-primary); border-color: var(--k-primary); color: #fff; }

@@ -1,4 +1,5 @@
 import datetime
+import uuid
 from . import error_pages
 from django.shortcuts import get_object_or_404, redirect, render
 from django.contrib import messages
@@ -687,7 +688,24 @@ def withdraw_course(request, code):
 def courses(request):
     if request.session.get('student_email') or request.session.get('instructor_email'):
 
-        courses = Course.objects.all()
+        from academics.models import Department
+        from django.core.paginator import Paginator
+        courses = Course.objects.select_related('Instructor').prefetch_related('departments').order_by('title')
+        q = request.GET.get('q', '').strip()
+        if q:
+            courses = courses.filter(Q(title__icontains=q) | Q(Instructor__name__icontains=q)
+                                     | (Q(code=int(q)) if q.isdigit() and len(q) < 10 else Q(pk__in=[])))
+        department = request.GET.get('department', '')
+        if department.isdigit():
+            courses = courses.filter(departments__id=int(department))
+        instructor_id = request.GET.get('instructor', '')
+        if instructor_id:
+            try:
+                courses = courses.filter(Instructor__instructor_id=uuid.UUID(instructor_id))
+            except ValueError:
+                courses = courses.none()
+        total = courses.count()
+        page = Paginator(courses, 8).get_page(request.GET.get('page'))
         student = None
         instructor = None
 
@@ -698,11 +716,17 @@ def courses(request):
 
         enrolled = student.course.all() if student else None
         accessed = Course.objects.filter(Instructor=instructor) if instructor else None
-        print(accessed)
 
+        keep = '&'.join('%s=%s' % (k, v) for k, v in (('q', q), ('department', department), ('instructor', instructor_id)) if v)
         context = {
             'instructor': instructor,
-            'courses': courses,
+            'courses': page,
+            'page': page,
+            'total': total,
+            'filters': {'q': q, 'department': department, 'instructor': instructor_id},
+            'departments': Department.objects.all(),
+            'instructors': Instructor.objects.filter(course__isnull=False).distinct().order_by('name'),
+            'keep': keep,
             'student': student,
             'enrolled': enrolled,
             'accessed': accessed
@@ -915,3 +939,28 @@ def guestInstructor(request):
         return redirect('instructorCourses')
     except:
         return redirect('std_login')
+
+
+@require_POST
+def join_by_code(request):
+    """Enroll with a class code alone. Wrong codes are rate-limited so the code space cannot be swept."""
+    email = request.session.get('student_email')
+    student = Student.objects.filter(email=email).first() if email else None
+    if not student:
+        return redirect('std_login')
+    keys = [(throttle.key_for('join', str(student.student_id)), throttle.LIMIT),
+            (throttle.key_for('join-ip', throttle.client_ip(request)), 20)]
+    wait = throttle.longest_wait(keys)
+    code = request.POST.get('key', '').strip()
+    course = Course.objects.filter(studentKey=int(code)).first() if code.isdigit() and len(code) < 10 and not wait else None
+    if wait:
+        messages.error(request, throttle.message(wait))
+    elif course:
+        student.course.add(course)
+        throttle.clear(keys[0][0])
+        return redirect('course', code=course.code)
+    else:
+        for key, _ in keys:
+            throttle.record_failure(key)
+        messages.error(request, 'Invalid key')
+    return redirect('courses')

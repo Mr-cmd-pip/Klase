@@ -285,3 +285,56 @@ class NotificationsTests(SessionCase):
         self.assertNotContains(r, "Message from")
         self.assertContains(self.client.get("/notifications/?tab=announcement"), "New announcement in Databases")
         self.assertContains(self.client.get("/notifications/?tab=message"), "Message from")
+
+
+class ExploreTests(SessionCase):
+    def setUp(self):
+        super().setUp()
+        from academics.models import Department
+        self.as_student()
+        self.dept = Department.objects.create(name="Computing", code="CS")
+        self.dept.courses.add(self.course)
+        self.other = Course.objects.create(code=8, title="Painting", Instructor=self.instructor, studentKey=81, InstructorKey=82)
+
+    def test_search_department_and_instructor_filters(self):
+        r = self.client.get("/courses/?q=paint")
+        self.assertEqual([c.title for c in r.context["courses"]], ["Painting"])
+        r = self.client.get("/courses/?department=%d" % self.dept.id)
+        self.assertEqual([c.title for c in r.context["courses"]], ["Databases"])
+        self.assertContains(r, "Showing 1 of 1 course")
+        r = self.client.get("/courses/?instructor=%s" % self.instructor.instructor_id)
+        self.assertEqual(r.context["total"], 2)
+        self.assertEqual(self.client.get("/courses/?instructor=not-a-uuid").status_code, 200)
+        self.assertEqual(self.client.get("/courses/?q=%27%20OR%201=1&department=x").status_code, 200)
+
+    def test_pages_of_eight_keep_filters(self):
+        for i in range(10):
+            Course.objects.create(code=100 + i, title="Extra %02d" % i, Instructor=self.instructor, studentKey=500 + i, InstructorKey=600 + i)
+        r = self.client.get("/courses/")
+        self.assertEqual((len(r.context["courses"]), r.context["total"]), (8, 12))
+        r = self.client.get("/courses/?page=2&q=Extra")
+        self.assertEqual(len(r.context["courses"]), 2)
+        self.assertContains(self.client.get("/courses/?q=Extra"), "q=Extra&amp;page=2")
+        self.assertEqual(len(self.client.get("/courses/?page=999").context["courses"]), 4)  # clamps to last page
+
+    def test_join_by_code(self):
+        r = self.client.post("/join/", {"key": "81"})
+        self.assertRedirects(r, "/my/8/", fetch_redirect_response=False)
+        self.assertIn(self.other, self.student.course.all())
+
+    def test_join_wrong_code_is_rejected_and_rate_limited(self):
+        for _ in range(5):
+            r = self.client.post("/join/", {"key": "999"}, follow=True)
+        self.assertContains(r, "Invalid key")
+        r = self.client.post("/join/", {"key": "81"}, follow=True)  # correct, but the student is now locked
+        self.assertContains(r, "Too many failed attempts")
+        self.assertNotIn(self.other, self.student.course.all())
+
+    def test_join_rejects_bad_input_get_and_non_students(self):
+        self.assertEqual(self.client.get("/join/").status_code, 405)
+        self.assertRedirects(self.client.post("/join/", {"key": "abc"}), "/courses/", fetch_redirect_response=False)
+        self.assertRedirects(self.client.post("/join/", {"key": "9" * 40}), "/courses/", fetch_redirect_response=False)
+        self.client.cookies.clear()
+        self.assertEqual(self.client.post("/join/", {"key": "81"}).status_code, 302)
+        self.login(instructor_email=self.instructor.email, instructor_id=str(self.instructor.instructor_id))
+        self.assertIn("login", self.client.post("/join/", {"key": "81"}).url)

@@ -33,6 +33,7 @@ urlpatterns = [
     path('withdraw/<int:code>/', views.withdraw_course, name='withdraw_course'),
     path('addCourse/', views.addCourse, name='addCourse'),
     path('access/<int:code>/', views.access, name='access'),
+    path('join/', views.join_by_code, name='join_by_code'),
     path('changePasswordPrompt/', views.changePasswordPrompt, name='changePasswordPrompt'),
     path('changePhotoPrompt/', views.changePhotoPrompt, name='changePhotoPrompt'),
     path('changePassword/', views.changePassword, name='changePassword'),
