@@ -1,6 +1,7 @@
 {% extends 'siteadmin/base.html' %}
 {% block content %}
-<div class="k-pagehead"><div><h1>Users</h1><p>{{ student_total|add:instructor_total }} accounts</p></div></div>
+<div class="k-pagehead"><div><h1>Users</h1><p>{{ student_total|add:instructor_total }} accounts</p></div>
+  <a class="k-btn k-btn-secondary" href="{% url 'siteadmin_users_export' %}?role={{ role }}&q={{ q|urlencode }}">Export CSV</a></div>
 <nav class="k-tabs k-tabs-gap" aria-label="User type">
   <a class="k-tab" href="?role=student{% if q %}&q={{ q|urlencode }}{% endif %}" {% if role == 'student' %}aria-current="page"{% endif %}>Students ({{ student_total }})</a>
   <a class="k-tab" href="?role=instructor{% if q %}&q={{ q|urlencode }}{% endif %}" {% if role == 'instructor' %}aria-current="page"{% endif %}>Instructors ({{ instructor_total }})</a>

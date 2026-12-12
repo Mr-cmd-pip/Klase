@@ -1,7 +1,8 @@
 {% extends 'siteadmin/base.html' %}
 {% block title %}Courses | Klase{% endblock title %}
 {% block content %}
-<h1 class="k-title k-title-sm">Courses</h1>
+<div class="k-page-head"><h1 class="k-title k-title-sm">Courses</h1>
+  <a class="k-btn k-btn-secondary" href="{% url 'siteadmin_courses_export' %}?q={{ q|urlencode }}&filter={{ filter }}&department={{ department }}">Export CSV</a></div>
 <form method="get" class="k-task-fields">
   <div class="k-field k-grow"><label for="q">Search</label><input id="q" name="q" class="form-control" value="{{ q }}" placeholder="Title or code"></div>
   <div class="k-field"><label for="filter">Show</label>
@@ -10,18 +11,21 @@
       <option value="no_instructor" {% if filter == 'no_instructor' %}selected{% endif %}>No instructor</option>
       <option value="no_students" {% if filter == 'no_students' %}selected{% endif %}>No students</option>
     </select></div>
+  <div class="k-field"><label for="department">Department</label>
+    <select id="department" name="department" class="form-select"><option value="">All departments</option>{% for d in departments %}<option value="{{ d.id }}"{% if department == d.id|stringformat:"s" %} selected{% endif %}>{{ d.name }}</option>{% endfor %}</select></div>
   <button class="k-btn k-btn-secondary" type="submit">Apply</button>
 </form>
 {% if page %}
 <div class="k-table-wrap k-section">
   <table class="k-table k-table-cards">
-    <thead><tr><th>Course</th><th>Code</th><th>Instructor</th><th>Students</th><th>Assignments</th></tr></thead>
+    <thead><tr><th>Course</th><th>Code</th><th>Instructor</th><th>Department</th><th>Students</th><th>Assignments</th></tr></thead>
     <tbody>
     {% for c in page %}
       <tr>
         <td data-label="Course"><a href="{% url 'siteadmin_course' c.code %}">{{ c.title }}</a></td>
         <td data-label="Code">{{ c.code }}</td>
         <td data-label="Instructor">{% if c.Instructor %}{{ c.Instructor.name }}{% else %}<span class="k-badge k-badge-warning">None</span>{% endif %}</td>
+        <td data-label="Department">{% for d in c.departments.all %}{{ d.name }}{% if not forloop.last %}, {% endif %}{% empty %}&ndash;{% endfor %}</td>
         <td data-label="Students">{{ c.students_n }}</td>
         <td data-label="Assignments">{{ c.assignments_n }}</td>
       </tr>
@@ -31,9 +35,9 @@
 </div>
 {% if page.has_other_pages %}
 <p class="k-actions">
-  {% if page.has_previous %}<a class="k-btn k-btn-secondary k-btn-sm" href="?q={{ q|urlencode }}&filter={{ filter }}&page={{ page.previous_page_number }}">Previous</a>{% endif %}
+  {% if page.has_previous %}<a class="k-btn k-btn-secondary k-btn-sm" href="?q={{ q|urlencode }}&filter={{ filter }}&department={{ department }}&page={{ page.previous_page_number }}">Previous</a>{% endif %}
   <span class="k-list-meta">Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
-  {% if page.has_next %}<a class="k-btn k-btn-secondary k-btn-sm" href="?q={{ q|urlencode }}&filter={{ filter }}&page={{ page.next_page_number }}">Next</a>{% endif %}
+  {% if page.has_next %}<a class="k-btn k-btn-secondary k-btn-sm" href="?q={{ q|urlencode }}&filter={{ filter }}&department={{ department }}&page={{ page.next_page_number }}">Next</a>{% endif %}
 </p>
 {% endif %}
 {% else %}<p class="k-empty k-section">No courses match.</p>{% endif %}
