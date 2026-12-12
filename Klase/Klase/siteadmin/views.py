@@ -6,9 +6,13 @@ from django import forms
 from django.contrib import messages
 from django.contrib.admin.models import ADDITION, CHANGE, DELETION, LogEntry
 from django.contrib.contenttypes.models import ContentType
+from django.conf import settings
 from django.contrib.auth import login, logout
+from django.contrib.sessions.models import Session
+from django.utils import timezone
 from django.contrib.auth.forms import AuthenticationForm
 from django.core.paginator import Paginator
+from django.views.decorators.cache import never_cache
 from django.http import Http404
 from django.db.models import Count, ProtectedError, Q
 from django.db.models.functions import TruncWeek
@@ -17,6 +21,7 @@ from django.urls import reverse
 from django.views.decorators.http import require_POST
 
 from throttle import utils as throttle
+from throttle.models import AdminLoginEvent
 from academics import forms as academic_forms
 from academics.models import Department, Program, Section, Term
 from discussion.models import InstructorDiscussion, StudentDiscussion
@@ -31,48 +36,76 @@ from studygroups.models import Post as GroupPost
 PAGE_SIZE = 25
 
 
+SEEN_COOKIE = 'klase_admin_seen'  # not a credential: only says an admin session existed, to explain a timeout
+
+
 def staff_required(view):
     """Only Django staff users pass. Student and instructor sessions are separate and never qualify."""
     @wraps(view)
     def wrapper(request, *args, **kwargs):
         if not (request.user.is_authenticated and request.user.is_staff and request.user.is_active):
-            return redirect('siteadmin_login')
-        return view(request, *args, **kwargs)
+            # A visitor who held an admin session recently gets told why they are back at the login page.
+            return redirect(reverse('siteadmin_login') + ('?expired=1' if request.COOKIES.get(SEEN_COOKIE) else ''))
+        request.session.modified = True  # saving renews the idle timeout (see admin_login)
+        return never_cache(view)(request, *args, **kwargs)  # no-store: the Back button must not redisplay an admin page after logout
     return wrapper
 
 
 class StaffLoginForm(AuthenticationForm):
+    # One message for a wrong password, an unknown username and a non-admin account, so the page never confirms a valid login.
+    error_messages = {**AuthenticationForm.error_messages, 'invalid_login': 'Username or password is incorrect.'}
+    not_staff = False  # lets the view record the real reason in the audit log
+
     def confirm_login_allowed(self, user):
         super().confirm_login_allowed(user)
         if not user.is_staff:
-            raise forms.ValidationError('This account is not an administrator.', code='not_staff')
+            self.not_staff = True
+            raise forms.ValidationError(self.error_messages['invalid_login'], code='invalid_login')
 
 
+@never_cache
 def admin_login(request):
     if request.user.is_authenticated and request.user.is_staff:
         return redirect('siteadmin_users')
     form = StaffLoginForm(request, data=request.POST or None)
+    locked_for, lock_message, notice = 0, None, None
     if request.method == 'POST':
-        key = throttle.key_for('admin', request.POST.get('username'))
-        wait = throttle.blocked_for(key)
-        if wait:
-            form.errors  # populate, then add the lock-out message
-            form.add_error(None, throttle.message(wait))
+        username = request.POST.get('username', '')
+        keys = throttle.admin_keys(username, throttle.client_ip(request))
+        locked_for = throttle.admin_wait(keys)
+        if locked_for:
+            lock_message = throttle.message(locked_for)
+            form = StaffLoginForm(request, initial={'username': username})  # fresh form: do not even check the password while blocked
+            throttle.log_admin_event(request, username, AdminLoginEvent.LOCKED)
         elif form.is_valid():
-            throttle.clear(key)
+            throttle.clear(keys[0][0])
             request.session.flush()  # drop any student or instructor keys before the admin session starts
             login(request, form.get_user())
-            return redirect('siteadmin_users')
+            request.session.set_expiry(settings.ADMIN_IDLE_MINUTES * 60)  # admin sessions are short; staff_required renews it on use
+            Session.objects.filter(expire_date__lt=timezone.now()).delete()  # keep the sessions table small
+            throttle.log_admin_event(request, username, AdminLoginEvent.SUCCESS)
+            response = redirect('siteadmin_users')
+            response.set_cookie(SEEN_COOKIE, '1', max_age=86400, httponly=True, samesite='Lax', secure=settings.SESSION_COOKIE_SECURE)
+            return response
         else:
-            throttle.record_failure(key)
-    return render(request, 'siteadmin/login.html', {'form': form})
+            for key, _ in keys:
+                throttle.record_failure(key)
+            throttle.log_admin_event(request, username, AdminLoginEvent.NOT_ADMIN if form.not_staff else AdminLoginEvent.FAILED)
+    if request.method == 'GET' and request.GET.get('expired'):
+        notice = f'Your session ended, usually after {settings.ADMIN_IDLE_MINUTES} minutes of inactivity. Please sign in again.'
+    response = render(request, 'siteadmin/login.html', {'form': form, 'locked_for': locked_for, 'lock_message': lock_message, 'notice': notice})
+    if notice:
+        response.delete_cookie(SEEN_COOKIE)
+    return response
 
 
 @require_POST
 def admin_logout(request):
     logout(request)
-    request.session.flush()
-    return redirect('siteadmin_login')
+    request.session.flush()  # deletes the session row, so a copied cookie stops working
+    response = redirect('siteadmin_login')
+    response.delete_cookie(SEEN_COOKIE)
+    return response
 
 
 @staff_required
@@ -393,3 +426,10 @@ def academic_delete(request, kind, obj_id):
             object_id=obj_id, object_repr=label[:200], action_flag=DELETION, change_message=f"Deleted {cfg['one']}: {label}.")
         messages.success(request, f"Deleted {label}.")
     return redirect(f"{reverse('siteadmin_academics')}?kind={kind}")
+
+
+@staff_required
+def login_activity(request):
+    """The latest admin sign-in attempts: who tried, from where, and what happened."""
+    return render(request, 'siteadmin/login_activity.html', {
+        'events': AdminLoginEvent.objects.all()[:200], 'keep_days': throttle.AUDIT_KEEP.days})

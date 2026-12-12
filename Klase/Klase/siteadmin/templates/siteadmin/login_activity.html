@@ -1,0 +1,24 @@
+{% extends 'siteadmin/base.html' %}
+{% block title %}Login activity | Klase{% endblock title %}
+{% block content %}
+<h1 class="k-title k-title-sm">Login activity</h1>
+<p class="k-list-meta">The latest 200 admin sign-in attempts. Entries are kept for {{ keep_days }} days. Passwords are never recorded.</p>
+{% if events %}
+<div class="k-table-wrap k-section">
+  <table class="k-table k-table-cards">
+    <thead><tr><th>When</th><th>Username</th><th>Result</th><th>Address</th><th>Browser</th></tr></thead>
+    <tbody>
+    {% for e in events %}
+      <tr>
+        <td data-label="When">{{ e.created|date:"d M Y, H:i:s" }}</td>
+        <td data-label="Username">{{ e.username }}</td>
+        <td data-label="Result"><span class="k-badge {% if e.outcome == 'success' %}k-badge-primary{% endif %}">{{ e.get_outcome_display }}</span></td>
+        <td data-label="Address">{{ e.ip|default:"-" }}</td>
+        <td data-label="Browser" class="k-wrap">{{ e.user_agent|default:"-" }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}<p class="k-empty k-section">No sign-in attempts recorded yet.</p>{% endif %}
+{% endblock %}

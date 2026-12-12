@@ -18,6 +18,7 @@ urlpatterns = [
     path('manage/academics/<str:kind>/<int:obj_id>/edit/', views.academic_form, name='siteadmin_academic_edit'),
     path('manage/academics/<str:kind>/<int:obj_id>/delete/', views.academic_delete, name='siteadmin_academic_delete'),
     path('manage/reports/', views.reports, name='siteadmin_reports'),
+    path('manage/login-activity/', views.login_activity, name='siteadmin_login_activity'),
     path('manage/login/', views.admin_login, name='siteadmin_login'),
     path('manage/logout/', views.admin_logout, name='siteadmin_logout'),
     path('manage/students/<uuid:user_id>/', views.student_detail, name='siteadmin_student'),

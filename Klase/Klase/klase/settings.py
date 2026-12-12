@@ -146,7 +146,8 @@ USE_TZ = False
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/4.0/howto/static-files/
 
-SESSION_ENGINE = 'django.contrib.sessions.backends.signed_cookies'
+# Stored in the database (not in the cookie) so logout and idle timeout really end a session. Needs the django_session table (run migrate).
+SESSION_ENGINE = 'django.contrib.sessions.backends.db'
 
 STATIC_URL = '/static/'
 
@@ -187,3 +188,8 @@ CSRF_FAILURE_VIEW = 'main.error_pages.csrf_failure'
 SUPPORT_EMAIL = os.environ.get('SUPPORT_EMAIL', '')  # shown to visitors who are not signed in, if set
 MAINTENANCE_MODE = os.environ.get('MAINTENANCE_MODE', '0') == '1'
 MAINTENANCE_UNTIL = os.environ.get('MAINTENANCE_UNTIL', '')  # optional ISO time, e.g. 2026-12-12T16:30:00Z
+
+# Admin sign-in hardening (siteadmin, throttle)
+ADMIN_IDLE_MINUTES = int(os.environ.get('ADMIN_IDLE_MINUTES', '30'))       # admin session ends after this long without a request
+ADMIN_LOGIN_IP_LIMIT = int(os.environ.get('ADMIN_LOGIN_IP_LIMIT', '20'))   # failed admin sign-ins allowed per address per 15 min
+TRUST_PROXY_IP = not DEBUG  # X-Forwarded-For is trustworthy only behind Vercel's proxy
