@@ -51,6 +51,28 @@ def quiz_list(request, code):
     return render(request, 'quizzes/list.html', _page(role, course, person, quizzes=quizzes))
 
 
+def quiz_overview(request, code, quiz_id):
+    """What a student sees before starting: rules and details. Nothing is created until Start is pressed."""
+    role, course, person = _access(request, code)
+    if role != 'student':
+        return _deny(request)
+    quiz = get_object_or_404(Quiz, id=quiz_id, course=course, published=True)
+    attempts = quiz.attempts.filter(student=person)
+    used = attempts.count()
+    in_progress = attempts.filter(submitted_at__isnull=True).exists()
+    best = attempts.filter(submitted_at__isnull=False).aggregate(m=Max('score'))['m']
+    if in_progress:
+        state = 'In progress'
+    elif used >= quiz.max_attempts:
+        state = 'Completed'
+    else:
+        state = 'Not started' if not used else 'Retry available'
+    return render(request, 'quizzes/overview.html', _page(
+        role, course, person, quiz=quiz, question_count=quiz.questions.count(), total_points=quiz.total_points(),
+        used=used, in_progress=in_progress, best=best, state=state,
+        can_start=(in_progress or used < quiz.max_attempts) and quiz.questions.exists()))
+
+
 def quiz_create(request, code):
     role, course, person = _access(request, code)
     if role != 'instructor':

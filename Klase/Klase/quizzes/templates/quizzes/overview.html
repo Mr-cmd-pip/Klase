@@ -1,0 +1,34 @@
+{% extends 'quizzes/base.html' %}
+{% block title %}{{ quiz.title }} | Klase{% endblock title %}
+{% block crumb_tail %}/ <a href="{% url 'quiz_list' course.code %}">Quizzes</a> / {{ quiz.title }}{% endblock %}
+{% block quiz_content %}
+<div class="k-pagehead"><div><h1>{{ quiz.title }}</h1><p>{{ course.title }}</p></div></div>
+
+<div class="k-cols k-cols-wide-left">
+  <section class="k-panel" aria-labelledby="beforeTitle">
+    <div class="k-panel-head"><h2 class="k-panel-title" id="beforeTitle">Before you start</h2></div>
+    <ul class="k-bullets">
+      {% if quiz.instructions %}<li>{{ quiz.instructions }}</li>{% endif %}
+      {% if quiz.time_limit_minutes %}<li>You have {{ quiz.time_limit_minutes }} minute{{ quiz.time_limit_minutes|pluralize }} once you start. The timer keeps running if you close the page.</li>{% else %}<li>This quiz has no time limit.</li>{% endif %}
+      <li>You can attempt this quiz {{ quiz.max_attempts }} time{{ quiz.max_attempts|pluralize }}{% if used %}; you have used {{ used }}{% endif %}.</li>
+      <li>Your answers are submitted when you press Submit, and your best score counts.</li>
+    </ul>
+  </section>
+
+  <section class="k-panel" aria-labelledby="detailsTitle">
+    <div class="k-panel-head"><h2 class="k-panel-title" id="detailsTitle">Quiz details</h2></div>
+    <dl class="k-details">
+      <div><dt>Questions</dt><dd>{{ question_count }}</dd></div>
+      <div><dt>Total points</dt><dd>{{ total_points }}</dd></div>
+      <div><dt>Time limit</dt><dd>{% if quiz.time_limit_minutes %}{{ quiz.time_limit_minutes }} minutes{% else %}None{% endif %}</dd></div>
+      <div><dt>Attempts</dt><dd>{{ quiz.max_attempts }} allowed</dd></div>
+      <div><dt>Best score</dt><dd>{% if best is not None %}{{ best|floatformat:"-2" }} / {{ total_points }}{% else %}&ndash;{% endif %}</dd></div>
+      <div><dt>Status</dt><dd>{{ state }}</dd></div>
+    </dl>
+    <div class="k-panel-foot">
+      {% if can_start %}<a class="k-btn k-btn-primary k-btn-block" href="{% url 'quiz_take' course.code quiz.id %}">{% if in_progress %}Resume quiz{% elif used %}Retry quiz{% else %}Start quiz{% endif %}</a>
+      {% else %}<span class="k-badge">{% if question_count %}No attempts left{% else %}No questions yet{% endif %}</span>{% endif %}
+    </div>
+  </section>
+</div>
+{% endblock %}
