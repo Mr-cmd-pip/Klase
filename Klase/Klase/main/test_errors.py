@@ -165,3 +165,17 @@ class CopyParityTests(SessionCase):
         from .models import Announcement
         a = Announcement.objects.create(course_code=self.course, description="<p>Hi</p>")
         self.assertRegex(a.post_date(), r"^[A-Z][a-z]{2} \d{1,2}, \d{1,2}:\d{2} [AP]M$")  # Oct 9, 3:42 PM
+
+    def test_late_work_is_not_called_early(self):
+        import datetime
+        from .models import Assignment, Submission
+        now = datetime.datetime.now()
+        for hours, word in ((-50, "late"), (30, "early!")):  # deadline 50h ago / in 30h
+            a = Assignment.objects.create(course_code=self.course, title=f"A{hours}", description="d", marks=10,
+                                          deadline=now + datetime.timedelta(hours=hours))
+            sub = Submission.objects.create(assignment=a, student=self.student, status="Submitted")
+            self.as_student()
+            html = self.client.get(f"/assignment/7/{a.id}/").content.decode()
+            self.assertIn(word, html)
+            self.assertNotIn("-", sub.time_difference())
+            self.assertEqual(sub.is_late(), hours < 0)

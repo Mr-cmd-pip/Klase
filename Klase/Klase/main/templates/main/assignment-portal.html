@@ -49,7 +49,7 @@
 
         <dl class="k-facts">
           <dt>Status</dt>
-          <dd>{% if submission.status %}{{ submission.status }} {{ submission.time_difference }} early!{% else %}Pending{% endif %}</dd>
+          <dd>{% if submission.status %}{{ submission.status }} {{ submission.time_difference }} {% if submission.is_late %}late{% else %}early!{% endif %}{% else %}Pending{% endif %}</dd>
           <dt>Grade</dt>
           <dd>{% if submission.marks %}{{ submission.marks }} / {{ assignment.marks }}{% elif submission.marks == 0.00 %}0.00 / {{ assignment.marks }}{% else %}Not published{% endif %}</dd>
           {% if submission.file %}
