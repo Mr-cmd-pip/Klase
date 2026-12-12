@@ -1,0 +1,41 @@
+{% extends 'quizzes/base.html' %}
+{% block quiz_content %}
+<div class="k-page-head">
+  <h1 class="k-title k-title-sm">{{ quiz.title }}</h1>
+  {% if seconds_left is not None %}<p class="k-timer" id="timer" role="timer" aria-live="off" data-seconds="{{ seconds_left }}">Time left: <b id="timerText"></b></p>{% endif %}
+</div>
+{% if quiz.instructions %}<p>{{ quiz.instructions }}</p>{% endif %}
+<form method="post" id="quizForm">
+  {% csrf_token %}
+  {% for question in questions %}
+    <fieldset class="k-question">
+      <legend>{{ forloop.counter }}. {{ question.text }} <span class="k-badge k-badge-primary">{{ question.points }} pt{{ question.points|pluralize }}</span></legend>
+      <div class="k-question-body">
+        {% for choice in question.choices.all %}
+          <label class="k-choice"><input type="radio" name="q_{{ question.id }}" value="{{ choice.id }}"> <span>{{ choice.text }}</span></label>
+        {% endfor %}
+      </div>
+    </fieldset>
+  {% endfor %}
+  <div class="k-actions"><button type="submit" class="k-btn k-btn-primary">Submit quiz</button></div>
+</form>
+{% endblock %}
+
+{% block extra_js %}
+{% if seconds_left is not None %}
+<script>
+  (function () {
+    var t = document.getElementById('timer'), out = document.getElementById('timerText'), left = +t.dataset.seconds;
+    function render() {
+      var m = Math.floor(left / 60), s = left % 60;
+      out.textContent = m + ':' + (s < 10 ? '0' : '') + s;
+    }
+    render();
+    var id = setInterval(function () {
+      left -= 1; render();
+      if (left <= 0) { clearInterval(id); document.getElementById('quizForm').submit(); }
+    }, 1000);
+  })();
+</script>
+{% endif %}
+{% endblock %}

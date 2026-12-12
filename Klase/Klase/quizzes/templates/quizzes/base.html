@@ -1,0 +1,21 @@
+{% extends 'index.html' %}
+{% block title %}Quizzes | Klase{% endblock title %}
+{% block profile %}{% url 'profile' person.email %}{% endblock %}
+{% block user %}{{ person.name }}{% endblock user %}
+{% block allCourses %}{% url 'courses' %}{% endblock %}
+{% block courses %}{% if role == 'instructor' %}{% url 'instructorCourses' %}{% else %}{% url 'myCourses' %}{% endif %}{% endblock %}
+
+{% block content %}
+{% if messages %}
+  <div class="k-messages" role="status">
+    {% for message in messages %}
+      <p class="k-message k-message-{{ message.tags }}">{{ message }}</p>
+    {% endfor %}
+  </div>
+{% endif %}
+<p class="k-crumbs">
+  <a href="{% if role == 'instructor' %}{% url 'instructor' course.code %}{% else %}{% url 'course' course.code %}{% endif %}">{{ course.title }}</a>
+  / <a href="{% url 'quiz_list' course.code %}">Quizzes</a>
+</p>
+{% block quiz_content %}{% endblock %}
+{% endblock %}
