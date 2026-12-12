@@ -1,0 +1,48 @@
+{% extends 'quizzes/base.html' %}
+{% block title %}Grades | Klase{% endblock title %}
+{% block crumb_tail %}/ Grades{% endblock %}
+{% block quiz_content %}
+<h1 class="k-title k-title-sm">{% if role == 'instructor' %}Gradebook{% else %}My grades{% endif %}</h1>
+<p class="k-meta">Overall is earned points over possible points on graded work only; ungraded work is not counted as zero.</p>
+
+{% if not items %}
+  <p class="k-empty">Nothing to grade yet. Assignments and published quizzes appear here.</p>
+{% elif role == 'student' %}
+  {% with row=rows.0 %}
+  <section class="k-stats">
+    <div class="k-stat"><div class="k-stat-label">Overall</div><div class="k-stat-value">{% if row.percent is not None %}{{ row.percent|floatformat:"-1" }}%{% else %}&ndash;{% endif %}</div></div>
+  </section>
+  <div class="k-table-wrap">
+    <table class="k-table k-table-cards">
+      <thead><tr><th>Item</th><th>Type</th><th>Score</th></tr></thead>
+      <tbody>
+      {% for item, s in row.pairs %}
+        <tr>
+          <td data-label="Item">{{ item.title }}</td>
+          <td data-label="Type">{{ item.kind }}</td>
+          <td data-label="Score">{% if s is not None %}{{ s|floatformat:"-2" }} / {{ item.max|floatformat:"-2" }}{% else %}<span class="k-badge">Not graded</span>{% endif %}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endwith %}
+{% else %}
+  <div class="k-table-wrap">
+    <table class="k-table">
+      <thead><tr><th>Student</th>{% for item in items %}<th title="{{ item.kind }}">{{ item.title }}<br><small>/ {{ item.max|floatformat:"-2" }}</small></th>{% endfor %}<th>Overall</th></tr></thead>
+      <tbody>
+      {% for row in rows %}
+        <tr>
+          <td>{{ row.student.name }}</td>
+          {% for s in row.cells %}<td>{% if s is not None %}{{ s|floatformat:"-2" }}{% else %}&ndash;{% endif %}</td>{% endfor %}
+          <td><b>{% if row.percent is not None %}{{ row.percent|floatformat:"-1" }}%{% else %}&ndash;{% endif %}</b></td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="{{ items|length|add:2 }}">No students are enrolled yet.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endif %}
+{% endblock %}

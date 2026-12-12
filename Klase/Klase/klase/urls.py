@@ -34,5 +34,6 @@ urlpatterns = [
     path('', include('main.urls')),
     path('', include('discussion.urls')),
     path('', include('quizzes.urls')),
+    path('', include('gradebook.urls')),
     path('froala_editor/', include('froala_editor.urls')),
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

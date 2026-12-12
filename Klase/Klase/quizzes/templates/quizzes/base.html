@@ -15,7 +15,7 @@
 {% endif %}
 <p class="k-crumbs">
   <a href="{% if role == 'instructor' %}{% url 'instructor' course.code %}{% else %}{% url 'course' course.code %}{% endif %}">{{ course.title }}</a>
-  / <a href="{% url 'quiz_list' course.code %}">Quizzes</a>
+  {% block crumb_tail %}/ <a href="{% url 'quiz_list' course.code %}">Quizzes</a>{% endblock %}
 </p>
 {% block quiz_content %}{% endblock %}
 {% endblock %}
