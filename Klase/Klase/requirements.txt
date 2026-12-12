@@ -1,0 +1,11 @@
+asgiref
+Django>=5.1,<5.2
+django-cleanup
+django-froala-editor
+dj-database-url
+Pillow
+psycopg[binary]
+requests
+sqlparse
+tzdata
+whitenoise

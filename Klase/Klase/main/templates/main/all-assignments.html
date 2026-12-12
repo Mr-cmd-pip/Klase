@@ -1,0 +1,241 @@
+{% extends 'index.html' %}
+{% load static %}
+{% block title %} Assignments | {{ course.title }} | Klase {% endblock title %}
+{% block profile %}
+{% url 'profile' instructor.email %}
+{% endblock %}
+{% block user %}
+{{instructor.name}}
+{% endblock user %}
+{% block courses %}
+{% url 'instructorCourses' %}
+{% endblock courses %}
+{% block allCourses %}
+{% url 'courses' %}
+{% endblock %}
+
+{% block extra_css %}
+<style>
+  
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 2rem;
+  }
+  
+  .page-header {
+    padding: 1rem 0;
+    border-bottom: 1px solid var(--k-border);
+    margin-bottom: 2rem;
+  }
+  
+  .breadcrumb {
+    display: flex;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  
+  .breadcrumb-item {
+    font-size: 0.875rem;
+    color: var(--k-text-muted);
+  }
+  
+  .breadcrumb-item + .breadcrumb-item::before {
+    content: ">";
+    padding: 0 0.5rem;
+  }
+  
+  .breadcrumb-item a {
+    color: var(--k-primary);
+    text-decoration: none;
+  }
+  
+  .breadcrumb-item a:hover {
+    text-decoration: underline;
+  }
+  
+  .course-header {
+    background-color: var(--k-card-head);
+    border-radius: 4px;
+    padding: 1rem;
+    margin-bottom: 2rem;
+    text-align: center;
+  }
+  
+  .course-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--k-text);
+    margin: 0;
+  }
+  
+  .assignments-section {
+    background-color: #ffffff;
+    border: 1px solid var(--k-border);
+    border-radius: 4px;
+    padding: 1.5rem;
+  }
+  
+  .section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+  }
+  
+  .section-title {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--k-text);
+    display: flex;
+    align-items: center;
+  }
+  
+  .section-icon {
+    width: 1.5rem;
+    height: 1.5rem;
+    margin-right: 0.5rem;
+  }
+  
+  .add-assignment {
+    background: none;
+    border: none;
+    cursor: pointer;
+  }
+  
+  .add-assignment img {
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+  
+  .assignment-list {
+    margin-top: 1rem;
+  }
+  
+  .assignment-item {
+    padding: 1rem 0;
+    border-bottom: 1px solid var(--k-border);
+  }
+  
+  .assignment-item:last-child {
+    border-bottom: none;
+  }
+  
+  .assignment-title {
+    font-size: 1rem;
+    font-weight: 500;
+    color: var(--k-primary);
+    text-decoration: none;
+    margin-bottom: 0.5rem;
+    display: inline-block;
+  }
+  
+  .assignment-title:hover {
+    text-decoration: underline;
+  }
+  
+  .assignment-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.875rem;
+    color: var(--k-text-muted);
+  }
+  
+  .assignment-due {
+    margin-top: 0.25rem;
+  }
+  
+  .assignments-footer {
+    text-align: center;
+    margin-top: 1rem;
+    font-size: 0.875rem;
+    color: var(--k-text-muted);
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="page-header">
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'instructorCourses' %}">My Courses</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'instructor' course.code %}">{{ course.title }}</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Assignments</li>
+      </ol>
+    </nav>
+  </div>
+
+  <div class="course-header">
+    <h1 class="course-title">{{ course.title }} - {{ course.code }}</h1>
+  </div>
+
+  <div class="assignments-section">
+    <div class="section-header">
+      <h2 class="section-title">
+        Assignments
+      </h2>
+      <a href="{% url 'addAssignment' course.code %}" class="add-assignment" aria-label="Add new assignment">
+        <img src="{% static 'images/add-circle-svgrepo-com.svg' %}" alt="Add assignment">
+      </a>
+    </div>
+
+    <div class="assignment-list">
+      {% for assignment in assignments %}
+        <div class="assignment-item">
+          <a href="{% url 'submission' course.code assignment.id %}" class="assignment-title">
+            {{ assignment.title }}
+          </a>
+          <div class="assignment-meta">
+            <span>Submitted: {{ assignment.submission_set.count }} / {{ studentCount }}</span>
+            <span>{{ assignment.due_date }}</span>
+          </div>
+          <div class="assignment-due">
+            Submission ends: {{ assignment.due_date }}
+          </div>
+        </div>
+      {% empty %}
+        <p class="text-center">No assignments given yet</p>
+      {% endfor %}
+    </div>
+
+    <div class="assignments-footer">
+      <p>Showing {{ assignments.count }} of {{ course.assignment_set.count }} 
+        {% if assignments.count == 1 %}assignment{% else %}assignments{% endif %}
+      </p>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    // Fade in assignment items
+    const assignmentItems = document.querySelectorAll('.assignment-item');
+    assignmentItems.forEach((item, index) => {
+      item.style.opacity = '0';
+      item.style.transform = 'translateY(20px)';
+      item.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+      
+      setTimeout(() => {
+        item.style.opacity = '1';
+        item.style.transform = 'translateY(0)';
+      }, 100 * index);
+    });
+
+    // Add hover effect to assignment titles
+    const assignmentTitles = document.querySelectorAll('.assignment-title');
+    assignmentTitles.forEach(title => {
+      title.addEventListener('mouseenter', () => {
+        title.style.textDecoration = 'underline';
+      });
+      title.addEventListener('mouseleave', () => {
+        title.style.textDecoration = 'none';
+      });
+    });
+  });
+</script>
+{% endblock %}
