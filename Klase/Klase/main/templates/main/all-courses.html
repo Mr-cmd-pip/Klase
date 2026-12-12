@@ -19,8 +19,18 @@
     <h1>Explore Courses</h1>
     <p>Find a course and enroll, or use a code from your instructor.</p>
   </div>
+  {% if student %}<button type="button" class="k-btn k-btn-primary" data-bs-toggle="modal" data-bs-target="#joinCode">Enroll with code</button>{% endif %}
 </div>
-<p class="k-count">Showing {{ courses|length }} course{{ courses|length|pluralize }}</p>
+
+<form method="get" class="k-task-fields k-explore-filters" role="search">
+  <div class="k-field k-grow"><label for="q">Search</label><input id="q" name="q" class="form-control" value="{{ filters.q }}" placeholder="Title, code or instructor"></div>
+  <div class="k-field"><label for="department">Department</label>
+    <select id="department" name="department" class="form-select"><option value="">All departments</option>{% for d in departments %}<option value="{{ d.id }}"{% if filters.department == d.id|stringformat:"s" %} selected{% endif %}>{{ d.name }}</option>{% endfor %}</select></div>
+  <div class="k-field"><label for="instructor">Instructor</label>
+    <select id="instructor" name="instructor" class="form-select"><option value="">All instructors</option>{% for i in instructors %}<option value="{{ i.instructor_id }}"{% if filters.instructor == i.instructor_id|stringformat:"s" %} selected{% endif %}>{{ i.name }}</option>{% endfor %}</select></div>
+  <button class="k-btn k-btn-secondary" type="submit">Apply</button>
+</form>
+<p class="k-count">Showing {{ page.object_list|length }} of {{ total }} course{{ total|pluralize }}</p>
 
 {% if courses %}
   <div class="k-explore-grid">
@@ -29,7 +39,7 @@
         <div class="k-explore-cover">{{ course.code }}</div>
         <div class="k-explore-body">
           <h2 class="k-explore-title">{{ course.title }}</h2>
-          <p class="k-explore-meta">{% if course.Instructor %}Prof. {{ course.Instructor.name }}{% else %}Instructor not assigned{% endif %}</p>
+          <p class="k-explore-meta">{% if course.Instructor %}Prof. {{ course.Instructor.name }}{% else %}Instructor not assigned{% endif %}{% with dept=course.departments.all.0 %}{% if dept %} &middot; {{ dept.name }}{% endif %}{% endwith %}</p>
           <p class="k-explore-tags">
             {% if enrolled and course in enrolled %}<span class="k-badge k-badge-primary">Enrolled</span>{% elif accessed and course in accessed %}<span class="k-badge k-badge-primary">Teaching</span>{% else %}<span class="k-badge k-badge-success">Open</span>{% endif %}
           </p>
@@ -42,7 +52,23 @@
       </article>
     {% endfor %}
   </div>
+  {% if page.paginator.num_pages > 1 %}
+  <nav class="k-pager" aria-label="Pages">
+    {% for n in page.paginator.page_range %}<a class="k-page{% if n == page.number %} is-current{% endif %}" href="?{% if keep %}{{ keep }}&amp;{% endif %}page={{ n }}"{% if n == page.number %} aria-current="page"{% endif %}>{{ n }}</a>{% endfor %}
+  </nav>
+  {% endif %}
 {% else %}
-  <p class="k-empty">No courses available.</p>
+  <p class="k-empty">{% if filters.q or filters.department or filters.instructor %}No courses match your filters. <a href="{% url 'courses' %}">Clear filters</a>.{% else %}No courses available.{% endif %}</p>
+{% endif %}
+{% if student %}
+<div class="modal fade" id="joinCode" tabindex="-1" aria-labelledby="joinCodeTitle" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered"><div class="modal-content">
+    <form method="post" action="{% url 'join_by_code' %}">{% csrf_token %}
+      <div class="modal-header"><h2 class="modal-title fs-5" id="joinCodeTitle">Join class</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+      <div class="modal-body"><div class="k-field"><label for="joinKey">Enter the code given by your teacher</label><input id="joinKey" name="key" class="form-control" inputmode="numeric" autocomplete="off" placeholder="Class code" required></div></div>
+      <div class="modal-footer"><button type="submit" class="k-btn k-btn-primary">Join class</button></div>
+    </form>
+  </div></div>
+</div>
 {% endif %}
 {% endblock %}
