@@ -1,0 +1,23 @@
+{% extends 'support/base.html' %}
+{% block content %}
+<p class="k-crumbs"><a href="{% url 'ticket_list' %}">Support</a> / {{ ticket.subject }}</p>
+<h1 class="k-title k-title-sm">{{ ticket.subject }} <span class="k-badge {% if ticket.status == 'open' %}k-badge-primary{% endif %}">{{ ticket.get_status_display }}</span></h1>
+
+<section class="k-thread" aria-label="Conversation">
+  <div class="k-bubble k-bubble-mine"><p>{{ ticket.body|linebreaksbr }}</p><span class="k-list-meta">You &middot; {{ ticket.created|date:"d M, H:i" }}</span></div>
+  {% for r in replies %}
+    <div class="k-bubble {% if not r.from_staff %}k-bubble-mine{% endif %}"><p>{{ r.body|linebreaksbr }}</p>
+      <span class="k-list-meta">{% if r.from_staff %}Administrator{% else %}You{% endif %} &middot; {{ r.created|date:"d M, H:i" }}</span></div>
+  {% endfor %}
+</section>
+
+{% if ticket.status == 'open' %}
+<form method="post" class="k-panel k-section">
+  {% csrf_token %}
+  <div class="k-panel-body k-form-body">
+    <div class="k-field"><label for="{{ form.body.id_for_label }}">{{ form.body.label }}</label>{{ form.body }}{% for e in form.body.errors %}<p class="k-error">{{ e }}</p>{% endfor %}</div>
+    <div class="k-actions"><button type="submit" class="k-btn k-btn-primary">Send reply</button></div>
+  </div>
+</form>
+{% else %}<p class="k-empty">This ticket is closed. Open a new ticket if you still need help.</p>{% endif %}
+{% endblock %}
