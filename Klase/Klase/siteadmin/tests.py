@@ -83,3 +83,52 @@ class AdminAreaTests(TestCase):
         self.session_as_student()
         self.assertContains(self.client.get("/my/"), "Explore courses")
         self.assertContains(self.client.get("/my/"), "Search courses")
+
+
+class ReportsTests(AdminAreaTests):
+    """Inherits the fixtures; adds the reports page."""
+
+    def setUp(self):
+        super().setUp()
+        import datetime
+        from main.models import Assignment, Submission
+        from messaging.models import Message
+        from quizzes.models import Attempt, Quiz
+        self.pat = Student.objects.get(name="Pat")
+        course = Course.objects.get()
+        Course.objects.create(code=2, title="Orphan", studentKey=3, InstructorKey=4)  # no instructor, no students
+        a = Assignment.objects.create(course_code=course, title="Lab", description="d",
+                                      deadline=datetime.datetime.now(), marks=10)
+        Submission.objects.create(assignment=a, student=self.sam, file="x")  # ungraded
+        quiz = Quiz.objects.create(course=course, title="Q")
+        Attempt.objects.create(quiz=quiz, student=self.sam, submitted_at=datetime.datetime.now(), score=0)
+        Attempt.objects.create(quiz=quiz, student=self.sam)  # in progress: not counted
+        Message.objects.create(student=self.sam, instructor=self.ins, from_student=True, body="SECRET-BODY-TEXT")
+        old = Message.objects.create(student=self.sam, instructor=self.ins, from_student=True, body="old")
+        Message.objects.filter(pk=old.pk).update(created=datetime.datetime.now() - datetime.timedelta(weeks=30))
+        self.urls.append("/manage/reports/")
+
+    def test_totals_attention_and_weekly_counts(self):
+        self.client.force_login(self.admin)
+        r = self.client.get("/manage/reports/")
+        self.assertEqual(r.status_code, 200)
+        totals = dict(r.context["totals"])
+        self.assertEqual((totals["Students"], totals["Instructors"], totals["Courses"], totals["Enrolments"]), (2, 1, 2, 1))
+        self.assertEqual((totals["Submissions"], totals["Quiz attempts"], totals["Messages"]), (1, 1, 2))
+        attention = dict(r.context["attention"])
+        self.assertEqual(attention["Courses without an instructor"], 1)
+        self.assertEqual(attention["Courses with no students"], 1)
+        self.assertEqual(attention["Submissions waiting for a grade"], 1)
+        self.assertEqual(attention["Students in no course"], 1)
+        this_week = r.context["weeks"][-1]
+        self.assertEqual({c["name"]: c["n"] for c in this_week["cells"]},
+                         {"Submissions": 1, "Quiz attempts": 1, "Messages": 1})  # the 30-week-old message is outside the window
+        self.assertEqual(len(r.context["weeks"]), 8)
+        db = next(c for c in r.context["courses"] if c.title == "DB")
+        self.assertEqual((db.students_n, db.assignments_n, db.rate), (1, 1, 100))
+        self.assertNotContains(r, "SECRET-BODY-TEXT")
+
+    def test_empty_database_renders(self):
+        Student.objects.all().delete(); Instructor.objects.all().delete(); Course.objects.all().delete()
+        self.client.force_login(self.admin)
+        self.assertEqual(self.client.get("/manage/reports/").status_code, 200)

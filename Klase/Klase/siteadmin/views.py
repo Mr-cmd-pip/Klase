@@ -1,3 +1,4 @@
+import datetime
 from functools import wraps
 
 from django import forms
@@ -5,11 +6,14 @@ from django.contrib.auth import login, logout
 from django.contrib.auth.forms import AuthenticationForm
 from django.core.paginator import Paginator
 from django.db.models import Count, Q
+from django.db.models.functions import TruncWeek
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
-from main.models import Instructor, Student
-from quizzes.models import Attempt
+from main.models import Assignment, Course, Instructor, Student, Submission
+from messaging.models import Message
+from quizzes.models import Attempt, Quiz
+from studygroups.models import Group
 
 PAGE_SIZE = 25
 
@@ -84,3 +88,54 @@ def instructor_detail(request, user_id):
     return render(request, 'siteadmin/user_detail.html', {
         'role': 'instructor', 'person': instructor, 'courses': courses,
         'student_total': sum(c.student_count for c in courses)})
+
+
+WEEKS = 8
+
+
+def _weekly(qs, field, since):
+    """{week start date: count} for rows of qs whose datetime field is >= since."""
+    rows = (qs.filter(**{f'{field}__gte': since}).annotate(week=TruncWeek(field))
+            .values('week').annotate(n=Count('id')))
+    return {r['week'].date() if hasattr(r['week'], 'date') else r['week']: r['n'] for r in rows}
+
+
+@staff_required
+def reports(request):
+    today = datetime.date.today()
+    this_week = today - datetime.timedelta(days=today.weekday())  # Monday
+    starts = [this_week - datetime.timedelta(weeks=i) for i in range(WEEKS - 1, -1, -1)]
+    since = datetime.datetime.combine(starts[0], datetime.time.min)
+    series = {
+        'Submissions': _weekly(Submission.objects, 'datetime', since),
+        'Quiz attempts': _weekly(Attempt.objects.filter(submitted_at__isnull=False), 'submitted_at', since),
+        'Messages': _weekly(Message.objects, 'created', since),
+    }
+    peak = max((n for counts in series.values() for n in counts.values()), default=0) or 1
+    weeks = [{'start': d, 'cells': [{'name': k, 'n': series[k].get(d, 0), 'pct': round(series[k].get(d, 0) / peak * 100)}
+                                    for k in series]} for d in starts]
+
+    courses = (Course.objects.select_related('Instructor')
+               .annotate(students_n=Count('students', distinct=True),
+                         assignments_n=Count('assignment', distinct=True),
+                         submissions_n=Count('assignment__submission', distinct=True))
+               .order_by('-students_n', 'title'))
+    for c in courses:
+        expected = c.students_n * c.assignments_n
+        c.rate = round(min(c.submissions_n / expected, 1) * 100) if expected else None
+
+    totals = [
+        ('Students', Student.objects.count()), ('Instructors', Instructor.objects.count()),
+        ('Courses', Course.objects.count()), ('Enrolments', Student.course.through.objects.count()),
+        ('Assignments', Assignment.objects.count()), ('Submissions', Submission.objects.count()),
+        ('Quizzes', Quiz.objects.count()), ('Quiz attempts', Attempt.objects.filter(submitted_at__isnull=False).count()),
+        ('Study groups', Group.objects.count()), ('Messages', Message.objects.count()),
+    ]
+    attention = [
+        ('Courses without an instructor', Course.objects.filter(Instructor__isnull=True).count()),
+        ('Courses with no students', Course.objects.filter(students__isnull=True).count()),
+        ('Submissions waiting for a grade', Submission.objects.filter(marks__isnull=True).count()),
+        ('Students in no course', Student.objects.filter(course__isnull=True).count()),
+    ]
+    return render(request, 'siteadmin/reports.html', {
+        'totals': totals, 'attention': attention, 'series_names': list(series), 'weeks': weeks, 'courses': courses})

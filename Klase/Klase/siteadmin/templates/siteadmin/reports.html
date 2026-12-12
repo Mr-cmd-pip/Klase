@@ -1,0 +1,55 @@
+{% extends 'siteadmin/base.html' %}
+{% block title %}Reports | Klase{% endblock title %}
+{% block content %}
+<h1 class="k-title k-title-sm">Reports</h1>
+<p class="k-meta">Live counts from the database. Message counts only; message contents are never shown here.</p>
+
+<section class="k-stats" aria-label="Totals">
+  {% for label, n in totals %}<div class="k-stat"><div class="k-stat-label">{{ label }}</div><div class="k-stat-value">{{ n }}</div></div>{% endfor %}
+</section>
+
+<h2 class="k-section-title">Needs attention</h2>
+<section class="k-panel k-section"><ul class="k-list">
+  {% for label, n in attention %}<li><span>{{ label }}</span><span class="k-badge {% if n %}k-badge-warning{% else %}k-badge-success{% endif %}">{{ n }}</span></li>{% endfor %}
+</ul></section>
+
+<h2 class="k-section-title">Weekly activity</h2>
+<div class="k-table-wrap">
+  <table class="k-table k-table-cards">
+    <thead><tr><th>Week starting</th>{% for name in series_names %}<th>{{ name }}</th>{% endfor %}</tr></thead>
+    <tbody>
+    {% for w in weeks %}
+      <tr>
+        <td data-label="Week starting">{{ w.start|date:"d M Y" }}</td>
+        {% for cell in w.cells %}
+          <td data-label="{{ cell.name }}">
+            <span class="k-bar-cell"><span class="k-bar-track"><span class="k-bar" style="width: {{ cell.pct }}%"></span></span><span>{{ cell.n }}</span></span>
+          </td>
+        {% endfor %}
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<h2 class="k-section-title">Courses</h2>
+{% if courses %}
+<div class="k-table-wrap">
+  <table class="k-table k-table-cards">
+    <thead><tr><th>Course</th><th>Instructor</th><th>Students</th><th>Assignments</th><th>Submitted</th></tr></thead>
+    <tbody>
+    {% for c in courses %}
+      <tr>
+        <td data-label="Course">{{ c.title }} <span class="k-list-meta">{{ c.code }}</span></td>
+        <td data-label="Instructor">{% if c.Instructor %}<a href="{% url 'siteadmin_instructor' c.Instructor.pk %}">{{ c.Instructor.name }}</a>{% else %}<span class="k-badge k-badge-warning">None</span>{% endif %}</td>
+        <td data-label="Students">{{ c.students_n }}</td>
+        <td data-label="Assignments">{{ c.assignments_n }}</td>
+        <td data-label="Submitted">{% if c.rate is not None %}{{ c.rate }}%{% else %}&ndash;{% endif %}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+<p class="k-list-meta">"Submitted" is submissions divided by students times assignments, capped at 100%.</p>
+{% else %}<p class="k-empty">No courses yet.</p>{% endif %}
+{% endblock %}
