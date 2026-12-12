@@ -687,3 +687,60 @@ class ReportsChartTests(ReportsTests):
         r = self.get()
         self.assertEqual([(x["name"], x["n"], x["pct"]) for x in r.context["by_dept"]], [("Computing", 1, 100)])
         self.assertContains(r, "Enrollment by department")
+
+
+class SuspendTests(AdminAreaTests):
+    def post(self, role, person, action="suspend"):
+        return self.client.post("/manage/%s/%s/suspend/" % (role, person.pk), {"action": action})
+
+    def login_form(self, email, password):
+        return self.client.post("/login/", {"email": email, "password": password})
+
+    def test_only_staff_can_suspend_and_get_is_refused(self):
+        self.assertRedirects(self.post("student", self.sam), "/manage/login/", fetch_redirect_response=False)
+        self.session_as_student()
+        self.assertRedirects(self.post("student", self.sam), "/manage/login/", fetch_redirect_response=False)
+        self.client.cookies.clear()
+        self.client.force_login(self.plain_user)
+        self.assertRedirects(self.post("student", self.sam), "/manage/login/", fetch_redirect_response=False)
+        self.client.force_login(self.admin)
+        self.assertEqual(self.client.get("/manage/student/%s/suspend/" % self.sam.pk).status_code, 405)
+        self.sam.refresh_from_db()
+        self.assertFalse(self.sam.suspended)
+
+    def test_suspended_account_cannot_log_in_but_wrong_password_reveals_nothing(self):
+        self.client.force_login(self.admin)
+        self.post("student", self.sam)
+        self.post("instructor", self.ins)
+        self.client.logout()
+        for email, pw in (("sam@x.edu", "pw-sam-7731"), ("i@x.edu", "pw-ines-5521")):
+            r = self.login_form(email, pw)
+            self.assertContains(r, "account is suspended")
+            self.assertNotIn("student_email", self.client.session)
+            self.assertNotIn("instructor_email", self.client.session)
+        r = self.login_form("sam@x.edu", "wrong-password")
+        self.assertContains(r, "Invalid login credentials")
+        self.assertNotContains(r, "suspended")
+
+    def test_suspending_signs_the_person_out_and_restore_lets_them_back_in(self):
+        self.assertRedirects(self.login_form("sam@x.edu", "pw-sam-7731"), "/my/", fetch_redirect_response=False)
+        self.assertEqual(self.client.get("/my/").status_code, 200)
+        student_cookie = dict(self.client.cookies)
+        admin = Client()
+        admin.force_login(self.admin)
+        admin.post("/manage/student/%s/suspend/" % self.sam.pk, {"action": "suspend"})
+        self.client.cookies.update(student_cookie)
+        self.assertEqual(self.client.get("/my/").status_code, 302)  # their old session is gone
+        admin.post("/manage/student/%s/suspend/" % self.sam.pk, {"action": "restore"})
+        self.assertRedirects(self.login_form("sam@x.edu", "pw-sam-7731"), "/my/", fetch_redirect_response=False)
+
+    def test_actions_are_validated_and_recorded(self):
+        from django.contrib.admin.models import LogEntry
+        self.client.force_login(self.admin)
+        self.assertEqual(self.post("student", self.sam, "banana").status_code, 400)
+        self.assertEqual(self.client.post("/manage/teacher/%s/suspend/" % self.sam.pk, {"action": "suspend"}).status_code, 404)
+        self.post("student", self.sam)
+        self.assertTrue(LogEntry.objects.filter(change_message__startswith="Suspended sam@x.edu").exists())
+        r = self.client.get("/manage/students/%s/" % self.sam.pk)
+        self.assertContains(r, "Restore account")
+        self.assertContains(self.client.get("/manage/?role=student"), "Suspended")
