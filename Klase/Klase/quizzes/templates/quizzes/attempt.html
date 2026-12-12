@@ -1,0 +1,28 @@
+{% extends 'quizzes/base.html' %}
+{% block quiz_content %}
+<h1 class="k-title k-title-sm">{{ quiz.title }}</h1>
+<section class="k-stats">
+  <div class="k-stat"><div class="k-stat-label">Score</div><div class="k-stat-value">{{ attempt.score|floatformat:"-2" }} / {{ total }}</div></div>
+  {% if role == 'instructor' %}<div class="k-stat"><div class="k-stat-label">Student</div><div class="k-stat-value k-stat-text">{{ attempt.student.name }}</div></div>{% endif %}
+  <div class="k-stat"><div class="k-stat-label">Submitted</div><div class="k-stat-value k-stat-text">{{ attempt.submitted_at|date:"d M Y, H:i" }}</div></div>
+</section>
+
+<h2 class="k-section-title">Answers</h2>
+{% for row in rows %}
+  <section class="k-panel k-section">
+    <div class="k-panel-head">
+      <h3 class="k-panel-title">{{ forloop.counter }}. {{ row.question.text }}</h3>
+      {% if row.is_right %}<span class="k-badge k-badge-success">Correct</span>{% else %}<span class="k-badge k-badge-error">Incorrect</span>{% endif %}
+    </div>
+    <ul class="k-list">
+      <li><span>Your answer</span><span>{% if row.chosen %}{{ row.chosen.text }}{% else %}No answer{% endif %}</span></li>
+      {% if not row.is_right %}<li><span>Correct answer</span><span>{{ row.correct.text }}</span></li>{% endif %}
+    </ul>
+  </section>
+{% endfor %}
+
+<div class="k-actions">
+  <a class="k-btn k-btn-secondary" href="{% url 'quiz_list' course.code %}">Back to quizzes</a>
+  {% if can_retry %}<a class="k-btn k-btn-primary" href="{% url 'quiz_take' course.code quiz.id %}">Try again</a>{% endif %}
+</div>
+{% endblock %}

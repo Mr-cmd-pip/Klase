@@ -102,6 +102,9 @@
           <a href="{% url 'discussion' course.code %}" class="btn btn-outline-primary w-100 mb-2">
             <i class="bi bi-chat-right-dots"></i> Discussion
           </a>
+          <a href="{% url 'quiz_list' course.code %}" class="btn btn-outline-primary w-100 mb-2">
+            <i class="bi bi-patch-question"></i> Quizzes
+          </a>
           <a href="{% url 'withdraw_course' course.code %}" class="btn btn-outline-danger w-100">
             <i class="bi bi-x-circle"></i> Withdraw from Course
           </a>

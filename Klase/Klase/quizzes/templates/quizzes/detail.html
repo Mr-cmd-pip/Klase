@@ -1,0 +1,75 @@
+{% extends 'quizzes/base.html' %}
+{% block quiz_content %}
+<div class="k-page-head">
+  <div>
+    <h1 class="k-title k-title-sm">{{ quiz.title }}</h1>
+    <p class="k-meta">
+      {% if quiz.published %}<span class="k-badge k-badge-success">Published</span>{% else %}<span class="k-badge">Draft</span>{% endif %}
+      {{ questions|length }} question{{ questions|length|pluralize }} &middot; {{ quiz.total_points }} point{{ quiz.total_points|pluralize }}
+      &middot; {% if quiz.time_limit_minutes %}{{ quiz.time_limit_minutes }} min{% else %}no time limit{% endif %}
+      &middot; {{ quiz.max_attempts }} attempt{{ quiz.max_attempts|pluralize }}
+    </p>
+  </div>
+  <div class="k-actions">
+    <a class="k-btn k-btn-secondary" href="{% url 'quiz_results' course.code quiz.id %}">Results ({{ attempt_count }})</a>
+    <form method="post" action="{% url 'quiz_publish' course.code quiz.id %}">{% csrf_token %}
+      <button class="k-btn k-btn-primary" type="submit">{% if quiz.published %}Unpublish{% else %}Publish{% endif %}</button></form>
+    <form method="post" action="{% url 'quiz_delete' course.code quiz.id %}" onsubmit="return confirm('Delete this quiz and all attempts?');">{% csrf_token %}
+      <button class="k-btn k-btn-danger" type="submit">Delete</button></form>
+  </div>
+</div>
+{% if quiz.instructions %}<p>{{ quiz.instructions }}</p>{% endif %}
+
+<h2 class="k-section-title">Questions</h2>
+{% for question in questions %}
+  <section class="k-panel k-section">
+    <div class="k-panel-head">
+      <h3 class="k-panel-title">{{ forloop.counter }}. {{ question.text }}</h3>
+      <span class="k-badge k-badge-primary">{{ question.points }} pt{{ question.points|pluralize }}</span>
+    </div>
+    <ul class="k-list">
+      {% for choice in question.choices.all %}
+        <li><span>{{ choice.text }}</span>{% if choice.is_correct %}<span class="k-badge k-badge-success">Correct</span>{% endif %}</li>
+      {% endfor %}
+    </ul>
+    {% if not attempt_count and not quiz.attempts.exists %}
+    <div class="k-panel-body">
+      <form method="post" action="{% url 'question_delete' course.code quiz.id question.id %}" onsubmit="return confirm('Remove this question?');">{% csrf_token %}
+        <button class="k-btn k-btn-secondary k-btn-sm" type="submit">Remove question</button></form>
+    </div>
+    {% endif %}
+  </section>
+{% empty %}
+  <p class="k-empty">No questions yet. Add the first one below.</p>
+{% endfor %}
+
+<h2 class="k-section-title">Add a question</h2>
+<form method="post" class="k-form k-panel k-section">
+  {% csrf_token %}
+  <div class="k-panel-body k-form-body">
+    {% for field in form %}
+      <div class="k-field" data-field="{{ field.name }}">
+        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }}
+        {% if field.help_text %}<small class="k-help">{{ field.help_text }}</small>{% endif %}
+        {% for e in field.errors %}<p class="k-error">{{ e }}</p>{% endfor %}
+      </div>
+    {% endfor %}
+    <div class="k-actions"><button type="submit" class="k-btn k-btn-primary">Add question</button></div>
+  </div>
+</form>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  (function () {
+    var kind = document.getElementById('id_kind');
+    function sync() {
+      var tf = kind.value === 'tf';
+      document.querySelectorAll('[data-field="choices"],[data-field="correct"]').forEach(function (el) { el.hidden = tf; });
+      document.querySelector('[data-field="correct_tf"]').hidden = !tf;
+    }
+    kind.addEventListener('change', sync); sync();
+  })();
+</script>
+{% endblock %}
