@@ -132,3 +132,79 @@ class ReportsTests(AdminAreaTests):
         Student.objects.all().delete(); Instructor.objects.all().delete(); Course.objects.all().delete()
         self.client.force_login(self.admin)
         self.assertEqual(self.client.get("/manage/reports/").status_code, 200)
+
+
+class CoursesAdminTests(AdminAreaTests):
+    def setUp(self):
+        super().setUp()
+        self.course = Course.objects.get(code=1)
+        self.empty = Course.objects.create(code=2, title="Orphan", studentKey=3, InstructorKey=4)
+        self.urls += ["/manage/courses/", "/manage/courses/1/"]
+
+    def test_changes_are_refused_for_everyone_but_staff(self):
+        other = Instructor.objects.create(name="Oto", email="o@x.edu", password="x")
+        post_urls = [("/manage/courses/1/instructor/", {"instructor_id": str(other.pk)}),
+                     ("/manage/courses/1/unenrol/", {"student_id": str(self.sam.pk)})]
+
+        def attempt():
+            for url, data in post_urls:
+                self.assertRedirects(self.client.post(url, data), "/manage/login/", fetch_redirect_response=False, msg_prefix=url)
+            self.course.refresh_from_db()
+            self.assertEqual(self.course.Instructor, self.ins)
+            self.assertEqual(self.course.students.count(), 1)
+        attempt()  # anonymous
+        self.session_as_student(); attempt()
+        self.client.cookies.clear(); self.session_as_instructor(); attempt()
+        self.client.cookies.clear(); self.client.force_login(self.plain_user); attempt()
+
+    def test_list_search_and_filters(self):
+        self.client.force_login(self.admin)
+        names = lambda qs: [c.title for c in self.client.get("/manage/courses/" + qs).context["page"]]
+        self.assertEqual(names(""), ["DB", "Orphan"])
+        self.assertEqual(names("?q=orph"), ["Orphan"])
+        self.assertEqual(names("?q=1"), ["DB"])  # by code
+        self.assertEqual(names("?filter=no_instructor"), ["Orphan"])
+        self.assertEqual(names("?filter=no_students"), ["Orphan"])
+
+    def test_assign_change_and_unassign_instructor_with_history(self):
+        self.client.force_login(self.admin)
+        r = self.client.post("/manage/courses/2/instructor/", {"instructor_id": str(self.ins.pk)})
+        self.assertRedirects(r, "/manage/courses/2/")
+        self.empty.refresh_from_db()
+        self.assertEqual(self.empty.Instructor, self.ins)
+        self.client.post("/manage/courses/2/instructor/", {"instructor_id": ""})
+        self.empty.refresh_from_db()
+        self.assertIsNone(self.empty.Instructor)
+        self.client.post("/manage/courses/2/instructor/", {"instructor_id": ""})  # no change, no new entry
+        from django.contrib.admin.models import LogEntry
+        entries = list(LogEntry.objects.filter(object_id="2").order_by("id"))
+        self.assertEqual(len(entries), 2)
+        self.assertEqual(entries[0].user, self.admin)
+        self.assertIn("none to Ines", entries[0].change_message)
+        self.assertIn("Ines to none", entries[1].change_message)
+
+    def test_bad_instructor_id_changes_nothing(self):
+        self.client.force_login(self.admin)
+        self.assertEqual(self.client.post("/manage/courses/1/instructor/", {"instructor_id": "not-a-uuid"}).status_code, 404)
+        self.assertEqual(self.client.post("/manage/courses/1/instructor/", {"instructor_id": "00000000-0000-0000-0000-000000000000"}).status_code, 404)
+        self.course.refresh_from_db()
+        self.assertEqual(self.course.Instructor, self.ins)
+
+    def test_unenrol_keeps_submissions_and_ignores_non_members(self):
+        import datetime
+        from main.models import Assignment, Submission
+        a = Assignment.objects.create(course_code=self.course, title="Lab", description="d", deadline=datetime.datetime.now(), marks=5)
+        Submission.objects.create(assignment=a, student=self.sam, file="x")
+        self.client.force_login(self.admin)
+        pat = Student.objects.get(name="Pat")  # not enrolled
+        self.assertEqual(self.client.post("/manage/courses/1/unenrol/", {"student_id": str(pat.pk)}).status_code, 404)
+        self.assertEqual(self.course.students.count(), 1)
+        self.client.post("/manage/courses/1/unenrol/", {"student_id": str(self.sam.pk)})
+        self.assertEqual(self.course.students.count(), 0)
+        self.assertEqual(Submission.objects.count(), 1)
+        self.assertEqual(self.client.get("/manage/courses/999/").status_code, 404)
+
+    def test_get_never_changes_anything(self):
+        self.client.force_login(self.admin)
+        self.assertEqual(self.client.get("/manage/courses/1/instructor/").status_code, 405)
+        self.assertEqual(self.client.get("/manage/courses/1/unenrol/").status_code, 405)
