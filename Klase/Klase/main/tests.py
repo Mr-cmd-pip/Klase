@@ -311,3 +311,59 @@ class MajorFixTests(QAFixtures):
         self.client.post("/changePhotoInstructor/", {"photo": SimpleUploadedFile("a.exe", b"MZ")})
         self.owner.refresh_from_db()
         self.assertNotIn("a.exe", self.owner.photo.name)
+
+
+class PostOnlyDeleteTests(QAFixtures):
+    """Links that delete data must not work on a plain GET (cross-site image tags, prefetchers)."""
+
+    def setUp(self):
+        super().setUp()
+        from .models import Announcement, Material
+        self.ann = Announcement.objects.create(course_code=self.course, description="Hello")
+        self.mat = Material.objects.create(course_code=self.course, description="Notes")
+        self.urls = {
+            "course": "/deleteCourse/7/",
+            "announcement": f"/announcement/7/{self.ann.id}/",
+            "material": f"/course-material/7/{self.mat.id}/",
+        }
+
+    def exists(self):
+        from .models import Announcement, Material
+        return (Course.objects.filter(code=7).exists(), Announcement.objects.filter(id=self.ann.id).exists(),
+                Material.objects.filter(id=self.mat.id).exists())
+
+    def test_get_is_refused_and_deletes_nothing(self):
+        self.as_instructor(self.owner)
+        for name, url in self.urls.items():
+            self.assertEqual(self.client.get(url).status_code, 405, name)
+        self.assertEqual(self.exists(), (True, True, True))
+
+    def test_another_instructor_cannot_delete_even_with_post(self):
+        self.as_instructor(self.other)
+        for url in self.urls.values():
+            self.client.post(url)
+        self.assertEqual(self.exists(), (True, True, True))
+
+    def test_owner_deletes_with_post(self):
+        self.as_instructor(self.owner)
+        self.client.post(self.urls["material"])
+        self.client.post(self.urls["announcement"])
+        self.assertEqual(self.exists(), (True, False, False))
+        self.client.post(self.urls["course"])
+        self.assertFalse(Course.objects.filter(code=7).exists())
+
+    def test_missing_material_is_a_404_not_a_crash(self):
+        self.as_instructor(self.owner)
+        self.assertEqual(self.client.post("/course-material/7/99999/").status_code, 404)
+
+    def test_pages_render_delete_buttons_as_csrf_forms(self):
+        self.as_instructor(self.owner)
+        r = self.client.get("/instructor/7/")
+        for name in ("deleteAnnouncement", "deleteCourseMaterial"):
+            self.assertNotContains(r, f'<a href="/{name}')
+        body = r.content.decode()
+        self.assertIn(f'action="{self.urls["announcement"]}"', body)
+        self.assertIn(f'action="{self.urls["material"]}"', body)
+        self.assertNotIn(f'href="{self.urls["announcement"]}"', body)
+        self.assertNotIn(f'href="{self.urls["material"]}"', body)
+        self.assertIn('id="confirmDelete"', self.client.get("/instructorCourses/").content.decode())

@@ -41,6 +41,7 @@ def is_instructor_authorised(request, code):
     else:
         return False
 
+@require_POST
 def deleteCourse(request, code):
     if request.session.get('instructor_email'):
         try:
@@ -326,6 +327,7 @@ def addAnnouncement(request, code):
         return redirect('std_login')
 
 
+@require_POST
 def deleteAnnouncement(request, code, id):
     if is_instructor_authorised(request, code):
         try:
@@ -625,11 +627,10 @@ def addCourseMaterial(request, code):
         return redirect('std_login')
 
 
+@require_POST
 def deleteCourseMaterial(request, code, id):
     if is_instructor_authorised(request, code):
-        course = Course.objects.get(code=code)
-        course_material = Material.objects.get(course_code=course, id=id)
-        course_material.delete()
+        get_object_or_404(Material, course_code__code=code, id=id).delete()
         messages.warning(request, 'Course material deleted')
         return redirect('/instructor/' + str(code))
     else:
