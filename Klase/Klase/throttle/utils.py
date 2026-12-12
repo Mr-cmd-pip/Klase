@@ -35,10 +35,10 @@ def message(seconds):
     return f'Too many failed attempts. Try again in {minutes} minute{"s" if minutes != 1 else ""}.'
 
 
-# --- admin sign-in -------------------------------------------------------------------------------------------
+# --- sign-in counters ----------------------------------------------------------------------------------------
 # Three counters, so one person cannot lock a real admin out from elsewhere (key 1 is per username AND address),
 # and one address cannot spray many usernames (key 2) or one username across many addresses (key 3).
-ADMIN_USER_LIMIT = 30
+USER_LIMIT = 30  # failures for one username across all addresses
 AUDIT_KEEP = datetime.timedelta(days=90)
 
 
@@ -51,14 +51,23 @@ def client_ip(request):
     return request.META.get('REMOTE_ADDR', '')[:45]
 
 
-def admin_keys(username, ip):
+def login_keys(scope, identifier, ip, ip_limit):
     """[(key, limit), ...] - the first one is the only one a successful login clears."""
-    return [(key_for('admin', f'{username}|{ip}'), LIMIT),
-            (key_for('admin-ip', ip), settings.ADMIN_LOGIN_IP_LIMIT),
-            (key_for('admin-user', username), ADMIN_USER_LIMIT)]
+    return [(key_for(scope, f'{identifier}|{ip}'), LIMIT),
+            (key_for(f'{scope}-ip', ip), ip_limit),
+            (key_for(f'{scope}-user', identifier), USER_LIMIT)]
 
 
-def admin_wait(keys):
+def admin_keys(username, ip):
+    return login_keys('admin', username, ip, settings.ADMIN_LOGIN_IP_LIMIT)
+
+
+def user_keys(email, ip):
+    """Student and instructor sign-in. Per-address limit is higher than the admin one: a school can share one address."""
+    return login_keys('login', email, ip, settings.LOGIN_IP_LIMIT)
+
+
+def longest_wait(keys):
     return max((blocked_for(k, lim) for k, lim in keys), default=0)
 
 

@@ -72,7 +72,7 @@ def admin_login(request):
     if request.method == 'POST':
         username = request.POST.get('username', '')
         keys = throttle.admin_keys(username, throttle.client_ip(request))
-        locked_for = throttle.admin_wait(keys)
+        locked_for = throttle.longest_wait(keys)
         if locked_for:
             lock_message = throttle.message(locked_for)
             form = StaffLoginForm(request, initial={'username': username})  # fresh form: do not even check the password while blocked

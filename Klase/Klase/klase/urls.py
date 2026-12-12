@@ -18,6 +18,8 @@ from django.contrib import admin
 from django.urls import path, include
 from django.conf import settings
 from django.conf.urls.static import static
+from django.templatetags.static import static as static_url
+from django.views.generic import RedirectView
 from main import views, error_pages
 from froala_editor import views as froala_views
 
@@ -28,6 +30,7 @@ admin.site.index_title = "Welcome to klase Administration Portal"
 
 
 urlpatterns = [
+    path('favicon.ico', RedirectView.as_view(url=static_url('images/figma/logo.svg'), permanent=True)),  # browsers ask for this on pages without an icon link
     path('admin/', admin.site.urls, name='admin'),
     path('student/', views.guestStudent, name='guestStudent'),
     path('teacher/', views.guestInstructor, name='guestInstructor'),

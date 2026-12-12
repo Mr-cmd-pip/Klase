@@ -51,11 +51,12 @@ def group_list(request):
         'student': student, 'form': form, 'groups': student.study_groups.all()})
 
 
-@require_POST
 def group_join(request):
     student = _student(request)
     if not student:
         return redirect('std_login')
+    if request.method != 'POST':  # a bookmarked or mistyped link lands back on the list, not on an error page
+        return redirect('group_list')
     code = request.POST.get('code', '').strip()
     group = Group.objects.filter(code=code).first() if code else None
     if group is None:
