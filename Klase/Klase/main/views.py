@@ -79,11 +79,11 @@ def std_login(request):
             student = Student.objects.filter(email=email).first()
             instructor = Instructor.objects.filter(email=email).first()
 
-            if student and (check_password(password, student.password) or password == student.password):
+            if student and check_password(password, student.password):
                 request.session['student_email'] = email
                 request.session['student_id'] = str(student.student_id)  # Convert UUID to string
                 return redirect('myCourses')
-            elif instructor and (check_password(password, instructor.password) or password == instructor.password):
+            elif instructor and check_password(password, instructor.password):
                 request.session['instructor_email'] = email
                 request.session['instructor_id'] = str(instructor.instructor_id)  # Convert UUID to string
                 print(f"Instructor Email: {email}")
@@ -763,7 +763,7 @@ def changePassword(request):
         student = Student.objects.get(
             student_id=request.session['student_id'])
         if request.method == 'POST':
-            if student.password == request.POST['oldPassword']:
+            if check_password(request.POST['oldPassword'], student.password):
                 # New and confirm password check is done in the client side
                 student.password = request.POST['newPassword']
                 student.save()
@@ -784,7 +784,7 @@ def changePasswordInstructor(request):
         instructor = Instructor.objects.get(
             instructor_id=request.session['instructor_id'])
         if request.method == 'POST':
-            if instructor.password == request.POST['oldPassword']:
+            if check_password(request.POST['oldPassword'], instructor.password):
                 # New and confirm password check is done in the client side
                 instructor.password = request.POST['newPassword']
                 instructor.save()
