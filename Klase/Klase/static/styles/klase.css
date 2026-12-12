@@ -506,3 +506,10 @@ dialog.k-modal .k-modal-actions { display: flex; justify-content: flex-end; gap:
 .k-flash-answer summary::-webkit-details-marker { display: none; }
 .k-flash-answer[open] summary { display: none; }
 .k-flash-answer .k-flash-label { margin-top: 4px; }
+
+/* ---- study groups ---- */
+.k-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 0 24px; }
+.k-two-wide { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+@media (max-width: 800px) { .k-two-wide { grid-template-columns: minmax(0, 1fr); } }
+.k-code { font: 600 1.25rem/1.3 ui-monospace, monospace; letter-spacing: .04em; margin: 0 0 8px; overflow-wrap: anywhere; }
+.k-post-body { margin: 0; overflow-wrap: anywhere; }
