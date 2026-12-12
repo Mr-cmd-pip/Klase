@@ -651,3 +651,9 @@ a.k-row-title:hover { color: var(--k-primary); }
 .k-userline small { font: 400 12px/16px var(--k-font); color: var(--k-text-muted); }
 .k-panel .k-list li { padding: 14px 20px; }
 .k-section-title + .k-table-wrap, .k-section-title + .k-panel { margin-top: 12px; }
+
+/* study tools (Figma Planner/Flashcards/Study groups) */
+.k-card-head { background: transparent; border-bottom: 0; padding: 20px 20px 0; min-height: 0; font: 600 18px/26px var(--k-font); }
+.k-card-body { padding: 12px 20px 20px; }
+.k-card-body .k-btn { height: 44px; min-height: 44px; font-size: 14px; }
+.k-section + .k-empty { margin-top: 16px; }

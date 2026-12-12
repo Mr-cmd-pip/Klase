@@ -1,6 +1,7 @@
 {% extends 'flashcards/base.html' %}
 {% block content %}
-<h1 class="k-title k-title-sm">Flashcards</h1>
+<div class="k-pagehead"><div><h1>Flashcards</h1><p>Review a little each day to remember more.</p></div></div>
+{% include 'partials/study_tabs.html' with active='flashcards' %}
 <form method="post" class="k-panel k-section">
   {% csrf_token %}
   <div class="k-panel-body k-task-fields">
@@ -19,7 +20,7 @@
             <div class="k-progress" role="progressbar" aria-valuemin="0" aria-valuemax="{{ deck.total }}" aria-valuenow="{{ deck.known_count }}" aria-label="Cards known">
               <span style="width: {% if deck.total %}{% widthratio deck.known_count deck.total 100 %}{% else %}0{% endif %}%"></span>
             </div>
-            <span class="k-stat-note">{{ deck.known_count }} of {{ deck.total }} card{{ deck.total|pluralize }} known</span>
+            <span class="k-stat-note">{{ deck.known_count }} of {{ deck.total }} card{{ deck.total|pluralize }} known{% if deck.total %} &middot; Mastery {% widthratio deck.known_count deck.total 100 %}%{% endif %}</span>
           </div>
           <div class="k-actions">
             {% if deck.total %}<a class="k-btn k-btn-primary" href="{% url 'study' deck.id %}">Study</a>{% endif %}
