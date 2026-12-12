@@ -139,3 +139,37 @@ class QuizTests(TestCase):
         self.as_instructor()
         for url in ("/quizzes/1/", "/quizzes/1/new/", base, f"{base}results/", f"{base}attempt/{a.id}/"):
             self.assertContains(self.client.get(url), "k-sidebar")
+
+
+class QuizOverviewTests(QuizTests):
+    def url(self, quiz=None):
+        return "/quizzes/%s/%s/overview/" % (self.course.code, (quiz or self.quiz).id)
+
+    def test_overview_shows_details_and_does_not_start_an_attempt(self):
+        self.as_student()
+        before = Attempt.objects.count()
+        r = self.client.get(self.url())
+        self.assertEqual(r.status_code, 200)
+        self.assertContains(r, "Before you start")
+        self.assertContains(r, "Start quiz")
+        self.assertContains(r, "Not started")
+        self.assertEqual(Attempt.objects.count(), before)  # only Start creates an attempt
+
+    def test_overview_denied_for_instructor_draft_and_outsiders(self):
+        self.as_instructor()
+        self.assertEqual(self.client.get(self.url()).status_code, 302)
+        self.client.cookies.clear()
+        self.as_student()
+        draft = Quiz.objects.create(course=self.course, title="Draft", published=False)
+        self.assertEqual(self.client.get(self.url(draft)).status_code, 404)
+        self.client.cookies.clear()
+        self.assertEqual(self.client.get(self.url()).status_code, 302)
+
+    def test_no_attempts_left_has_no_start_button(self):
+        self.as_student()
+        for _ in range(self.quiz.max_attempts):
+            Attempt.objects.create(quiz=self.quiz, student=self.stu).finish({})
+        r = self.client.get(self.url())
+        self.assertContains(r, "No attempts left")
+        self.assertNotContains(r, "Start quiz")
+        self.assertNotContains(r, "Retry quiz")

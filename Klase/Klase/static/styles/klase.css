@@ -843,3 +843,13 @@ body.lp { background: var(--k-bg); font-family: var(--k-font); color: var(--k-te
 .k-pager { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin: 24px 0; }
 .k-page { min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--k-border); border-radius: 12px; background: var(--k-surface); color: var(--k-text); font-weight: 500; text-decoration: none; }
 .k-page.is-current { background: var(--k-primary); border-color: var(--k-primary); color: #fff; }
+
+/* Quiz overview */
+.k-bullets { margin: 0; padding: 0 20px 20px 40px; display: grid; gap: 12px; }
+.k-bullets li::marker { color: var(--k-primary); }
+.k-details { margin: 0; padding: 0 20px; }
+.k-details > div { display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; border-top: 1px solid var(--k-border); font-size: 14px; }
+.k-details > div:first-child { border-top: 0; }
+.k-details dt { color: var(--k-text-soft); font-weight: 400; }
+.k-details dd { margin: 0; font-weight: 600; }
+.k-panel-foot { padding: 12px 20px 20px; }
