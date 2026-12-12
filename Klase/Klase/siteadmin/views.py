@@ -42,10 +42,15 @@ def staff_required(view):
 
 
 class StaffLoginForm(AuthenticationForm):
+    # One message for a wrong password, an unknown username and a non-admin account, so the page never confirms a valid login.
+    error_messages = {**AuthenticationForm.error_messages, 'invalid_login': 'Username or password is incorrect.'}
+    not_staff = False  # lets the view record the real reason in the audit log
+
     def confirm_login_allowed(self, user):
         super().confirm_login_allowed(user)
         if not user.is_staff:
-            raise forms.ValidationError('This account is not an administrator.', code='not_staff')
+            self.not_staff = True
+            raise forms.ValidationError(self.error_messages['invalid_login'], code='invalid_login')
 
 
 def admin_login(request):
