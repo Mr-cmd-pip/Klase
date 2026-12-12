@@ -1,0 +1,49 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Klase{% endblock %}</title>
+    <link rel="icon" type="image/svg+xml" href="{% static 'images/figma/logo.svg' %}">
+    <link rel="stylesheet" href="{% static 'styles/klase.css' %}">
+</head>
+<body class="k-body k-auth2">
+    <main class="k-auth2-grid">
+        <section class="k-auth2-form">
+            <a class="k-auth2-logo" href="{% url 'landing' %}"><img src="{% static 'images/figma/logo.svg' %}" alt="" width="36" height="36">Klase</a>
+            <div class="k-auth2-center">
+                <form class="k-auth2-card" method="POST" action="{% block action %}{% endblock %}" novalidate>
+                    {% csrf_token %}
+                    {% block form %}{% endblock %}
+                </form>
+            </div>
+            <p class="k-auth2-copy">&copy; 2026 Klase</p>
+        </section>
+        <aside class="k-auth2-brand" aria-hidden="true">
+            <h2>One calm place for everything class-related.</h2>
+            <ul>
+                <li>See what is due in one list</li>
+                <li>Take quizzes and track your grades</li>
+                <li>Study with flashcards, a planner and groups</li>
+            </ul>
+        </aside>
+    </main>
+    <script>
+        var form = document.querySelector('form');
+        form.addEventListener('submit', function (e) {
+            var b = e.target.querySelector('.k-submit');
+            if (!e.defaultPrevented) setTimeout(function () { b.classList.add('is-loading'); b.setAttribute('aria-busy', 'true'); });
+        });
+        document.querySelectorAll('[data-toggle-password]').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                var input = document.getElementById(btn.dataset.togglePassword);
+                var show = input.type === 'password';
+                input.type = show ? 'text' : 'password';
+                btn.textContent = show ? 'Hide' : 'Show';
+                btn.setAttribute('aria-pressed', show);
+            });
+        });
+    </script>
+</body>
+</html>
