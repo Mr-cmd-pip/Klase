@@ -68,14 +68,14 @@ def admin_login(request):
     if request.user.is_authenticated and request.user.is_staff:
         return redirect('siteadmin_users')
     form = StaffLoginForm(request, data=request.POST or None)
-    locked_for, notice = 0, None
+    locked_for, lock_message, notice = 0, None, None
     if request.method == 'POST':
         username = request.POST.get('username', '')
         keys = throttle.admin_keys(username, throttle.client_ip(request))
         locked_for = throttle.admin_wait(keys)
         if locked_for:
-            form.errors  # populate, then add the lock-out message
-            form.add_error(None, throttle.message(locked_for))
+            lock_message = throttle.message(locked_for)
+            form = StaffLoginForm(request, initial={'username': username})  # fresh form: do not even check the password while blocked
             throttle.log_admin_event(request, username, AdminLoginEvent.LOCKED)
         elif form.is_valid():
             throttle.clear(keys[0][0])
@@ -93,7 +93,7 @@ def admin_login(request):
             throttle.log_admin_event(request, username, AdminLoginEvent.NOT_ADMIN if form.not_staff else AdminLoginEvent.FAILED)
     if request.method == 'GET' and request.GET.get('expired'):
         notice = f'Your session ended, usually after {settings.ADMIN_IDLE_MINUTES} minutes of inactivity. Please sign in again.'
-    response = render(request, 'siteadmin/login.html', {'form': form, 'locked_for': locked_for, 'notice': notice})
+    response = render(request, 'siteadmin/login.html', {'form': form, 'locked_for': locked_for, 'lock_message': lock_message, 'notice': notice})
     if notice:
         response.delete_cookie(SEEN_COOKIE)
     return response

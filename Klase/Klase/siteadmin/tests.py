@@ -499,6 +499,16 @@ class AdminLoginHardeningTests(TestCase):
             self.attempt("boss", "x", ip=f"192.0.2.{i + 1}")
         self.assertContains(self.attempt("boss", "adm-pass-1", ip="192.0.2.200"), "Too many failed attempts")
 
+    def test_locked_page_shows_only_the_lockout_message(self):
+        for _ in range(5):
+            self.attempt("boss", "wrong")
+        r = self.attempt("boss", "adm-pass-1")  # even the right password is refused while blocked
+        self.assertContains(r, "Too many failed attempts")
+        self.assertNotContains(r, "Username or password is incorrect.")
+        self.assertContains(r, 'value="boss"')
+        self.assertContains(r, "disabled")
+        self.assertNotIn("_auth_user_id", self.client.session)
+
     def test_locked_attempts_are_logged_once_a_minute(self):
         for _ in range(5):
             self.attempt("boss", "wrong")
