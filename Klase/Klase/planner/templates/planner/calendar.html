@@ -1,0 +1,44 @@
+{% extends 'index.html' %}
+{% block title %}Calendar | Klase{% endblock title %}
+{% block profile %}{% url 'profile' student.email %}{% endblock %}
+{% block user %}{{ student.name }}{% endblock user %}
+{% block allCourses %}{% url 'courses' %}{% endblock %}
+{% block courses %}{% url 'myCourses' %}{% endblock %}
+
+{% block content %}
+<div class="k-pagehead">
+  <div><h1>Calendar</h1><p>Assignment deadlines and your own study tasks.</p></div>
+  <a class="k-btn k-btn-primary" href="{% url 'planner' %}">+ Add task</a>
+</div>
+
+<div class="k-cal-bar">
+  <a class="k-btn k-btn-secondary" href="?m={{ prev }}" aria-label="Previous month">&lsaquo;</a>
+  <a class="k-btn k-btn-secondary" href="?m={{ next }}" aria-label="Next month">&rsaquo;</a>
+  <a class="k-btn k-btn-secondary" href="{% url 'calendar' %}">Today</a>
+  <h2 class="k-cal-title">{{ title|date:"F Y" }}</h2>
+</div>
+
+<div class="k-cal-layout">
+  <aside class="k-panel k-cal-side" aria-label="My calendars">
+    <div class="k-panel-head"><h2 class="k-panel-title">My calendars</h2></div>
+    <ul class="k-cal-key">
+      {% for c, i in courses %}<li><span class="k-cal-dot k-cal-c{{ i }}"></span>{{ c.title }}</li>{% endfor %}
+      <li><span class="k-cal-dot k-cal-c4"></span>Personal</li>
+    </ul>
+  </aside>
+  <div class="k-cal">
+    <div class="k-cal-row k-cal-head">{% for d in "SMTWTFS" %}<div>{{ d }}</div>{% endfor %}</div>
+    {% for week in grid %}
+    <div class="k-cal-row">
+      {% for day in week %}
+      <div class="k-cal-day{% if day.other %} is-other{% endif %}">
+        <span class="k-cal-num{% if day.today %} is-today{% endif %}">{{ day.date.day }}</span>
+        {% for e in day.events %}<a class="k-cal-ev k-cal-c{{ e.color }}" href="{{ e.url }}">{{ e.label }}</a>{% endfor %}
+        {% if day.more %}<span class="k-cal-more">+{{ day.more }} more</span>{% endif %}
+      </div>
+      {% endfor %}
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

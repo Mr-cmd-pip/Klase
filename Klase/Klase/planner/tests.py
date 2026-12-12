@@ -60,3 +60,36 @@ class PlannerTests(TestCase):
     def test_requires_student_login(self):
         self.client.cookies.clear()
         self.assertEqual(self.client.get("/planner/").status_code, 302)
+
+
+class CalendarTests(PlannerTests):
+    def test_requires_student_login(self):
+        self.client.cookies.clear()
+        self.assertEqual(self.client.get("/calendar/").status_code, 302)
+
+    def test_month_shows_my_deadlines_and_tasks_only(self):
+        due = self.soon.deadline.strftime("%Y-%m")
+        Task.objects.create(student=self.sam, title="Read ch4", due=self.soon.deadline.date())
+        Task.objects.create(student=self.pat, title="Pat secret", due=self.soon.deadline.date())
+        r = self.client.get("/calendar/?m=" + due)
+        self.assertContains(r, "Due: Soon lab")
+        self.assertContains(r, "Read ch4")
+        self.assertNotContains(r, "Not mine")
+        self.assertNotContains(r, "Pat secret")
+
+    def test_bad_month_falls_back_to_today_and_navigation_wraps(self):
+        r = self.client.get("/calendar/?m=garbage")
+        self.assertEqual(r.status_code, 200)
+        today = datetime.date.today()
+        self.assertEqual(r.context["title"], today.replace(day=1))
+        r = self.client.get("/calendar/?m=2026-12")
+        self.assertEqual((r.context["prev"], r.context["next"]), ("2026-11", "2027-01"))
+        r = self.client.get("/calendar/?m=2026-01")
+        self.assertEqual(r.context["prev"], "2025-12")
+
+    def test_more_link_when_over_three_events(self):
+        day = self.soon.deadline.date()
+        for i in range(4):
+            Task.objects.create(student=self.sam, title="t%d" % i, due=day)
+        r = self.client.get("/calendar/?m=" + day.strftime("%Y-%m"))
+        self.assertContains(r, "more")
