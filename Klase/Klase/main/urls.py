@@ -1,9 +1,11 @@
 from django.urls import path
-from . import views
+from . import notifications, views
 
 urlpatterns = [
     path('', views.landing, name='landing'),
     path('my/', views.myCourses, name='myCourses'),
+    path('notifications/', notifications.notifications, name='notifications'),
+    path('notifications/read/', notifications.notifications_read, name='notifications_read'),
     path('register/', views.register, name='register'),
     path('instructorCourses/', views.instructorCourses, name='instructorCourses'),
     path('login/', views.std_login, name='std_login'),

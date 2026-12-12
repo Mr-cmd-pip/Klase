@@ -1,0 +1,1 @@
+{% load custom_filters %}<li><a class="k-notif{% if n.unread %} is-unread{% endif %}" href="{{ n.url }}"><span><b>{{ n.title }}</b><br><small>{{ n.detail }}</small><br><small>{{ n.when|ago }}</small></span>{% if n.unread %}<span class="k-notif-dot" role="img" aria-label="Unread"></span>{% endif %}</a></li>

@@ -829,3 +829,10 @@ body.lp { background: var(--k-bg); font-family: var(--k-font); color: var(--k-te
 .k-cal-c0 { background: #d9f2e3; } .k-cal-c1 { background: #e5defc; } .k-cal-c2 { background: #ffe4c7; } .k-cal-c3 { background: #d6e8fb; } .k-cal-c4 { background: #fdf0b8; }
 .k-cal-dot.k-cal-c0 { background: #2f9e62; } .k-cal-dot.k-cal-c1 { background: #6d4fd8; } .k-cal-dot.k-cal-c2 { background: #d9822b; } .k-cal-dot.k-cal-c3 { background: #2f7fd1; } .k-cal-dot.k-cal-c4 { background: #b99a1d; }
 @media (max-width: 640px) { .k-cal-day { min-height: 72px; padding: 4px; } .k-cal-ev { font-size: 11px; padding: 1px 4px; } }
+
+/* Notifications */
+.k-list a.k-notif { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; width: 100%; color: var(--k-text); text-decoration: none; font-weight: 500; }
+.k-notif small { color: var(--k-text-soft); font-weight: 400; }
+.k-list a.k-notif.is-unread { font-weight: 600; }
+.k-notif-dot { flex: 0 0 8px; width: 8px; height: 8px; margin-top: 6px; border-radius: 50%; background: var(--k-primary); }
+.k-panel .k-list li:has(.k-notif.is-unread) { background: var(--k-primary-tint); }
