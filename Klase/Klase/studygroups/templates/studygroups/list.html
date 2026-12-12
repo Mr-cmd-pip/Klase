@@ -1,0 +1,50 @@
+{% extends 'index.html' %}
+{% block title %}Study groups | Klase{% endblock title %}
+{% block profile %}{% url 'profile' student.email %}{% endblock %}
+{% block user %}{{ student.name }}{% endblock user %}
+{% block allCourses %}{% url 'courses' %}{% endblock %}
+{% block courses %}{% url 'myCourses' %}{% endblock %}
+
+{% block content %}
+<h1 class="k-title k-title-sm">Study groups</h1>
+{% if messages %}<div class="k-messages" role="status">{% for m in messages %}<p class="k-message k-message-{{ m.tags }}">{{ m }}</p>{% endfor %}</div>{% endif %}
+
+<div class="k-two">
+  <form method="post" class="k-panel k-section">
+    {% csrf_token %}
+    <div class="k-panel-head"><h2 class="k-panel-title">Start a group</h2></div>
+    <div class="k-panel-body k-form-body">
+      {% for field in form %}
+        <div class="k-field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% for e in field.errors %}<p class="k-error">{{ e }}</p>{% endfor %}</div>
+      {% endfor %}
+      <div class="k-actions"><button type="submit" class="k-btn k-btn-primary">Create group</button></div>
+    </div>
+  </form>
+  <form method="post" action="{% url 'group_join' %}" class="k-panel k-section">
+    {% csrf_token %}
+    <div class="k-panel-head"><h2 class="k-panel-title">Join with an invite code</h2></div>
+    <div class="k-panel-body k-form-body">
+      <div class="k-field"><label for="code">Invite code</label><input id="code" name="code" class="form-control" required autocomplete="off"></div>
+      <div class="k-actions"><button type="submit" class="k-btn k-btn-secondary">Join group</button></div>
+    </div>
+  </form>
+</div>
+
+<h2 class="k-section-title">My groups</h2>
+{% if groups %}
+  <div class="k-grid">
+    {% for g in groups %}
+      <article class="k-card">
+        <h3 class="k-card-head">{{ g.name }}</h3>
+        <div class="k-card-body">
+          <p class="k-desc">{{ g.description }}</p>
+          <p class="k-meta"><span class="k-badge k-badge-primary">{{ g.members.count }} member{{ g.members.count|pluralize }}</span></p>
+          <a class="k-btn k-btn-primary" href="{% url 'group_detail' g.id %}">Open</a>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+{% else %}
+  <p class="k-empty">You are not in a study group yet. Start one, or join with a code from a classmate.</p>
+{% endif %}
+{% endblock %}

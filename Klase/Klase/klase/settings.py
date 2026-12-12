@@ -49,6 +49,7 @@ INSTALLED_APPS = [
     'gradebook.apps.GradebookConfig',
     'planner.apps.PlannerConfig',
     'flashcards.apps.FlashcardsConfig',
+    'studygroups.apps.StudygroupsConfig',
     'django_cleanup.apps.CleanupConfig',
     'froala_editor',
 ]
