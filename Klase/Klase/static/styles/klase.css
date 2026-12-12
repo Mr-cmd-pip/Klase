@@ -657,3 +657,48 @@ a.k-row-title:hover { color: var(--k-primary); }
 .k-card-body { padding: 12px 20px 20px; }
 .k-card-body .k-btn { height: 44px; min-height: 44px; font-size: 14px; }
 .k-section + .k-empty { margin-top: 16px; }
+
+/* ---- auth (Figma: Log in / Sign up - Desktop, split screen) ---- */
+body.k-auth2 { background: var(--k-surface); }
+.k-auth2-grid { display: grid; grid-template-columns: minmax(0, 1fr) 640px; min-height: 100vh; }
+.k-auth2-form { display: flex; flex-direction: column; padding: 48px 64px; }
+.k-auth2-logo { display: inline-flex; align-items: center; gap: 10px; font: 700 24px/32px var(--k-font); color: var(--k-text); text-decoration: none; align-self: flex-start; }
+.k-auth2-center { flex: 1; display: flex; align-items: center; justify-content: center; padding: 32px 0; }
+.k-auth2-card { width: 400px; max-width: 100%; display: flex; flex-direction: column; gap: 20px; }
+.k-auth2-card h1 { margin: 0; font: 600 32px/40px var(--k-font); color: var(--k-text); }
+.k-auth2-sub { margin: -12px 0 4px; font: 400 16px/24px var(--k-font); color: var(--k-text-soft); }
+.k-auth2-field { display: flex; flex-direction: column; gap: 6px; }
+.k-auth2-field label { font: 500 14px/20px var(--k-font); color: var(--k-text); }
+.k-auth2-field input { width: 100%; height: 44px; padding: 0 16px; border: 1px solid var(--k-border); border-radius: 12px; background: var(--k-surface); font: 400 14px/22px var(--k-font); color: var(--k-text); }
+.k-auth2-field input::placeholder { color: var(--k-text-muted); }
+.k-auth2-field input:hover { border-color: #cbd5e1; }
+.k-auth2-field input:focus { outline: 0; border-color: var(--k-primary); box-shadow: 0 0 0 3px rgba(79,70,229,.2); }
+.k-auth2-field.has-error input { border-color: var(--k-danger); }
+.k-auth2-err { margin: 0; font: 400 12px/16px var(--k-font); color: var(--k-danger); }
+.k-auth2-pw { position: relative; }
+.k-auth2-pw input { padding-right: 64px; }
+.k-auth2-pw button { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); min-height: 44px; padding: 0 8px; border: 0; background: none; font: 500 14px var(--k-font); color: var(--k-primary); cursor: pointer; }
+.k-auth2-check { display: flex; align-items: center; gap: 8px; margin: 0; font: 400 14px/22px var(--k-font); color: var(--k-text-soft); cursor: pointer; }
+.k-auth2-check input { width: 20px; height: 20px; accent-color: var(--k-primary); }
+.k-auth2-alert { padding: 12px 16px; border: 1px solid var(--k-danger); border-radius: 12px; background: #fef8f8; color: var(--k-danger); font: 400 14px/22px var(--k-font); }
+.k-auth2-alert ul { margin: 0; padding-left: 18px; }
+.k-auth2-card .k-submit { display: flex; align-items: center; justify-content: center; position: relative; width: 100%; height: 44px; margin: 4px 0 0; padding: 0; border: 0; border-radius: 12px; background: var(--k-primary); color: #fff; font: 500 14px var(--k-font); cursor: pointer; }
+.k-auth2-card .k-submit:hover { background: var(--k-primary-hover); }
+.k-auth2-card .k-submit:focus-visible { outline: 3px solid rgba(79,70,229,.35); outline-offset: 2px; }
+.k-auth2-card .k-submit.is-loading { color: transparent; pointer-events: none; }
+.k-auth2-card .k-submit.is-loading::after { content: ""; position: absolute; inset: 0; margin: auto; width: 18px; height: 18px; border-radius: 50%; border: 2px solid #fff; border-right-color: transparent; animation: k-spin .7s linear infinite; }
+.k-auth2-alt { margin: 4px 0 0; text-align: center; font: 400 14px/22px var(--k-font); color: var(--k-text-soft); }
+.k-auth2-alt a { color: var(--k-primary); font-weight: 500; text-decoration: none; }
+.k-auth2-alt a:hover { text-decoration: underline; }
+.k-auth2-copy { margin: 0; font: 400 12px/16px var(--k-font); color: var(--k-text-muted); }
+.k-auth2-brand { display: flex; flex-direction: column; justify-content: center; gap: 32px; padding: 64px; background: var(--k-primary); color: #fff; }
+.k-auth2-brand h2 { margin: 0; max-width: 512px; font: 700 40px/48px var(--k-font); }
+.k-auth2-brand ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 16px; font: 400 16px/24px var(--k-font); color: #eef2ff; }
+.k-auth2-brand li { display: flex; align-items: center; gap: 12px; }
+.k-auth2-brand li::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #eef2ff; flex: none; }
+@media (max-width: 960px) {
+  .k-auth2-grid { grid-template-columns: minmax(0, 1fr); }
+  .k-auth2-brand { display: none; }
+  .k-auth2-form { padding: 24px; }
+  .k-auth2-center { align-items: flex-start; padding-top: 32px; }
+}
