@@ -1,6 +1,8 @@
 import datetime
 
+from django.apps import apps as django_apps
 from django.conf import settings
+from django.contrib.auth.hashers import check_password
 from django.test import TestCase
 
 from .models import Assignment, Course, Instructor, Student, Submission
@@ -56,3 +58,48 @@ class DashboardTests(TestCase):
         self.sub.save()
         r = self.client.get("/instructorCourses/")
         self.assertEqual(r.context["total_to_grade"], 0)
+
+
+class PasswordTests(TestCase):
+    def test_save_hashes_once(self):
+        s = Student.objects.create(name="Sam", email="s@x.edu", password="secret1")
+        self.assertNotEqual(s.password, "secret1")
+        stored = s.password
+        s.name = "Samuel"
+        s.save()  # saving again must not hash the hash
+        s.refresh_from_db()
+        self.assertEqual(s.password, stored)
+        self.assertTrue(check_password("secret1", s.password))
+
+    def test_login_needs_real_password_not_the_stored_hash(self):
+        s = Student.objects.create(name="Sam", email="s@x.edu", password="secret1")
+        for pw, ok in (("secret1", True), ("wrong", False), (s.password, False)):
+            self.client.cookies.clear()
+            r = self.client.post("/login/", {"email": "s@x.edu", "password": pw})
+            self.assertEqual(r.status_code == 302, ok, pw)
+
+    def test_change_password_checks_old_and_hashes_new(self):
+        s = Student.objects.create(name="Sam", email="s@x.edu", password="secret1")
+        sess = self.client.session
+        sess["student_id"], sess["student_email"] = str(s.student_id), s.email
+        sess.save()
+        self.client.cookies[settings.SESSION_COOKIE_NAME] = sess.session_key
+        self.client.post("/changePassword/", {"oldPassword": "nope", "newPassword": "new-pass-9"})
+        s.refresh_from_db()
+        self.assertTrue(check_password("secret1", s.password))
+        self.client.post("/changePassword/", {"oldPassword": "secret1", "newPassword": "new-pass-9"})
+        s.refresh_from_db()
+        self.assertTrue(check_password("new-pass-9", s.password))
+
+    def test_migration_hashes_plain_rows_and_leaves_hashes(self):
+        import importlib
+        mig = importlib.import_module("main.migrations.0004_hash_plain_passwords")
+        hashed = Student.objects.create(name="A", email="a@x.edu", password="keep-me").password
+        plain = Student.objects.create(name="B", email="b@x.edu", password="x")
+        Student.objects.filter(pk=plain.pk).update(password="old-plain")  # as legacy data would be
+        Instructor.objects.create(name="I", email="i@x.edu", password="x")
+        Instructor.objects.update(password="legacy-pw")
+        mig.hash_plain(django_apps, None)
+        self.assertEqual(Student.objects.get(email="a@x.edu").password, hashed)
+        self.assertTrue(check_password("old-plain", Student.objects.get(email="b@x.edu").password))
+        self.assertTrue(check_password("legacy-pw", Instructor.objects.get().password))

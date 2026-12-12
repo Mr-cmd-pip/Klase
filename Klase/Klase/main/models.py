@@ -1,10 +1,28 @@
+from django.contrib.auth.hashers import identify_hasher, make_password
 from django.db import models
 from froala_editor.fields import FroalaField
 import uuid
 # Create your models here.
 
 
-class Student(models.Model):
+def hash_if_plain(raw):
+    """Return raw unchanged if it is already a Django password hash, else its hash."""
+    try:
+        identify_hasher(raw)
+        return raw
+    except ValueError:
+        return make_password(raw)
+
+
+class HashedPasswordMixin:
+    """Hashes the password on save, so no code path (admin form, change-password view) can store plain text."""
+
+    def save(self, *args, **kwargs):
+        self.password = hash_if_plain(self.password)
+        super().save(*args, **kwargs)
+
+
+class Student(HashedPasswordMixin, models.Model):
     student_id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     name = models.CharField(max_length=100, null=False)
     email = models.EmailField(max_length=100, null=True, blank=True, unique=True)
@@ -28,7 +46,7 @@ class Student(models.Model):
         return self.name
 
 
-class Instructor(models.Model):
+class Instructor(HashedPasswordMixin, models.Model):
     instructor_id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     name = models.CharField(max_length=100, null=False)
     email = models.EmailField(max_length=100, null=True, blank=True, unique=True)
