@@ -3,18 +3,21 @@ import uuid
 from functools import wraps
 
 from django import forms
-from django.contrib.admin.models import CHANGE, DELETION, LogEntry
+from django.contrib import messages
+from django.contrib.admin.models import ADDITION, CHANGE, DELETION, LogEntry
 from django.contrib.contenttypes.models import ContentType
 from django.contrib.auth import login, logout
 from django.contrib.auth.forms import AuthenticationForm
 from django.core.paginator import Paginator
 from django.http import Http404
-from django.db.models import Count, Q
+from django.db.models import Count, ProtectedError, Q
 from django.db.models.functions import TruncWeek
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views.decorators.http import require_POST
 
+from academics import forms as academic_forms
+from academics.models import Department, Program, Section, Term
 from discussion.models import InstructorDiscussion, StudentDiscussion
 from main.models import Assignment, Course, Instructor, Student, Submission
 from messaging.models import Message
@@ -158,11 +161,11 @@ def _uuid_or_404(raw):
         raise Http404
 
 
-def _log(request, obj, message):
+def _log(request, obj, message, flag=CHANGE):
     """Record an admin change in Django's own admin history (visible at /admin/ under History)."""
     LogEntry.objects.log_action(
         user_id=request.user.pk, content_type_id=ContentType.objects.get_for_model(obj).pk,
-        object_id=obj.pk, object_repr=str(obj)[:200], action_flag=CHANGE, change_message=message)
+        object_id=obj.pk, object_repr=str(obj)[:200], action_flag=flag, change_message=message)
 
 
 @staff_required
@@ -310,3 +313,73 @@ def ticket_status(request, ticket_id):
         ticket.save(update_fields=['status', 'updated'])
         _log(request, ticket, f"Ticket status set to {new}.")
     return redirect('siteadmin_ticket', ticket_id=ticket.pk)
+
+
+ACADEMICS = {
+    'departments': {
+        'label': 'Departments', 'one': 'department', 'model': Department, 'form': academic_forms.DepartmentForm,
+        'qs': lambda: Department.objects.annotate(programs_n=Count('programs', distinct=True), courses_n=Count('courses', distinct=True)),
+        'cols': [('Name', lambda o: o.name), ('Code', lambda o: o.code), ('Programs', lambda o: o.programs_n), ('Courses', lambda o: o.courses_n)]},
+    'programs': {
+        'label': 'Programs', 'one': 'program', 'model': Program, 'form': academic_forms.ProgramForm,
+        'qs': lambda: Program.objects.select_related('department').annotate(courses_n=Count('courses', distinct=True)),
+        'cols': [('Name', lambda o: o.name), ('Department', lambda o: o.department.name), ('Courses', lambda o: o.courses_n)]},
+    'terms': {
+        'label': 'Terms', 'one': 'term', 'model': Term, 'form': academic_forms.TermForm,
+        'qs': lambda: Term.objects.annotate(sections_n=Count('sections')),
+        'cols': [('Name', lambda o: o.name), ('Starts', lambda o: o.start_date), ('Ends', lambda o: o.end_date), ('Sections', lambda o: o.sections_n)]},
+    'sections': {
+        'label': 'Sections', 'one': 'section', 'model': Section, 'form': academic_forms.SectionForm,
+        'qs': lambda: Section.objects.select_related('course', 'term'),
+        'cols': [('Course', lambda o: o.course.title), ('Term', lambda o: o.term.name), ('Section', lambda o: o.name)]},
+}
+
+
+def _academic(kind):
+    if kind not in ACADEMICS:
+        raise Http404
+    return ACADEMICS[kind]
+
+
+@staff_required
+def academics(request):
+    kind = request.GET.get('kind')
+    kind = kind if kind in ACADEMICS else 'departments'
+    cfg = ACADEMICS[kind]
+    page = Paginator(cfg['qs'](), PAGE_SIZE).get_page(request.GET.get('page'))
+    today = datetime.date.today()
+    rows = [{'id': o.pk, 'cells': [(h, fn(o)) for h, fn in cfg['cols']],
+             'current': kind == 'terms' and o.start_date <= today <= o.end_date} for o in page]
+    return render(request, 'siteadmin/academics.html', {
+        'kind': kind, 'kinds': [(k, c['label']) for k, c in ACADEMICS.items()], 'cfg': cfg,
+        'headers': [h for h, _ in cfg['cols']], 'rows': rows, 'page': page})
+
+
+@staff_required
+def academic_form(request, kind, obj_id=None):
+    cfg = _academic(kind)
+    obj = get_object_or_404(cfg['model'], pk=obj_id) if obj_id else None
+    form = cfg['form'](request.POST or None, instance=obj)
+    if request.method == 'POST' and form.is_valid():
+        saved = form.save()
+        _log(request, saved, f"{'Updated' if obj else 'Created'} {cfg['one']}: {saved}.", CHANGE if obj else ADDITION)
+        return redirect(f"{reverse('siteadmin_academics')}?kind={kind}")
+    return render(request, 'siteadmin/academic_form.html', {'kind': kind, 'cfg': cfg, 'form': form, 'obj': obj})
+
+
+@staff_required
+@require_POST
+def academic_delete(request, kind, obj_id):
+    cfg = _academic(kind)
+    obj = get_object_or_404(cfg['model'], pk=obj_id)
+    label = str(obj)
+    try:
+        obj.delete()
+    except ProtectedError as exc:
+        messages.error(request, f"Cannot delete {label}: it is still used by {len(exc.protected_objects)} other item(s). Remove those first.")
+    else:
+        LogEntry.objects.log_action(
+            user_id=request.user.pk, content_type_id=ContentType.objects.get_for_model(cfg['model']).pk,
+            object_id=obj_id, object_repr=label[:200], action_flag=DELETION, change_message=f"Deleted {cfg['one']}: {label}.")
+        messages.success(request, f"Deleted {label}.")
+    return redirect(f"{reverse('siteadmin_academics')}?kind={kind}")

@@ -345,3 +345,99 @@ class SupportAdminTests(AdminAreaTests):
         self.assertEqual(self.client.get(f"/manage/support/{self.ticket.pk}/status/").status_code, 405)
         self.client.post(f"/manage/support/{self.ticket.pk}/", {"body": ""})
         self.assertEqual(self.ticket.replies.count(), 0)
+
+
+class AcademicsAdminTests(AdminAreaTests):
+    def setUp(self):
+        super().setUp()
+        import datetime
+        from academics.models import Department, Program, Section, Term
+        self.course = Course.objects.get(code=1)
+        self.dept = Department.objects.create(name="Computing", code="CS")
+        self.program = Program.objects.create(department=self.dept, name="BSc Computing")
+        self.term = Term.objects.create(name="Fall 2026", start_date=datetime.date(2026, 8, 1), end_date=datetime.date(2026, 12, 20))
+        self.section = Section.objects.create(course=self.course, term=self.term, name="A")
+        self.urls += [f"/manage/academics/?kind={k}" for k in ("departments", "programs", "terms", "sections")]
+        self.urls += ["/manage/academics/departments/new/", f"/manage/academics/terms/{self.term.pk}/edit/"]
+        self.writes = [("/manage/academics/departments/new/", {"name": "Arts", "code": "AR"}),
+                       (f"/manage/academics/terms/{self.term.pk}/edit/", {"name": "Hacked", "start_date": "2026-01-01", "end_date": "2026-02-01"}),
+                       (f"/manage/academics/sections/{self.section.pk}/delete/", {}),
+                       (f"/manage/academics/programs/{self.program.pk}/delete/", {})]
+
+    def test_every_write_is_refused_for_everyone_but_staff(self):
+        from academics.models import Department, Section, Term
+        def attempt():
+            for url, data in self.writes:
+                self.assertRedirects(self.client.post(url, data), "/manage/login/", fetch_redirect_response=False, msg_prefix=url)
+            self.assertEqual(Department.objects.count(), 1)
+            self.term.refresh_from_db()
+            self.assertEqual(self.term.name, "Fall 2026")
+            self.assertTrue(Section.objects.exists())
+        attempt()
+        self.session_as_student(); attempt()
+        self.client.cookies.clear(); self.session_as_instructor(); attempt()
+        self.client.cookies.clear(); self.client.force_login(self.plain_user); attempt()
+
+    def test_lists_show_counts_and_current_term(self):
+        import datetime
+        from academics.models import Term
+        self.client.force_login(self.admin)
+        self.dept.courses.add(self.course)
+        row = self.client.get("/manage/academics/?kind=departments").context["rows"][0]
+        self.assertEqual([v for _, v in row["cells"]], ["Computing", "CS", 1, 1])
+        Term.objects.filter(pk=self.term.pk).update(start_date=datetime.date.today(), end_date=datetime.date.today())
+        self.assertTrue(self.client.get("/manage/academics/?kind=terms").context["rows"][0]["current"])
+        self.assertEqual(self.client.get("/manage/academics/?kind=bogus").context["kind"], "departments")
+
+    def test_create_edit_and_link_courses_with_history(self):
+        from academics.models import Department, Program
+        from django.contrib.admin.models import ADDITION, CHANGE, LogEntry
+        self.client.force_login(self.admin)
+        r = self.client.post("/manage/academics/departments/new/", {"name": "Arts", "code": "AR", "courses": [self.course.pk]})
+        self.assertRedirects(r, "/manage/academics/?kind=departments", fetch_redirect_response=False)
+        arts = Department.objects.get(code="AR")
+        self.assertEqual(list(arts.courses.all()), [self.course])
+        self.client.post(f"/manage/academics/departments/{arts.pk}/edit/", {"name": "Fine Arts", "code": "AR"})
+        arts.refresh_from_db()
+        self.assertEqual((arts.name, arts.courses.count()), ("Fine Arts", 0))
+        flags = list(LogEntry.objects.filter(object_id=str(arts.pk)).order_by("id").values_list("action_flag", flat=True))
+        self.assertEqual(flags, [ADDITION, CHANGE])
+        # duplicate codes and programs are rejected by the form, not by a server error
+        self.assertEqual(self.client.post("/manage/academics/departments/new/", {"name": "X", "code": "AR"}).status_code, 200)
+        self.assertEqual(Department.objects.count(), 2)
+        self.client.post("/manage/academics/programs/new/", {"department": self.dept.pk, "name": "BSc Computing"})
+        self.assertEqual(Program.objects.count(), 1)
+
+    def test_term_dates_are_validated(self):
+        from academics.models import Term
+        self.client.force_login(self.admin)
+        r = self.client.post("/manage/academics/terms/new/", {"name": "Backwards", "start_date": "2027-05-01", "end_date": "2027-01-01"})
+        self.assertEqual(r.status_code, 200)
+        self.assertFalse(Term.objects.filter(name="Backwards").exists())
+
+    def test_protected_deletes_are_explained_and_free_ones_are_logged(self):
+        from academics.models import Department, Section, Term
+        from django.contrib.admin.models import DELETION, LogEntry
+        self.client.force_login(self.admin)
+        r = self.client.post(f"/manage/academics/terms/{self.term.pk}/delete/", follow=True)  # used by a section
+        self.assertContains(r, "Cannot delete Fall 2026")
+        self.assertTrue(Term.objects.filter(pk=self.term.pk).exists())
+        self.client.post(f"/manage/academics/departments/{self.dept.pk}/delete/")  # has a program
+        self.assertTrue(Department.objects.filter(pk=self.dept.pk).exists())
+        self.client.post(f"/manage/academics/sections/{self.section.pk}/delete/")
+        self.client.post(f"/manage/academics/terms/{self.term.pk}/delete/")
+        self.assertFalse(Term.objects.exists())
+        self.assertEqual(LogEntry.objects.filter(action_flag=DELETION).count(), 2)
+
+    def test_courses_and_enrolments_are_untouched(self):
+        self.client.force_login(self.admin)
+        self.client.post(f"/manage/academics/sections/{self.section.pk}/delete/")
+        self.assertEqual((Course.objects.count(), self.course.students.count()), (1, 1))
+        self.client.post("/manage/academics/kinds/1/delete/")  # unknown kind
+        self.assertEqual(self.client.post("/manage/academics/nope/1/delete/").status_code, 404)
+
+    def test_deleting_a_course_removes_its_sections_only(self):
+        from academics.models import Section, Term
+        self.course.delete()
+        self.assertFalse(Section.objects.exists())
+        self.assertTrue(Term.objects.exists())
