@@ -520,3 +520,6 @@ dialog.k-modal .k-modal-actions { display: flex; justify-content: flex-end; gap:
 .k-bubble p { margin: 0 0 4px; overflow-wrap: anywhere; }
 .k-bubble-mine { align-self: flex-end; background: var(--k-primary-tint); }
 .k-table a { color: var(--k-accent-text); font-weight: 600; }
+.k-bar-cell { display: flex; align-items: center; gap: 10px; }
+.k-bar-track { flex: 0 0 120px; height: 8px; border-radius: 4px; background: var(--k-surface-2); overflow: hidden; }
+.k-bar { display: block; height: 100%; background: var(--k-primary); }
