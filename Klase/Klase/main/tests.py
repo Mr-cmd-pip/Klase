@@ -59,7 +59,9 @@ class DashboardTests(TestCase):
         self.assertEqual(r.context["total_students"], 1)
         self.assertEqual(r.context["assignment_count"], 2)
         self.assertEqual(r.context["total_to_grade"], 1)
-        self.assertContains(r, "Add course")
+        self.assertContains(r, "Create course")
+        self.assertContains(r, "My Courses")
+        self.assertNotContains(r, "Add course")
         self.sub.marks = 9
         self.sub.save()
         r = self.client.get("/instructorCourses/")

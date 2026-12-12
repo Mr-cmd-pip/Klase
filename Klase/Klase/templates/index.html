@@ -28,7 +28,7 @@
                 <a class="k-sidebar-item" href="{% block courses %}{% endblock courses %}">
                     <img src="{% static 'images/figma/k2-home.svg' %}" alt="">Dashboard</a>
                 <a class="k-sidebar-item" href="{% block allCourses %}{% endblock %}">
-                    <img src="{% static 'images/figma/k2-compass.svg' %}" alt="">{% if request.session.instructor_email %}All courses{% else %}Explore Courses{% endif %}</a>
+                    <img src="{% static 'images/figma/k2-compass.svg' %}" alt="">{% if request.session.instructor_email %}My Courses{% else %}Explore Courses{% endif %}</a>
                 {% if request.session.student_email %}
                 <a class="k-sidebar-item" href="{% url 'planner' %}">
                     <img src="{% static 'images/figma/k2-calendar2.svg' %}" alt="">Planner</a>
@@ -36,10 +36,6 @@
                     <img src="{% static 'images/figma/k2-scroll.svg' %}" alt="">Flashcards</a>
                 <a class="k-sidebar-item" href="{% url 'group_list' %}">
                     <img src="{% static 'images/figma/k2-folder.svg' %}" alt="">Study groups</a>
-                {% endif %}
-                {% if request.session.instructor_email %}
-                <a class="k-sidebar-item" href="{% url 'addCourse' %}">
-                    <img src="{% static 'images/figma/k2-book.svg' %}" alt="">Add course</a>
                 {% endif %}
                 <a class="k-sidebar-item" href="{% url 'inbox' %}">
                     <img src="{% static 'images/figma/k2-chat.svg' %}" alt="">Messages</a>
