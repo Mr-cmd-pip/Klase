@@ -4,39 +4,89 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Klase - Your Gateway to Learning</title>
+    <title>Klase - One calm place for everything class-related</title>
+    <meta name="description" content="Klase brings courses, assignments, quizzes and study tools together for students and teachers.">
     <link rel="icon" type="image/svg+xml" href="{% static 'images/figma/logo.svg' %}">
     <link rel="stylesheet" href="{% static 'styles/klase.css' %}">
 </head>
-<body class="k-body">
-    <header class="k-topbar">
-        <a class="k-brand" href="{% url 'landing' %}">
-            <img src="{% static 'images/figma/logo.svg' %}" alt="" width="30" height="30">
-            Klase
-        </a>
-        <nav class="k-topbar-actions" aria-label="Account">
-            <a class="k-topbar-link" href="{% url 'std_login' %}">Login</a>
-            <a class="k-start" href="{% url 'register' %}">Get Started</a>
+<body class="k-body lp">
+    <header class="lp-nav">
+        <a class="lp-logo" href="{% url 'landing' %}"><img src="{% static 'images/figma/logo.svg' %}" alt="" width="36" height="36">Klase</a>
+        <nav class="lp-links" aria-label="Sections">
+            <a href="#features">Features</a><a href="#how">How it works</a><a href="#audiences">For teachers</a>
         </nav>
+        <div class="lp-actions">
+            <a class="lp-btn lp-btn-secondary" href="{% url 'std_login' %}">Log in</a>
+            <a class="lp-btn lp-btn-primary" href="{% url 'register' %}">Get started free</a>
+        </div>
     </header>
 
-    <main class="k-welcome">
-        <div class="k-hero">
-            <h1>Welcome to Klase</h1>
-            <p class="k-tag">Your Gateway to Learning</p>
-            <div class="k-hero-cta">
-                <a class="k-btn k-btn-primary" href="{% url 'register' %}">Get Started</a>
-                <a class="k-btn k-btn-outline" href="{% url 'std_login' %}">Login</a>
+    <main>
+        <section class="lp-hero">
+            <span class="lp-badge">Built for students and teachers</span>
+            <h1>One calm place for everything class-related.</h1>
+            <p class="lp-lead">Klase brings courses, assignments, quizzes and study tools together, so students always know what is next and teachers spend less time chasing it.</p>
+            <div class="lp-cta">
+                <a class="lp-btn lp-btn-primary" href="{% url 'register' %}">Get started free</a>
+                <a class="lp-btn lp-btn-secondary" href="{% url 'std_login' %}">Log in</a>
             </div>
-        </div>
-        <div class="k-tiles" aria-hidden="true">
-            <div class="k-tile k-tile-sm k-t1"><img src="{% static 'images/figma/code.svg' %}" alt="">Computer Studies<img src="{% static 'images/figma/cross.svg' %}" alt=""></div>
-            <div class="k-tile k-t2"><img src="{% static 'images/figma/calculator.svg' %}" alt="">Accountancy<img src="{% static 'images/figma/cross.svg' %}" alt=""></div>
-            <div class="k-tile k-t3"><img src="{% static 'images/figma/police-cap.svg' %}" alt="">Criminal Justice<img src="{% static 'images/figma/cross.svg' %}" alt=""></div>
-            <div class="k-tile k-t4"><img src="{% static 'images/figma/architecture.svg' %}" alt="">Architecture<img src="{% static 'images/figma/cross.svg' %}" alt=""></div>
-            <div class="k-tile k-t5"><img src="{% static 'images/figma/engineering.svg' %}" alt="">Engineering<img src="{% static 'images/figma/cross.svg' %}" alt=""></div>
-            <div class="k-tile k-t6"><img src="{% static 'images/figma/nursing.svg' %}" alt="">Nursing<img src="{% static 'images/figma/cross.svg' %}" alt=""></div>
-        </div>
+            <p class="lp-note">Sign up takes about a minute.</p>
+            <figure class="lp-mock" aria-hidden="true">
+                <div class="lp-mock-card">
+                    <p class="lp-mock-hi">Good morning, Earl</p>
+                    <p class="lp-mock-sub">You have 3 things due this week.</p>
+                    <div class="lp-mock-stats">
+                        <div><span>Overall progress</span><b>64%</b><small>+6% from last week</small></div>
+                        <div><span>Due this week</span><b>3</b><small>Next: Lab Report 2</small></div>
+                        <div><span>Average grade</span><b>88%</b><small>Across 4 courses</small></div>
+                    </div>
+                    <div class="lp-mock-courses">
+                        <div class="lp-c lp-c-sky"><i>CSIT227</i><b>Information Management</b><em>75% complete</em><span><u style="width:75%"></u></span></div>
+                        <div class="lp-c lp-c-mint"><i>IT365</i><b>Web Systems</b><em>50% complete</em><span><u style="width:50%"></u></span></div>
+                        <div class="lp-c lp-c-peach"><i>PSYCH031</i><b>Intro to Psychology</b><em>25% complete</em><span><u style="width:25%"></u></span></div>
+                    </div>
+                </div>
+                <figcaption>Illustrative preview with sample data.</figcaption>
+            </figure>
+        </section>
+
+        <section class="lp-section lp-surface" id="features">
+            <div class="lp-head"><span class="lp-badge lp-badge-n">Features</span><h2>Everything class needs, nothing it does not</h2><p>One calm workspace for the whole term.</p></div>
+            <div class="lp-grid">
+                <article class="lp-card"><span class="lp-ico" style="--i:url('{% static 'images/figma/k2-book.svg' %}')"></span><h3>Courses</h3><p>Join with a code, see every lesson and announcement in one place.</p></article>
+                <article class="lp-card"><span class="lp-ico" style="--i:url('{% static 'images/figma/k2-clipboard.svg' %}')"></span><h3>Assignments and grading</h3><p>Submit work, track deadlines and read feedback. Teachers grade in one gradebook.</p></article>
+                <article class="lp-card"><span class="lp-ico" style="--i:url('{% static 'images/figma/k2-timer.svg' %}')"></span><h3>Quizzes</h3><p>Timed quizzes with automatic scoring and clear results.</p></article>
+                <article class="lp-card"><span class="lp-ico" style="--i:url('{% static 'images/figma/k2-calendar2.svg' %}')"></span><h3>Study planner</h3><p>Deadlines and your own tasks sorted by when they are due.</p></article>
+                <article class="lp-card"><span class="lp-ico" style="--i:url('{% static 'images/figma/k2-users.svg' %}')"></span><h3>Flashcards and study groups</h3><p>Review a little each day and study together with a shared code.</p></article>
+                <article class="lp-card"><span class="lp-ico" style="--i:url('{% static 'images/figma/k2-chat.svg' %}')"></span><h3>Messaging</h3><p>Talk to classmates and teachers without leaving Klase.</p></article>
+            </div>
+        </section>
+
+        <section class="lp-section" id="how">
+            <div class="lp-head"><span class="lp-badge lp-badge-n">How it works</span><h2>Up and running in three steps</h2></div>
+            <ol class="lp-steps">
+                <li><b>1</b><h3>Create your account</h3><p>Sign up as a student or teacher with your email.</p></li>
+                <li><b>2</b><h3>Join or create a course</h3><p>Students join with a course code. Teachers set up a course and post work.</p></li>
+                <li><b>3</b><h3>Learn and keep track</h3><p>See what is due, take quizzes, study and follow progress.</p></li>
+            </ol>
+        </section>
+
+        <section class="lp-aud" id="audiences">
+            <div class="lp-aud-card lp-aud-tint"><h2>For students</h2><ul><li>See everything that is due in one list</li><li>Submit assignments and check grades</li><li>Study with flashcards, a planner and groups</li></ul></div>
+            <div class="lp-aud-card"><h2>For teachers</h2><ul><li>Post assignments, quizzes and announcements</li><li>Grade from one gradebook</li><li>Message your whole class at once</li></ul></div>
+        </section>
+
+        <section class="lp-final">
+            <h2>Ready to make class feel calmer?</h2>
+            <p>Create your free account and join your first course today.</p>
+            <a class="lp-btn lp-btn-white" href="{% url 'register' %}">Get started free</a>
+        </section>
     </main>
+
+    <footer class="lp-foot">
+        <div class="lp-foot-brand"><a class="lp-logo" href="{% url 'landing' %}"><img src="{% static 'images/figma/logo.svg' %}" alt="" width="36" height="36">Klase</a><p>One calm place for everything class-related.</p></div>
+        <div><h3>Product</h3><a href="#features">Features</a><a href="#how">How it works</a><a href="{% url 'register' %}">Sign up</a><a href="{% url 'std_login' %}">Log in</a></div>
+        <p class="lp-copy">&copy; 2026 Klase. All rights reserved.</p>
+    </footer>
 </body>
 </html>
