@@ -43,7 +43,10 @@ class DashboardTests(TestCase):
         course = r.context["courses"][0]
         self.assertEqual((course.done_assignments, course.total_assignments), (1, 2))
         self.assertContains(r, "Open lab")
-        self.assertContains(r, "1 of 2 assignments submitted")
+        self.assertContains(r, "50% complete")
+        self.assertEqual(r.context["overall_progress"], 50)
+        self.assertIn(r.context["greeting"], ("morning", "afternoon", "evening"))
+        self.assertEqual(list(r.context["recent_grades"]), [])
         self.assertContains(r, "Explore courses")
 
     def test_instructor_dashboard_counts_ungraded(self):
