@@ -39,5 +39,6 @@ urlpatterns = [
     path('', include('flashcards.urls')),
     path('', include('studygroups.urls')),
     path('', include('messaging.urls')),
+    path('', include('siteadmin.urls')),
     path('froala_editor/', include('froala_editor.urls')),
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

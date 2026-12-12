@@ -51,6 +51,7 @@ INSTALLED_APPS = [
     'flashcards.apps.FlashcardsConfig',
     'studygroups.apps.StudygroupsConfig',
     'messaging.apps.MessagingConfig',
+    'siteadmin.apps.SiteadminConfig',
     'django_cleanup.apps.CleanupConfig',
     'froala_editor',
 ]

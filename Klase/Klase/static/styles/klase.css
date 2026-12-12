@@ -519,3 +519,4 @@ dialog.k-modal .k-modal-actions { display: flex; justify-content: flex-end; gap:
 .k-bubble { align-self: flex-start; max-width: min(100%, 560px); padding: 10px 14px; border-radius: var(--k-radius); background: var(--k-surface); border: 1px solid var(--k-border); }
 .k-bubble p { margin: 0 0 4px; overflow-wrap: anywhere; }
 .k-bubble-mine { align-self: flex-end; background: var(--k-primary-tint); }
+.k-table a { color: var(--k-accent-text); font-weight: 600; }

@@ -1,0 +1,25 @@
+{% extends 'index.html' %}
+{% load static %}
+{% block title %}Administration | Klase{% endblock title %}
+{% block sidebar %}
+  <p class="k-sidebar-role">Administrator</p>
+  <nav class="k-sidebar-nav">
+    <a class="k-sidebar-item" href="{% url 'siteadmin_users' %}">
+      <img src="{% static 'images/figma/user.svg' %}" alt="">Users</a>
+    <a class="k-sidebar-item" href="{% url 'admin:index' %}">
+      <img src="{% static 'images/figma/dashboard.svg' %}" alt="">Django admin</a>
+  </nav>
+  <form method="post" action="{% url 'siteadmin_logout' %}">{% csrf_token %}
+    <button class="k-btn k-btn-secondary k-btn-block k-sidebar-logout" type="submit">Log out</button>
+  </form>
+{% endblock sidebar %}
+{% block topbar_search %}
+  <form class="k-nav-search-form" action="{% url 'siteadmin_users' %}" method="GET" role="search">
+    <input type="hidden" name="role" value="{{ role|default:'student' }}">
+    <label class="k-search">
+      <img src="{% static 'images/figma/search.svg' %}" alt="">
+      <input id="searchIn" type="search" placeholder="Search users" aria-label="Search users" name="q" value="{{ q|default:'' }}">
+    </label>
+    <button id="searchBtn" class="k-btn k-btn-outline k-btn-sm" type="submit">Search</button>
+  </form>
+{% endblock topbar_search %}
