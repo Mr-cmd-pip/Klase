@@ -1,19 +1,19 @@
 {% extends 'siteadmin/base.html' %}
 {% block content %}
-<h1 class="k-title k-title-sm">Users</h1>
-<nav class="k-tabs" aria-label="User type">
+<div class="k-pagehead"><div><h1>Users</h1><p>{{ student_total|add:instructor_total }} accounts</p></div></div>
+<nav class="k-tabs k-tabs-gap" aria-label="User type">
   <a class="k-tab" href="?role=student{% if q %}&q={{ q|urlencode }}{% endif %}" {% if role == 'student' %}aria-current="page"{% endif %}>Students ({{ student_total }})</a>
   <a class="k-tab" href="?role=instructor{% if q %}&q={{ q|urlencode }}{% endif %}" {% if role == 'instructor' %}aria-current="page"{% endif %}>Instructors ({{ instructor_total }})</a>
 </nav>
 {% if page %}
 <div class="k-table-wrap">
   <table class="k-table k-table-cards">
-    <thead><tr><th>Name</th><th>Email</th><th>Courses</th></tr></thead>
+    <thead><tr><th>User</th><th>Role</th><th>Courses</th></tr></thead>
     <tbody>
     {% for u in page %}
       <tr>
-        <td data-label="Name"><a href="{% if role == 'student' %}{% url 'siteadmin_student' u.pk %}{% else %}{% url 'siteadmin_instructor' u.pk %}{% endif %}">{{ u.name }}</a></td>
-        <td data-label="Email">{{ u.email|default:"–" }}</td>
+        <td data-label="User"><span class="k-inline-user"><span class="k-avatar k-avatar-sky">{{ u.name|slice:":1" }}</span><span class="k-userline"><a href="{% if role == 'student' %}{% url 'siteadmin_student' u.pk %}{% else %}{% url 'siteadmin_instructor' u.pk %}{% endif %}">{{ u.name }}</a><small>{{ u.email|default:"–" }}</small></span></span></td>
+        <td data-label="Role"><span class="k-badge {% if role == 'instructor' %}k-badge-primary{% else %}k-badge-neutral{% endif %}">{% if role == 'instructor' %}Instructor{% else %}Student{% endif %}</span></td>
         <td data-label="Courses">{{ u.course_count }}</td>
       </tr>
     {% endfor %}
