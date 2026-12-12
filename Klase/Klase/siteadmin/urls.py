@@ -4,6 +4,10 @@ from . import views
 
 urlpatterns = [
     path('manage/', views.users, name='siteadmin_users'),
+    path('manage/courses/', views.courses, name='siteadmin_courses'),
+    path('manage/courses/<int:code>/', views.course_detail, name='siteadmin_course'),
+    path('manage/courses/<int:code>/instructor/', views.course_instructor, name='siteadmin_course_instructor'),
+    path('manage/courses/<int:code>/unenrol/', views.course_unenrol, name='siteadmin_course_unenrol'),
     path('manage/reports/', views.reports, name='siteadmin_reports'),
     path('manage/login/', views.admin_login, name='siteadmin_login'),
     path('manage/logout/', views.admin_logout, name='siteadmin_logout'),
