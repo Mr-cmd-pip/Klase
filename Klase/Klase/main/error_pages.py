@@ -160,6 +160,21 @@ class ErrorIdMiddleware:
         return None
 
 
+class SecurityHeadersMiddleware:
+    """Content-Security-Policy limited to directives that cannot break the pages: no plugins, no <base> tag injection,
+    forms may only post to this site (so an injected form cannot send data elsewhere), no framing.
+    shortcut: no script-src/style-src yet, because the templates use inline scripts and styles; move them out, then add nonces."""
+    CSP = "object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        response = self.get_response(request)
+        response.setdefault('Content-Security-Policy', self.CSP)
+        return response
+
+
 class MaintenanceMiddleware:
     """MAINTENANCE_MODE=1 answers every page with a 503. Static files and /manage/ stay reachable."""
     EXEMPT = ('/static/', '/media/', '/manage/')

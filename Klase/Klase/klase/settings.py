@@ -70,6 +70,7 @@ MIDDLEWARE = [
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
     'main.error_pages.ErrorIdMiddleware',
+    'main.error_pages.SecurityHeadersMiddleware',
 
 ]
 
@@ -192,4 +193,5 @@ MAINTENANCE_UNTIL = os.environ.get('MAINTENANCE_UNTIL', '')  # optional ISO time
 # Admin sign-in hardening (siteadmin, throttle)
 ADMIN_IDLE_MINUTES = int(os.environ.get('ADMIN_IDLE_MINUTES', '30'))       # admin session ends after this long without a request
 ADMIN_LOGIN_IP_LIMIT = int(os.environ.get('ADMIN_LOGIN_IP_LIMIT', '20'))   # failed admin sign-ins allowed per address per 15 min
+LOGIN_IP_LIMIT = int(os.environ.get('LOGIN_IP_LIMIT', '60'))               # failed student/instructor sign-ins allowed per address per 15 min
 TRUST_PROXY_IP = not DEBUG  # X-Forwarded-For is trustworthy only behind Vercel's proxy

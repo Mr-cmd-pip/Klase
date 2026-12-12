@@ -1,7 +1,7 @@
 import datetime
 
 from django.contrib.auth import get_user_model
-from django.test import TestCase
+from django.test import TestCase, override_settings
 
 from main.models import Student
 
@@ -43,7 +43,7 @@ class ThrottleTests(TestCase):
         for _ in range(utils.LIMIT - 1):
             self.student_login("s@x.edu", "wrong")
         self.assertEqual(self.student_login("s@x.edu", "right-pass-1").status_code, 302)
-        self.assertFalse(FailedLogin.objects.filter(key=utils.key_for("login", "s@x.edu")).exists())
+        self.assertFalse(FailedLogin.objects.filter(key=utils.user_keys("s@x.edu", "127.0.0.1")[0][0]).exists())
         for _ in range(utils.LIMIT - 1):
             self.student_login("s@x.edu", "wrong")
         self.assertEqual(self.student_login("s@x.edu", "right-pass-1").status_code, 302)
@@ -75,3 +75,32 @@ class ThrottleTests(TestCase):
         self.client.cookies.clear()
         r = self.client.post("/manage/login/", {"username": "boss", "password": "adm-pass-1"})
         self.assertRedirects(r, "/manage/", fetch_redirect_response=False)
+
+
+class StudentLoginLockoutTests(TestCase):
+    """B12: one person must not be able to lock a student out from elsewhere, and one address cannot spray many emails."""
+
+    def setUp(self):
+        Student.objects.create(name="Sam", email="s@x.edu", password="right-pass-1")
+
+    def attempt(self, email, pw, ip):
+        self.client.cookies.clear()
+        return self.client.post("/login/", {"email": email, "password": pw}, REMOTE_ADDR=ip)
+
+    def test_attacker_cannot_lock_the_real_student_out_from_another_address(self):
+        for _ in range(utils.LIMIT):
+            self.attempt("s@x.edu", "wrong", "203.0.113.9")
+        self.assertContains(self.attempt("s@x.edu", "right-pass-1", "203.0.113.9"), "Too many failed attempts")
+        self.assertEqual(self.attempt("s@x.edu", "right-pass-1", "198.51.100.7").status_code, 302)  # the student, elsewhere
+
+    @override_settings(LOGIN_IP_LIMIT=4)
+    def test_one_address_is_limited_across_many_emails(self):
+        for i in range(4):
+            self.attempt(f"ghost{i}@x.edu", "x", "203.0.113.50")
+        self.assertContains(self.attempt("s@x.edu", "right-pass-1", "203.0.113.50"), "Too many failed attempts")
+        self.assertEqual(self.attempt("s@x.edu", "right-pass-1", "198.51.100.7").status_code, 302)
+
+    def test_one_email_is_limited_across_many_addresses(self):
+        for i in range(utils.USER_LIMIT):
+            self.attempt("s@x.edu", "x", f"192.0.2.{i + 1}")
+        self.assertContains(self.attempt("s@x.edu", "right-pass-1", "192.0.2.200"), "Too many failed attempts")

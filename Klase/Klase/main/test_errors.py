@@ -110,3 +110,34 @@ class ErrorPageTests(SessionCase):
         self.assertIn('class="tile" aria-hidden="true"', body)
         self.assertIn('class="code" aria-hidden="true"', body)
         self.assertIn("prefers-reduced-motion", body)
+
+
+class MinorFixTests(SessionCase):
+    """B11 favicon, B13 CSP header, B14 group join link."""
+
+    def test_favicon_is_not_a_404(self):
+        r = self.client.get("/favicon.ico")
+        self.assertEqual(r.status_code, 301)
+        self.assertTrue(r["Location"].endswith("images/figma/logo.svg"))
+
+    def test_csp_header_is_on_normal_pages_and_error_pages(self):
+        for url in ("/login/", "/no/such/page/", "/manage/login/"):
+            csp = self.client.get(url)["Content-Security-Policy"]
+            for directive in ("object-src 'none'", "base-uri 'self'", "form-action 'self'", "frame-ancestors 'none'"):
+                self.assertIn(directive, csp, url)
+
+    def test_opening_the_join_link_in_the_browser_goes_back_to_the_list(self):
+        self.as_student()
+        r = self.client.get("/groups/join/")
+        self.assertRedirects(r, "/groups/", fetch_redirect_response=False)
+        self.client.cookies.clear()
+        self.assertRedirects(self.client.get("/groups/join/"), "/login/", fetch_redirect_response=False)
+
+    def test_login_no_longer_prints_emails_to_the_server_log(self):
+        import io
+        from contextlib import redirect_stdout
+        buf = io.StringIO()
+        Instructor.objects.filter(pk=self.instructor.pk).update(password=__import__("main.models", fromlist=["hash_if_plain"]).hash_if_plain("pw-ines-1"))
+        with redirect_stdout(buf):
+            self.client.post("/login/", {"email": self.instructor.email, "password": "pw-ines-1"})
+        self.assertNotIn(self.instructor.email, buf.getvalue())
