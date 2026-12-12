@@ -106,3 +106,97 @@ class PasswordTests(TestCase):
         self.assertEqual(Student.objects.get(email="a@x.edu").password, hashed)
         self.assertTrue(check_password("old-plain", Student.objects.get(email="b@x.edu").password))
         self.assertTrue(check_password("legacy-pw", Instructor.objects.get().password))
+
+
+class CriticalFixTests(TestCase):
+    """Regression tests for the QA findings B1-B4."""
+
+    def setUp(self):
+        self.owner = Instructor.objects.create(name="Owen", email="owen@x.edu", password="pw-owner-1")
+        self.other = Instructor.objects.create(name="Olga", email="olga@x.edu", password="pw-other-1")
+        self.student = Student.objects.create(name="Sam", email="s@x.edu", password="secret-pass-1")
+        self.course = Course.objects.create(
+            code=7, title="Secret Course", Instructor=self.owner, studentKey=71, InstructorKey=72)
+        self.student.course.add(self.course)
+
+    def login(self, **session):
+        s = self.client.session
+        for k, v in session.items():
+            s[k] = v
+        s.save()
+        self.client.cookies[settings.SESSION_COOKIE_NAME] = s.session_key
+
+    def as_instructor(self, i):
+        self.login(instructor_email=i.email, instructor_id=str(i.instructor_id))
+
+    def as_student(self):
+        self.login(student_email=self.student.email, student_id=str(self.student.student_id))
+
+    # B1
+    def test_only_the_courses_own_instructor_sees_the_instructor_page(self):
+        self.as_instructor(self.other)
+        r = self.client.get("/instructor/7/")
+        self.assertNotEqual(r.status_code, 200)
+        self.assertNotContains(r, "Secret Course", status_code=r.status_code)
+        self.as_instructor(self.owner)
+        self.assertContains(self.client.get("/instructor/7/"), "Secret Course")
+
+    def test_instructor_page_for_unknown_course_is_not_a_server_error(self):
+        self.as_instructor(self.owner)
+        self.assertLess(self.client.get("/instructor/999/").status_code, 500)
+        self.client.cookies.clear()
+        self.assertLess(self.client.get("/instructor/999/").status_code, 500)
+
+    # B2
+    def test_announcement_script_and_handlers_are_removed_but_formatting_stays(self):
+        from .models import Announcement
+        Announcement.objects.create(
+            course_code=self.course,
+            description='<p>Hello <b>class</b></p><img src=x onerror="alert(1)"><script>alert(2)</script>'
+                        '<a href="javascript:alert(3)">go</a>')
+        self.as_student()
+        r = self.client.get("/my/7/")
+        self.assertContains(r, "<b>class</b>")
+        for bad in ("onerror", "<script>alert(2)", "javascript:alert(3)"):
+            self.assertNotContains(r, bad)
+        self.as_instructor(self.owner)
+        r = self.client.get("/instructor/7/")
+        self.assertContains(r, "<b>class</b>")
+        self.assertNotContains(r, "onerror")
+
+    # B3
+    def test_withdraw_needs_post(self):
+        self.as_student()
+        self.assertEqual(self.client.get("/withdraw/7/").status_code, 405)
+        self.assertTrue(self.student.course.filter(code=7).exists())
+        self.client.post("/withdraw/7/")
+        self.assertFalse(self.student.course.filter(code=7).exists())
+
+    def test_withdraw_button_is_a_csrf_protected_form(self):
+        self.as_student()
+        r = self.client.get("/my/7/")
+        self.assertContains(r, 'method="post" action="/withdraw/7/"')
+        self.assertContains(r, "csrfmiddlewaretoken")
+
+    # B4
+    def test_weak_or_empty_new_passwords_are_refused_for_students_and_instructors(self):
+        for pw in ("", "a", "short1", "mismatch-pass-1"):
+            self.as_student()
+            data = {"oldPassword": "secret-pass-1", "newPassword": pw}
+            if pw == "mismatch-pass-1":
+                data["confirmPassword"] = "something-else-9"
+            self.client.post("/changePassword/", data)
+            self.student.refresh_from_db()
+            self.assertTrue(check_password("secret-pass-1", self.student.password), repr(pw))
+            self.as_instructor(self.owner)
+            data["oldPassword"] = "pw-owner-1"
+            self.client.post("/changePasswordInstructor/", data)
+            self.owner.refresh_from_db()
+            self.assertTrue(check_password("pw-owner-1", self.owner.password), repr(pw))
+
+    def test_a_good_new_password_with_matching_confirmation_is_accepted(self):
+        self.as_student()
+        self.client.post("/changePassword/", {
+            "oldPassword": "secret-pass-1", "newPassword": "Brand-new-pass-42", "confirmPassword": "Brand-new-pass-42"})
+        self.student.refresh_from_db()
+        self.assertTrue(check_password("Brand-new-pass-42", self.student.password))

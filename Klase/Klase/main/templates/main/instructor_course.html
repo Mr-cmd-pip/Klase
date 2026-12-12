@@ -1,4 +1,5 @@
 {% extends 'index.html' %}
+{% load custom_filters %}
 {% load static %}
 {% block title %} {{ course.title }} | Klase {% endblock title %}
 {% block profile %}
@@ -33,7 +34,7 @@
       <div class="k-panel-pad">
         {% for announcement in announcements %}
           <div class="announcement-item">
-            <div class="mb-2">{% autoescape off %}{{ announcement.description }}{% endautoescape %}</div>
+            <div class="mb-2">{{ announcement.description|clean_html }}</div>
             <div class="k-item-foot">
               <span>
                 <a href="{% url 'editAnnouncement' course.code announcement.id %}" class="k-panel-link">Edit</a>
@@ -78,7 +79,7 @@
       <div class="k-panel-pad">
         {% for material in materials %}
           <div class="material-item">
-            <div class="mb-2">{% autoescape off %}{{ material.description }}{% endautoescape %}</div>
+            <div class="mb-2">{{ material.description|clean_html }}</div>
             {% if material.file %}<a href="{{ material.file.url }}" class="k-panel-link">{{ material.file.name|cut:"materials/" }}</a>{% endif %}
             <div class="k-item-foot">
               <button type="button" class="k-link-btn k-link-danger" data-bs-toggle="modal" data-bs-target="#materialDel{{ material.id }}">Remove</button>
