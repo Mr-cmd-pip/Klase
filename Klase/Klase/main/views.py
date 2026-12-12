@@ -1,12 +1,13 @@
 import datetime
 from . import error_pages
-from django.shortcuts import redirect, render
+from django.shortcuts import get_object_or_404, redirect, render
 from django.contrib import messages
 from .models import Student, Course, Announcement, Assignment, Submission, Material, Instructor
 from django.views.generic import TemplateView
 from django.db.models import Count, Q
 from django.http import HttpResponseRedirect
 from django.views.decorators.http import require_POST
+from .uploads import image_problem, upload_problem
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
 from .forms import AnnouncementForm, AssignmentForm, CourseForm, MaterialForm, RegisterForm
@@ -28,8 +29,8 @@ class LoginForm(forms.Form):
     password = forms.CharField(widget=forms.PasswordInput)
 
 def is_student_authorised(request, code):
-    course = Course.objects.get(code=code)
-    if request.session.get('student_email') and course in Student.objects.get(email=request.session['student_email']).course.all():
+    email = request.session.get('student_email')
+    if email and Student.objects.filter(email=email, course__code=code).exists():
         return True
     else:
         return False
@@ -174,7 +175,6 @@ def myCourses(request):
 
 # Display all courses (instructor view)
 def instructorCourses(request):
-    print(f"Session: {request.session['instructor_email']}")
     try:
         if request.session['instructor_email']:
             instructor = Instructor.objects.get(
@@ -387,9 +387,9 @@ def addAssignment(request, code):
 
 
 def assignmentPage(request, code, id):
-    course = Course.objects.get(code=code)
+    course = get_object_or_404(Course, code=code)
     if is_student_authorised(request, code):
-        assignment = Assignment.objects.get(course_code=course.code, id=id)
+        assignment = get_object_or_404(Assignment, course_code=course.code, id=id)
         try:
 
             submission = Submission.objects.get(assignment=assignment, student=Student.objects.get(
@@ -467,7 +467,11 @@ def addSubmission(request, code, id):
 
                 return redirect('/assignment/' + str(code) + '/' + str(id))
 
-            if request.method == 'POST' and request.FILES['file']:
+            if request.method == 'POST' and request.FILES.get('file'):
+                problem = upload_problem(request.FILES['file'])
+                if problem:
+                    messages.error(request, problem)
+                    return HttpResponseRedirect(request.path_info)
                 assignment = Assignment.objects.get(
                     course_code=course.code, id=id)
                 submission = Submission(assignment=assignment, student=Student.objects.get(
@@ -710,7 +714,7 @@ def courses(request):
 
 def access(request, code):
     if request.session.get('student_email'):
-        course = Course.objects.get(code=code)
+        course = get_object_or_404(Course, code=code)
         print(course)
         student = Student.objects.get(email=request.session['student_email'])
         print(student.email)
@@ -731,8 +735,8 @@ def access(request, code):
 
 def search(request):
     if request.session.get('student_id') or request.session.get('instructor_id'):
-        if request.method == 'GET' and request.GET['q']:
-            q = request.GET['q']
+        q = request.GET.get('q', '').strip()
+        if request.method == 'GET' and q:
             courses = Course.objects.filter(
                 Q(code__icontains=q) | 
                 Q(title__icontains=q) | 
@@ -760,7 +764,7 @@ def search(request):
             }
             return render(request, 'main/search.html', context)
         else:
-            return HttpResponseRedirect(request.META.get('HTTP_REFERER'))
+            return HttpResponseRedirect(request.META.get('HTTP_REFERER') or '/')
     else:
         return redirect('std_login')
 
@@ -853,15 +857,15 @@ def changePhoto(request):
         student = Student.objects.get(
             student_id=request.session['student_id'])
         if request.method == 'POST':
-            if request.FILES['photo']:
-                student.photo = request.FILES['photo']
-                student.save()
-                messages.success(request, 'Photo was changed successfully')
-                return redirect('/profile/' + str(student.student_id))
-            else:
-                messages.error(
-                    request, 'Please select a photo')
+            photo = request.FILES.get('photo')
+            problem = image_problem(photo) if photo else 'Please select a photo'
+            if problem:
+                messages.error(request, problem)
                 return redirect('/changePhoto/')
+            student.photo = photo
+            student.save()
+            messages.success(request, 'Photo was changed successfully')
+            return redirect('/profile/' + str(student.student_id))
         else:
             return render(request, 'main/changePhoto.html', {'student': student})
     else:
@@ -873,15 +877,15 @@ def changePhotoInstructor(request):
         instructor = Instructor.objects.get(
             instructor_id=request.session['instructor_id'])
         if request.method == 'POST':
-            if request.FILES['photo']:
-                instructor.photo = request.FILES['photo']
-                instructor.save()
-                messages.success(request, 'Photo was changed successfully')
-                return redirect('/instructorProfile/' + str(instructor.instructor_id))
-            else:
-                messages.error(
-                    request, 'Please select a photo')
+            photo = request.FILES.get('photo')
+            problem = image_problem(photo) if photo else 'Please select a photo'
+            if problem:
+                messages.error(request, problem)
                 return redirect('/changePhotoInstructor/')
+            instructor.photo = photo
+            instructor.save()
+            messages.success(request, 'Photo was changed successfully')
+            return redirect('/instructorProfile/' + str(instructor.instructor_id))
         else:
             return render(request, 'main/changePhotoInstructor.html', {'instructor': instructor})
     else:
@@ -891,7 +895,8 @@ def changePhotoInstructor(request):
 def guestStudent(request):
     request.session.flush()
     try:
-        student = Student.objects.get(name='Guest Student')
+        student = Student.objects.get(name='Guest Student', email__isnull=False)
+        request.session['student_email'] = student.email
         request.session['student_id'] = str(student.student_id)
         return redirect('myCourses')
     except:
@@ -901,7 +906,8 @@ def guestStudent(request):
 def guestInstructor(request):
     request.session.flush()
     try:
-        instructor = Instructor.objects.get(name='Guest Instructor')
+        instructor = Instructor.objects.get(name='Guest Instructor', email__isnull=False)
+        request.session['instructor_email'] = instructor.email
         request.session['instructor_id'] = str(instructor.instructor_id)
         return redirect('instructorCourses')
     except:
