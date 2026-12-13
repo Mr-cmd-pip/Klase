@@ -1,41 +1,53 @@
 # Klase: Learning Management System
 
-Klase is a web-based learning management system where instructors run courses and students enroll, submit work and take part in discussions. It was built for **Information Management 2** at Cebu Institute of Technology – University (CSIT327, Group 7, BSIT 3) and covers the full cycle from requirements and design to a working Django app.
+Klase is a web-based learning management system where instructors run courses and students enroll, submit work, take quizzes and study together. A separate administration area covers accounts, courses, moderation and support. It was built for **Information Management 2** at Cebu Institute of Technology – University (CSIT327, Group 7, BSIT 3) and covers the full cycle from requirements and design to a working Django app.
 
 ## Features
 
 **For students**
-- Register, log in and manage a profile with a photo and password
-- Enroll in and withdraw from courses
-- View course announcements, materials and assignments
-- Submit assignment files before the deadline and see the grade and feedback
-- Join course discussions
+- Register, log in, recover a forgotten password, and manage a profile with a photo and password
+- Enroll in courses with a course key and withdraw from them
+- View announcements, materials and assignments, and submit assignment files before the deadline
+- Take quizzes and see the results
+- See grades across all courses, with a calendar and a planner for tasks and deadlines
+- Study with flashcard decks and join study groups
+- Join course discussions, message instructors and get notifications
+- Open support tickets
 
 **For instructors**
 - Create, edit and delete courses
-- Post announcements with a rich-text editor
-- Upload course materials
+- Post announcements with a rich-text editor and upload course materials
 - Create assignments with a deadline and a maximum mark, and grade each submission
-- Take part in course discussions
+- Build, publish and review quizzes
+- Use the gradebook, a students overview (with CSV export) and course analytics
+- Message students, take part in discussions and open support tickets
 - Instructor accounts are created by an administrator
 
 **For administrators**
-- Manage students, instructors, courses and content through the Django admin portal
+- A dedicated administration area at `/manage/` with its own sign-in:
+  - users, with CSV export, detail pages, and suspend and restore
+  - courses, with instructor assignment and unenrolling
+  - departments, programs, terms and sections
+  - content moderation, support tickets, reports and a login activity log
+- The Django admin at `/admin/` for low-level data, such as creating instructors
 
 **Across the app**
-- Course search
-- Student and instructor dashboards for their own courses
+- Course search and dashboards for each role
+- Friendly error pages with a short error ID, and a maintenance mode
+- Sign-in rate limits, and an idle timeout for administrators
 - Uploaded files are removed from storage when their assignment, submission or material is deleted
 
 ## Tech stack
 
 | Area | Tools |
 |---|---|
-| Backend | Python, Django |
-| Database | SQLite |
+| Backend | Python 3.12, Django 5.1 |
+| Database | SQLite for local development, PostgreSQL through `DATABASE_URL` in production |
 | Frontend | Django templates, Bootstrap, custom CSS |
-| Rich text | django-froala-editor |
-| Files and images | Pillow, django-cleanup |
+| Rich text | django-froala-editor, with nh3 for sanitizing |
+| Files and images | Pillow, django-cleanup, optional Vercel Blob storage |
+| Static files | WhiteNoise |
+| Hosting | Vercel |
 
 ## Planning and design documents
 
@@ -48,7 +60,9 @@ The project was planned and designed before it was built. The documents are part
 | Entity relationship diagram | [Figma board](https://www.figma.com/board/UQNcDgun2TJrc0eVdP9ABQ/ERD--(LEARNING-MANAGEMENT-SYSTEM)?node-id=0-1&t=Ux4GpxGwlumqt3Dj-1) |
 | UI/UX design | [Figma file](https://www.figma.com/design/Ckwwg8ZgcVIjSnhG7iSwuW/Klase?node-id=0-1&t=pzWP1kOPiEt2Ndh6-1) |
 
-## Functional requirements
+The current screens follow the later "Redesign" frames in the Figma design file, not the original UI/UX file above. Some Figma screens are not built yet.
+
+## Original functional requirements
 
 1. **User authentication:** students register with a username, email and password and can log in and out. Instructors are created by an administrator and can log in and out.
 2. **Course management:** instructors create, update and delete courses with a title, description and other details.
@@ -56,86 +70,156 @@ The project was planned and designed before it was built. The documents are part
 4. **Assignment submission:** students submit assignments in different formats, such as documents or code files. Instructors view and download submissions, grade them and give feedback.
 5. **Discussion forum:** students and instructors post and reply in course discussions.
 
+The app has grown well beyond these five. The feature list above is the current scope.
+
 ## Data model
 
-The main entities, defined in `main/models.py` and `discussion/models.py`:
+Each app defines its own models:
 
-- **Student** and **Instructor**, each with a name, email, password, role and profile photo
-- **Course**, with a code, title, description, an assigned instructor, and a student key and instructor key
-- **Announcement**, **Assignment** and **Material**, each belonging to a course
-- **Submission**, linking a student to an assignment with a file, marks and status. A student can submit once per assignment
-- **StudentDiscussion** and **InstructorDiscussion**, the messages in a course discussion
+| App | Models |
+|---|---|
+| `main` | Student, Instructor, Course, Announcement, Assignment, Material, Submission |
+| `discussion` | StudentDiscussion, InstructorDiscussion |
+| `quizzes` | Quiz, Question, Choice, Attempt, Answer |
+| `flashcards` | Deck, Card |
+| `planner` | Task |
+| `studygroups` | Group, Membership, Post |
+| `messaging` | Message |
+| `support` | Ticket, Reply |
+| `academics` | Department, Program, Term, Section |
+| `throttle` | FailedLogin, AdminLoginEvent |
+
+A student can submit once per assignment.
 
 ## Getting started
 
 ### Requirements
 
-- Python 3
+- Python 3.12
 - pip
 
 ### Run locally
 
-1. Download this repository, then extract `lms.zip` and open the extracted `lms` folder in a terminal.
+The Django project lives in `Klase/Klase/` inside this repository. Run the commands below from there.
 
-2. Create and activate a virtual environment.
+1. Create and activate a virtual environment.
 
    Windows:
    ```bash
-   python -m venv env
-   env\Scripts\activate
+   python -m venv .venv
+   .venv\Scripts\activate
    ```
 
    macOS or Linux:
    ```bash
-   python3 -m venv env
-   source env/bin/activate
+   python3 -m venv .venv
+   source .venv/bin/activate
    ```
 
-3. Install the dependencies.
+2. Install the dependencies.
    ```bash
    pip install -r requirements.txt
    ```
 
-4. Create and apply the database migrations.
+3. Apply the database migrations. They are committed, so you do not need `makemigrations`.
    ```bash
-   python manage.py makemigrations
    python manage.py migrate
    ```
 
-5. Create an administrator account. You need it to add instructors.
+4. Create an administrator account. You need it for the administration area and to add instructors.
    ```bash
    python manage.py createsuperuser
    ```
 
-6. Start the server.
+5. Start the server.
    ```bash
    python manage.py runserver
    ```
 
-The app runs at [http://127.0.0.1:8000/](http://127.0.0.1:8000/) and the admin portal is at [http://127.0.0.1:8000/admin/](http://127.0.0.1:8000/admin/).
+The app runs at [http://127.0.0.1:8000/](http://127.0.0.1:8000/). The administration area is at `/manage/login/` and the Django admin is at `/admin/`. Both accept the superuser from step 4.
+
+Without `DATABASE_URL`, the app uses a local SQLite file, `db.sqlite3`. Locally, debug mode is on and a development secret key is used.
 
 ### Add an instructor
 
-Instructors cannot register on their own. Log in to the admin portal, open **Instructors** and add one, then log in from the app's login page with that account.
+Instructors cannot register on their own. Either:
+
+- log in to the Django admin at `/admin/`, open **Instructors** and add one, or
+- create a starter instructor and a sample course from the command line. The password comes from the environment and is never stored in the repository:
+  ```bash
+  KLASE_SEED_PASSWORD='choose-a-password' python manage.py seed_demo
+  ```
+  This creates `instructor@klase.example` (change it with `KLASE_SEED_EMAIL`) and a course called KLASE101 with student key `1234`.
+
+Then log in from the app's login page with that account.
+
+### Configuration
+
+Settings are read from environment variables. The app does **not** load `.env` files by itself, so export the variables in your shell or set them in your host's dashboard. [`Klase/Klase/.env.example`](Klase/Klase/.env.example) lists the names, with placeholders only. Never commit real values.
+
+| Variable | Purpose |
+|---|---|
+| `SECRET_KEY` | Required in production |
+| `DATABASE_URL` | PostgreSQL connection string. Local development falls back to SQLite when it is unset |
+| `ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS` | Extra hosts and trusted origins |
+| `BLOB_READ_WRITE_TOKEN` | Use Vercel Blob for uploaded files |
+| `SUPPORT_EMAIL` | Shown on error pages to visitors who are not signed in |
+| `SITE_URL`, `EMAIL_HOST`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD` | Password-reset email. With `SITE_URL` or `EMAIL_HOST` unset in production, no email is sent |
+| `MAINTENANCE_MODE`, `MAINTENANCE_UNTIL` | Show the maintenance page. `MAINTENANCE_UNTIL` is an optional ISO time |
+| `ADMIN_IDLE_MINUTES`, `ADMIN_LOGIN_IP_LIMIT`, `LOGIN_IP_LIMIT` | Admin idle timeout and sign-in rate limits |
+
+### Run the tests and the copy check
+
+From `Klase/Klase/`:
+
+```bash
+python manage.py test
+```
+
+From the repository root, `scripts/copy_check.py` checks the templates for spelling mistakes, UK spellings, inconsistent terms and legacy buttons. It exits with code 1 when it finds something, so it can run in CI. Install `pyspellchecker` for the dictionary check:
+
+```bash
+python scripts/copy_check.py
+```
+
+## Deploying
+
+Klase is deployed on Vercel with a PostgreSQL database set through `DATABASE_URL`. A few things to know:
+
+- **Migrations are not run on deploy.** When a release adds a migration, run `python manage.py migrate` against the production database yourself, with its `DATABASE_URL` set. Otherwise pages that use the new columns return a 500 error until you do. Take a database snapshot first.
+- Set `SECRET_KEY` and the other variables in the project settings and mark secrets as sensitive. Debug mode is off on Vercel.
+- Run the tests before deploying a change to shared styles or templates.
 
 ## Project structure
 
 ```
-lms/
+Klase/Klase/
 ├── manage.py
 ├── requirements.txt
-├── LICENCE
+├── .env.example
 ├── klase/             # project settings and root URLs
-├── main/              # students, instructors, courses, announcements, assignments, submissions, materials
-├── discussion/        # course discussion for students and instructors
-├── templates/         # landing, login, registration, dashboard and error pages
+├── main/              # students, instructors, courses, announcements, assignments, submissions, materials, error pages
+├── discussion/        # course discussion
+├── quizzes/           # quizzes, attempts and results
+├── gradebook/         # gradebook, students overview and analytics, student grades
+├── planner/           # planner tasks and the calendar
+├── flashcards/        # flashcard decks
+├── studygroups/       # study groups
+├── messaging/         # direct messages
+├── support/           # support tickets
+├── siteadmin/         # the administration area at /manage/
+├── academics/         # departments, programs, terms and sections
+├── throttle/          # sign-in rate limits and the admin login log
+├── templates/         # landing, login, registration, dashboard, recovery and error pages
 ├── static/            # Bootstrap, stylesheets and icons
-└── media/             # uploaded profile photos, assignments, submissions and materials
+└── media/             # uploaded files in local development
+scripts/
+└── copy_check.py      # copy and spelling check for the templates
 ```
 
 ## Project status
 
-Klase is a course project. It runs with Django's development settings (debug mode on, SQLite, a development secret key), so it is meant for local use and demonstration rather than production deployment.
+Klase is a course project that is also deployed on Vercel. It is not a hardened production service. Some designs in the Figma file have no matching screen yet, and the known gaps are tracked in the pull request descriptions.
 
 ## Team
 
