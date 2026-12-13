@@ -240,6 +240,13 @@ class StyleRuleTests(SessionCase):
         self.as_student()
         self.assertContains(self.client.get("/courses/"), "<h1>Explore Courses</h1>", html=True)
 
+    def test_instructor_courses_page_has_no_enroll_copy(self):
+        # instructors reach /courses/ from "My Courses"; the student enroll sentence does not apply to them
+        self.login(instructor_email=self.instructor.email, instructor_id=str(self.instructor.instructor_id))
+        r = self.client.get("/courses/")
+        self.assertContains(r, "<h1>My courses</h1>", html=True)
+        self.assertNotContains(r, "Find a course and enroll")
+
 
 class NotificationsTests(SessionCase):
     def setUp(self):

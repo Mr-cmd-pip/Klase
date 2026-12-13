@@ -16,8 +16,8 @@
 {% block content %}
 <div class="k-pagehead">
   <div>
-    <h1>Explore Courses</h1>
-    <p>Find a course and enroll, or use a code from your instructor.</p>
+    {% if instructor %}<h1>My courses</h1>{% else %}<h1>Explore Courses</h1>
+    <p>Find a course and enroll, or use a code from your instructor.</p>{% endif %}
   </div>
   {% if student %}<button type="button" class="k-btn k-btn-primary" data-bs-toggle="modal" data-bs-target="#joinCode">Enroll with code</button>{% endif %}
 </div>

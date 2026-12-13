@@ -36,6 +36,8 @@ def main():
         print("note: pyspellchecker not installed, skipping the dictionary check")
     problems = []
     for f in sorted(ROOT.rglob("*.html")):
+        if ".venv" in f.parts:
+            continue
         if "tests" in f.parts or "errors" in f.parts and f.name == "_icon.html":
             continue
         raw = f.read_text(encoding="utf8", errors="replace")

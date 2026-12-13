@@ -1,4 +1,5 @@
 {% extends 'siteadmin/base.html' %}
+{% block title %}{{ person.name }} | Klase{% endblock title %}
 {% block content %}
 <p class="k-crumbs"><a href="{% url 'siteadmin_users' %}?role={{ role }}">Users</a> / {{ person.name }}</p>
 <h1 class="k-title k-title-sm">{{ person.name }} <span class="k-badge k-badge-primary">{{ role|title }}</span></h1>
