@@ -126,7 +126,7 @@ The Django project lives in `Klase/Klase/` inside this repository. Run the comma
    python manage.py migrate
    ```
 
-   The repository includes an old development database, `Klase/Klase/db.sqlite3`, with a few demo accounts. `migrate` upgrades it in place, so git will show it as modified. Do not commit that change. To start with an empty database instead, point `DATABASE_URL` at a new file before this step. Use an absolute path, with four slashes after `sqlite:`:
+   The repository includes an old development database, `Klase/Klase/db.sqlite3`, with a few demo accounts. `migrate` upgrades it in place, so git will show it as modified. Do not commit that change. To start with an empty database instead, point `DATABASE_URL` at a new file before running `migrate`. Use an absolute path, with four slashes after `sqlite:`:
    ```bash
    export DATABASE_URL="sqlite:////absolute/path/to/local.sqlite3"
    ```
