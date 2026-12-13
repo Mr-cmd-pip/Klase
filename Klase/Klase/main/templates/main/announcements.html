@@ -16,7 +16,7 @@
       <p class="k-list-meta">{{ a.course_code.code }} &middot; {{ a.datetime|date:"M j, Y, g:i A" }}</p>
       <p>{{ a.description|striptags|truncatewords:40 }}</p>
       <div class="k-announce-actions">
-        <a href="{% url 'editAnnouncement' a.course_code.code a.id %}">Edit</a>
+        <a href="{% url 'editAnnouncement' a.course_code.code a.id %}" class="k-panel-link">Edit</a>
         <form method="post" action="{% url 'deleteAnnouncement' a.course_code.code a.id %}" onsubmit="return confirm('Delete this announcement? Students will no longer see it.');">{% csrf_token %}<input type="hidden" name="next" value="announcements"><button class="k-link-btn k-danger-text" type="submit">Delete</button></form>
       </div>
     </article>

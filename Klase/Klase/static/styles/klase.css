@@ -500,7 +500,7 @@ dialog.k-modal .k-modal-actions { display: flex; justify-content: flex-end; gap:
 .k-task-fields { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; padding-top: 20px; }
 .k-task-fields .k-field { margin-bottom: 0; }
 /* Figma controls are 44px, the same as .k-btn; Bootstrap's 38px left the Apply/Add button taller than the fields beside it */
-.k-task-fields input.form-control, .k-task-fields select.form-select { height: 44px; }
+.k-task-fields input.form-control, .k-field select.form-select { height: 44px; }
 .k-grow { flex: 1 1 240px; }
 .k-plan-list li { align-items: center; }
 .k-plan-list li > span:first-child { display: flex; flex-direction: column; gap: 2px; }
