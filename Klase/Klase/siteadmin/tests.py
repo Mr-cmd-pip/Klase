@@ -23,6 +23,11 @@ class AdminAreaTests(TestCase):
         self.urls = ["/manage/", "/manage/?role=instructor", f"/manage/students/{self.sam.pk}/",
                      f"/manage/instructors/{self.ins.pk}/"]
 
+    def test_users_page_title_names_the_page(self):
+        # the top bar breadcrumb is taken from <title>; it used to read "Administration" on the Users page
+        self.client.force_login(self.admin)
+        self.assertContains(self.client.get("/manage/"), "<title>Users | Klase</title>")
+
     def session_as_student(self):
         s = self.client.session
         s["student_email"], s["student_id"] = self.sam.email, str(self.sam.student_id)
