@@ -41,6 +41,11 @@ class GradebookTests(TestCase):
         s.save()
         self.client.cookies[settings.SESSION_COOKIE_NAME] = s.session_key
 
+    def test_page_title_is_gradebook(self):
+        # the top bar breadcrumb is taken from <title>; Figma calls the page Gradebook
+        self.login(instructor_email=self.ins.email, instructor_id=str(self.ins.instructor_id))
+        self.assertContains(self.client.get("/gradebook/1/"), "<title>Gradebook | Klase</title>")
+
     def test_instructor_sees_all_students_with_percent(self):
         self.login(instructor_email=self.ins.email, instructor_id=str(self.ins.instructor_id))
         r = self.client.get("/gradebook/1/")
@@ -171,6 +176,10 @@ class InstructorAnalyticsTests(InstructorStudentsTests):
         self.assertEqual([b["title"] for b in c["bars"]][:1], ["Lab 1"])
         self.assertEqual(c["trend"][-1]["n"], 1)
         self.assertEqual([x["student"].name for x in c["attention"]], ["Pat"])
+
+    def test_grade_bands_use_en_dashes_as_in_figma(self):
+        self.as_ins()
+        self.assertContains(self.client.get("/analytics/"), "90\u2013100%")
 
     def test_refused_for_signed_out_students_and_other_instructors_see_nothing(self):
         self.client.cookies.clear()

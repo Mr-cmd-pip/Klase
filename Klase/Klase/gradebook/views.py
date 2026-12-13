@@ -205,7 +205,7 @@ def analytics(request):
         series = [len(counts[w]) for w in weeks]
         top = max(series) or 1
         trend = [{'x': round(20 + i * 440 / 7), 'y': round(150 - n / top * 140), 'n': n, 'label': w} for i, (w, n) in enumerate(zip(weeks, series))]
-        bands = [('90-100%', 90, 101), ('80-89%', 80, 90), ('70-79%', 70, 80), ('Below 70%', 0, 70)]
+        bands = [('90–100%', 90, 101), ('80–89%', 80, 90), ('70–79%', 70, 80), ('Below 70%', 0, 70)]  # en dashes, as in Figma
         dist = [{'label': l, 'n': sum(lo <= p < hi for p in graded)} for l, lo, hi in bands]
         peak = max((d['n'] for d in dist), default=0) or 1
         for d in dist:
