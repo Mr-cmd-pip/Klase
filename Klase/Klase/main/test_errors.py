@@ -231,6 +231,11 @@ class StyleRuleTests(SessionCase):
         css = (settings.BASE_DIR / "static" / "styles" / "klase.css").read_text(encoding="utf8")
         self.assertIn(".k-task-fields .k-field { margin-bottom: 0; }", css)
 
+    def test_filter_row_controls_are_as_tall_as_their_buttons(self):
+        # Bootstrap's 38px fields sat next to 44px Apply/Add buttons on every filter row; Figma uses 44px for both
+        css = (settings.BASE_DIR / "static" / "styles" / "klase.css").read_text(encoding="utf8")
+        self.assertIn(".k-task-fields input.form-control, .k-task-fields select.form-select { height: 44px; }", css)
+
     def test_link_buttons_have_no_side_padding(self):
         # 8px side padding indented lone "Remove" links 8px past the text above them
         css = (settings.BASE_DIR / "static" / "styles" / "klase.css").read_text(encoding="utf8")
