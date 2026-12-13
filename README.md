@@ -60,7 +60,7 @@ The project was planned and designed before it was built. The documents are part
 | Entity relationship diagram | [Figma board](https://www.figma.com/board/UQNcDgun2TJrc0eVdP9ABQ/ERD--(LEARNING-MANAGEMENT-SYSTEM)?node-id=0-1&t=Ux4GpxGwlumqt3Dj-1) |
 | UI/UX design | [Figma file](https://www.figma.com/design/Ckwwg8ZgcVIjSnhG7iSwuW/Klase?node-id=0-1&t=pzWP1kOPiEt2Ndh6-1) |
 
-The current screens follow the later "Redesign" frames in the Figma design file, not the original UI/UX file above. Some Figma screens are not built yet.
+The UI follows the "Redesign" frames in the Figma design file, not the original UI/UX file above. A few designs have no matching screen yet. The known gaps are listed in the descriptions of pull requests [#54](https://github.com/Mr-cmd-pip/Klase/pull/54) and [#55](https://github.com/Mr-cmd-pip/Klase/pull/55).
 
 ## Original functional requirements
 
@@ -95,7 +95,7 @@ A student can submit once per assignment.
 
 ### Requirements
 
-- Python 3.12
+- Python 3.12 (the version in `.python-version`). Django 5.1 needs Python 3.10 or newer, so on macOS the built-in `python3`, which is 3.9, is too old. Install a newer one, for example with `uv` or `pyenv`.
 - pip
 
 ### Run locally
@@ -126,6 +126,11 @@ The Django project lives in `Klase/Klase/` inside this repository. Run the comma
    python manage.py migrate
    ```
 
+   The repository includes an old development database, `Klase/Klase/db.sqlite3`, with a few demo accounts. `migrate` upgrades it in place, so git will show it as modified. Do not commit that change. To start with an empty database instead, point `DATABASE_URL` at a new file before this step. Use an absolute path, with four slashes after `sqlite:`:
+   ```bash
+   export DATABASE_URL="sqlite:////absolute/path/to/local.sqlite3"
+   ```
+
 4. Create an administrator account. You need it for the administration area and to add instructors.
    ```bash
    python manage.py createsuperuser
@@ -138,7 +143,7 @@ The Django project lives in `Klase/Klase/` inside this repository. Run the comma
 
 The app runs at [http://127.0.0.1:8000/](http://127.0.0.1:8000/). The administration area is at `/manage/login/` and the Django admin is at `/admin/`. Both accept the superuser from step 4.
 
-Without `DATABASE_URL`, the app uses a local SQLite file, `db.sqlite3`. Locally, debug mode is on and a development secret key is used.
+You do not need to set any environment variables for local development. Without `DATABASE_URL`, the app uses the local SQLite file `db.sqlite3`. Locally, debug mode is on and a development secret key is used.
 
 ### Add an instructor
 
@@ -176,17 +181,19 @@ From `Klase/Klase/`:
 python manage.py test
 ```
 
-From the repository root, `scripts/copy_check.py` checks the templates for spelling mistakes, UK spellings, inconsistent terms and legacy buttons. It exits with code 1 when it finds something, so it can run in CI. Install `pyspellchecker` for the dictionary check:
+From the repository root, `scripts/copy_check.py` checks the templates for spelling mistakes, UK spellings, inconsistent terms and legacy buttons. It exits with code 1 when it finds something, so it can run in CI. The dictionary check needs `pyspellchecker`. Without it, the script skips that check and says so. Run it with your virtual environment active:
 
 ```bash
+pip install pyspellchecker
 python scripts/copy_check.py
 ```
 
 ## Deploying
 
-Klase is deployed on Vercel with a PostgreSQL database set through `DATABASE_URL`. A few things to know:
+> **Migrations are not run on deploy.** When a release adds a migration, run `python manage.py migrate` against the production database yourself, with its `DATABASE_URL` set, as part of the release. Until you do, pages that use the new columns return a 500 error. Take a database snapshot first.
 
-- **Migrations are not run on deploy.** When a release adds a migration, run `python manage.py migrate` against the production database yourself, with its `DATABASE_URL` set. Otherwise pages that use the new columns return a 500 error until you do. Take a database snapshot first.
+Klase is deployed on Vercel with a PostgreSQL database set through `DATABASE_URL`. Also:
+
 - Set `SECRET_KEY` and the other variables in the project settings and mark secrets as sensitive. Debug mode is off on Vercel.
 - Run the tests before deploying a change to shared styles or templates.
 
@@ -219,7 +226,7 @@ scripts/
 
 ## Project status
 
-Klase is a course project that is also deployed on Vercel. It is not a hardened production service. Some designs in the Figma file have no matching screen yet, and the known gaps are tracked in the pull request descriptions.
+Klase is a course project that is also deployed on Vercel. It is not a hardened production service. Some designs in the Figma file have no matching screen yet. See the known gaps in the descriptions of pull requests [#54](https://github.com/Mr-cmd-pip/Klase/pull/54) and [#55](https://github.com/Mr-cmd-pip/Klase/pull/55).
 
 ## Team
 
