@@ -6,3 +6,9 @@ env/
 .DS_Store
 .vercel
 .env*
+
+# local databases
+db.sqlite3
+*.sqlite3
+*.sqlite3-journal
+*.sqlite
