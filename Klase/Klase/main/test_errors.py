@@ -236,6 +236,10 @@ class StyleRuleTests(SessionCase):
         css = (settings.BASE_DIR / "static" / "styles" / "klase.css").read_text(encoding="utf8")
         self.assertIn(".k-task-fields input.form-control, .k-field select.form-select { height: 44px; }", css)
 
+    def test_tabs_keep_a_gap_below_a_subtitle(self):
+        css = (settings.BASE_DIR / "static" / "styles" / "klase.css").read_text(encoding="utf8")
+        self.assertIn(".k-meta + .k-tabs { margin-top: 24px; }", css)
+
     def test_link_buttons_have_no_side_padding(self):
         # 8px side padding indented lone "Remove" links 8px past the text above them
         css = (settings.BASE_DIR / "static" / "styles" / "klase.css").read_text(encoding="utf8")
