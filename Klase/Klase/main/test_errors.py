@@ -234,7 +234,7 @@ class StyleRuleTests(SessionCase):
     def test_filter_row_controls_are_as_tall_as_their_buttons(self):
         # Bootstrap's 38px fields sat next to 44px Apply/Add buttons on every filter row; Figma uses 44px for both
         css = (settings.BASE_DIR / "static" / "styles" / "klase.css").read_text(encoding="utf8")
-        self.assertIn(".k-task-fields input.form-control, .k-field select.form-select { height: 44px; }", css)
+        self.assertIn("input.form-control, select.form-select { height: 44px; }", css)
 
     def test_tabs_keep_a_gap_below_a_subtitle(self):
         css = (settings.BASE_DIR / "static" / "styles" / "klase.css").read_text(encoding="utf8")
