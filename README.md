@@ -121,12 +121,12 @@ The Django project lives in `Klase/Klase/` inside this repository. Run the comma
    pip install -r requirements.txt
    ```
 
-3. Apply the database migrations. They are committed, so you do not need `makemigrations`.
+3. Create the database and apply the migrations. They are committed, so you do not need `makemigrations`.
    ```bash
    python manage.py migrate
    ```
 
-   The repository includes an old development database, `Klase/Klase/db.sqlite3`, with a few demo accounts. `migrate` upgrades it in place, so git will show it as modified. Do not commit that change. To start with an empty database instead, point `DATABASE_URL` at a new file before running `migrate`. Use an absolute path, with four slashes after `sqlite:`:
+   With no `DATABASE_URL` set, this creates a local SQLite file, `Klase/Klase/db.sqlite3`. Git ignores it, so it never shows up as a change. To keep the database somewhere else, set `DATABASE_URL` first, with an absolute path and four slashes after `sqlite:`:
    ```bash
    export DATABASE_URL="sqlite:////absolute/path/to/local.sqlite3"
    ```
@@ -136,25 +136,27 @@ The Django project lives in `Klase/Klase/` inside this repository. Run the comma
    python manage.py createsuperuser
    ```
 
-5. Start the server.
+5. Optional: add demo data, a starter instructor and a sample course. The password comes from the environment and is never stored in the repository:
+   ```bash
+   KLASE_SEED_PASSWORD='choose-a-password' python manage.py seed_demo
+   ```
+   This creates `instructor@klase.example` (change it with `KLASE_SEED_EMAIL`) and a course called KLASE101 with student key `1234`.
+
+6. Start the server.
    ```bash
    python manage.py runserver
    ```
 
 The app runs at [http://127.0.0.1:8000/](http://127.0.0.1:8000/). The administration area is at `/manage/login/` and the Django admin is at `/admin/`. Both accept the superuser from step 4.
 
-You do not need to set any environment variables for local development. Without `DATABASE_URL`, the app uses the local SQLite file `db.sqlite3`. Locally, debug mode is on and a development secret key is used.
+You do not need to set any environment variables for local development. Without `DATABASE_URL`, the app uses the local SQLite file `db.sqlite3`, which `migrate` creates. Locally, debug mode is on and a development secret key is used.
 
 ### Add an instructor
 
 Instructors cannot register on their own. Either:
 
-- log in to the Django admin at `/admin/`, open **Instructors** and add one, or
-- create a starter instructor and a sample course from the command line. The password comes from the environment and is never stored in the repository:
-  ```bash
-  KLASE_SEED_PASSWORD='choose-a-password' python manage.py seed_demo
-  ```
-  This creates `instructor@klase.example` (change it with `KLASE_SEED_EMAIL`) and a course called KLASE101 with student key `1234`.
+- run `seed_demo` (step 5 above), or
+- log in to the Django admin at `/admin/`, open **Instructors** and add one.
 
 Then log in from the app's login page with that account.
 
