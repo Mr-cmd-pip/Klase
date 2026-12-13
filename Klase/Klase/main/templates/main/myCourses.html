@@ -69,7 +69,7 @@
 
   <div class="k-col">
     <section class="k-panel" aria-labelledby="wkTitle">
-      <div class="k-panel-head"><h2 class="k-panel-title" id="wkTitle">This week</h2><a class="k-panel-link" href="{% url 'planner' %}">Planner</a></div>
+      <div class="k-panel-head"><h2 class="k-panel-title" id="wkTitle">This week</h2><a class="k-panel-link" href="{% url 'calendar' %}">Calendar</a></div>
       {% if week_events %}
       <div class="k-events">
         {% for a in week_events %}
@@ -96,7 +96,7 @@
     </section>
 
     <section class="k-panel" aria-labelledby="gdTitle">
-      <div class="k-panel-head"><h2 class="k-panel-title" id="gdTitle">Recent grades</h2></div>
+      <div class="k-panel-head"><h2 class="k-panel-title" id="gdTitle">Recent grades</h2><a class="k-panel-link" href="{% url 'my_grades' %}">My grades</a></div>
       {% for g in recent_grades %}
         <div class="k-row">
           <div class="k-row-text">
