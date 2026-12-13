@@ -27,6 +27,7 @@ class AdminAreaTests(TestCase):
         # the top bar breadcrumb is taken from <title>; it used to read "Administration" on the Users page
         self.client.force_login(self.admin)
         self.assertContains(self.client.get("/manage/"), "<title>Users | Klase</title>")
+        self.assertContains(self.client.get(f"/manage/students/{self.sam.pk}/"), "<title>Sam | Klase</title>")
 
     def session_as_student(self):
         s = self.client.session
